@@ -6,6 +6,7 @@ import Preloader from "@/components/Preloader";
 import MobileSidebar from "@/components/MobileSidebar";
 import SectionNav from "@/components/SectionNav";
 import MotionProvider from "@/components/MotionProvider";
+import SmoothScroll from "@/components/SmoothScroll";
 
 const inter = Inter({
   variable: "--font-body",
@@ -145,6 +146,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <Preloader />
+        <SmoothScroll />
         <CustomCursor />
         <MobileSidebar />
         <SectionNav />

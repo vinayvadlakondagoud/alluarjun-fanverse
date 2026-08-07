@@ -3,6 +3,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, useState, useEffect, Fragment } from "react";
 import GodzillaStage from "./GodzillaStage";
+import ChapterKicker from "./ChapterKicker";
 
 /* ── Deterministic background fire embers ───────────────────────────────── */
 const BG_EMBERS = Array.from({ length: 40 }).map((_, i) => ({
@@ -447,6 +448,7 @@ export default function MassEntryCountdown() {
       className="relative py-24 md:py-32 bg-grain overflow-hidden before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-gold/15 before:to-transparent before:z-20"
       style={{ perspective: "1200px" }}
     >
+      <ChapterKicker chapter="16" title="The Mass Entry" ghost="2027" tone="crimson" />
       {/* Real Godzilla artwork staged as a cinematic 3D fire backdrop */}
       <GodzillaStage hovered={isHovered} imageSrc={selectedRelease === 1 ? "/godzilla.png" : "/godzilla1.png"} />
 

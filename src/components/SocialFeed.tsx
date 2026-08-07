@@ -3,6 +3,7 @@
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useRef, useState, useCallback } from "react";
 import { Play, ExternalLink, ChevronRight, Film, Flame, Rocket } from "lucide-react";
+import ChapterKicker from "./ChapterKicker";
 
 const YoutubeIcon = ({ size = 20 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor">
@@ -371,6 +372,7 @@ export default function SocialFeed() {
       id="social"
       className="relative py-24 md:py-32 bg-onyx bg-grain overflow-hidden"
     >
+      <ChapterKicker chapter="13" title="The Connect" ghost="10" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* Background filmstrip */}

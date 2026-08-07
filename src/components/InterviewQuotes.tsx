@@ -3,6 +3,7 @@
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useRef, useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
+import ChapterKicker from "./ChapterKicker";
 
 interface InterviewQuote {
   quote: string;
@@ -106,6 +107,7 @@ export default function InterviewQuotes() {
       id="quotes"
       className="relative py-20 md:py-28 bg-onyx bg-grain overflow-hidden"
     >
+      <ChapterKicker chapter="07" title="The Voice" ghost="9" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* Ambient glow */}

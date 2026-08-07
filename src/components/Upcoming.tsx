@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ChevronDown, CheckCircle2, Clock, AlertCircle, HelpCircle, ArrowRight, Heart, Sparkles } from "lucide-react";
 import { getMovieBySlug } from "@/app/movies/data";
 import type { MovieData } from "@/app/movies/data";
+import ChapterKicker from "./ChapterKicker";
 
 interface Project {
   title: string;
@@ -309,6 +310,7 @@ export default function Upcoming() {
       className="relative py-24 md:py-32 bg-onyx bg-grain overflow-hidden"
       style={{ perspective: "1500px" }}
     >
+      <ChapterKicker chapter="04" title="What's Next" ghost="5" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       <div className="absolute inset-0 pointer-events-none preserve-3d">

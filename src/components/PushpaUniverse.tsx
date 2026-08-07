@@ -3,6 +3,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import { Flame, Quote, TrendingUp, Clapperboard } from "lucide-react";
+import ChapterKicker from "./ChapterKicker";
 
 const pushpaTimeline = [
   {
@@ -84,6 +85,7 @@ export default function PushpaUniverse() {
           "linear-gradient(180deg, #0A0A0C 0%, #1a0a05 30%, #2a0f08 60%, #0A0A0C 100%)",
       }}
     >
+      <ChapterKicker chapter="12" title="The Universe" ghost="2" tone="crimson" />
       {/* Ember particles overlay */}
       <div className="absolute inset-0 pointer-events-none">
         {particles.map((p, i) => (

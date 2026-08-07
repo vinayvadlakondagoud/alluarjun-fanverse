@@ -12,6 +12,7 @@ import dynamic from "next/dynamic";
 import KineticText from "./KineticText";
 import TitleCycler from "./TitleCycler";
 import ErrorBoundary from "./ErrorBoundary";
+import ChapterKicker from "./ChapterKicker";
 import { InstagramIcon, XIcon, YoutubeIcon } from "./icons/SocialIcons";
 
 // Three.js scenes are heavy WebGL bundles — load them client-side only,
@@ -40,6 +41,8 @@ export default function Hero() {
 
   const textY = useTransform(scrollYProgress, [0, 1], ["0%", "55%"]);
   const opacity = useTransform(scrollYProgress, [0, 0.45], [1, 0]);
+  // Hero media parallax — the photo drifts slower than the scroll (scrubbed)
+  const mediaY = useTransform(scrollYProgress, [0, 1], ["-4%", "9%"]);
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -67,8 +70,28 @@ export default function Hero() {
       className="relative h-[100dvh] min-h-[600px] overflow-hidden bg-obsidian"
       style={{ perspective: "1600px" }}
     >
-      {/* ===== CINEMATIC STAGE (no photography — pure light) ===== */}
+      {/* ===== CINEMATIC STAGE ===== */}
       <div className="absolute inset-0 z-0">
+        {/* RESPONSIVE HERO MEDIA — a different frame for every screen:
+            desktop uses the wide hero shot, mobile swaps to a dedicated
+            portrait crop via <picture>, exactly like premium tribute sites */}
+        <div className="absolute inset-0 overflow-hidden">
+          <motion.div style={{ y: mediaY }} className="absolute -inset-y-[8%] inset-x-0 scale-[1.08]">
+            <picture>
+              <source media="(max-width: 767px)" srcSet="/images/hero-mobile.jpg" />
+              <img
+                src="/images/hero-bg.jpg"
+                alt="Allu Arjun — the Icon Star"
+                fetchPriority="high"
+                className="w-full h-full object-cover object-top md:object-center saturate-[0.88] contrast-[1.06] brightness-[0.5]"
+              />
+            </picture>
+          </motion.div>
+          {/* readability scrim so the WebGL letters stay punchy over the photo */}
+          <div className="absolute inset-0 bg-gradient-to-b from-obsidian/90 via-obsidian/45 to-obsidian/95" />
+          <div className="absolute inset-0 bg-obsidian/35" />
+        </div>
+
         {/* deep crimson atmosphere — dark maroon core melting into obsidian,
             so the red letters sit in matching hot light instead of dead black */}
         <div
@@ -197,6 +220,9 @@ export default function Hero() {
         style={{ y: textY, opacity }}
         className="relative z-40 h-full flex flex-col items-center justify-center text-center px-4"
       >
+        {/* Chapter kicker — narrative marker */}
+        <ChapterKicker chapter="01" title="The Arrival" />
+
         {/* Kinetic eyebrow */}
         <KineticText
           text="A FAN TRIBUTE TO"
@@ -279,6 +305,19 @@ export default function Hero() {
             Scroll to explore
           </p>
         </motion.div>
+      </motion.div>
+
+      {/* Giant ghost birth-year numeral — bottom-left, bleeding off-canvas */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 2.2, duration: 1.2 }}
+        className="pointer-events-none absolute bottom-[-2%] -left-[2%] z-10 select-none"
+      >
+        <span className="block font-mass leading-none text-transparent [-webkit-text-stroke:1px_rgba(212,168,67,0.08)] text-[34vw] md:text-[22vw]">
+          1982
+        </span>
       </motion.div>
 
       {/* Scroll indicator */}

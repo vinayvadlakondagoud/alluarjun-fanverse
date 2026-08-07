@@ -14,6 +14,7 @@ import {
   Star,
 } from "lucide-react";
 import ThreeHeading from "./ThreeHeading";
+import ChapterKicker from "./ChapterKicker";
 
 /* ════════════════════════ DATA — verified credits ════════════════════════
    Every credit below is fact-checked against public filmography records.   */
@@ -144,6 +145,7 @@ export default function CollaboratorsNetwork() {
       id="collaborators"
       className="relative py-24 md:py-32 bg-onyx bg-grain overflow-hidden"
     >
+      <ChapterKicker chapter="11" title="The Collaborators" ghost="30" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* Ambient lighting */}

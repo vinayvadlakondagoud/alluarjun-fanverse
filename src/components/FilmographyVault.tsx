@@ -11,6 +11,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { Star, TrendingUp, Award } from "lucide-react";
 import ThreeHeading from "./ThreeHeading";
+import ChapterKicker from "./ChapterKicker";
 
 type Genre = "All" | "Action" | "Drama" | "Romance" | "Comedy" | "Thriller";
 
@@ -335,6 +336,7 @@ export default function FilmographyVault() {
 
   return (
     <section ref={sectionRef} id="filmography" className="relative py-24 md:py-32 bg-obsidian bg-grain overflow-hidden" style={{ perspective: "1500px" }}>
+      <ChapterKicker chapter="05" title="The Vault" ghost="22" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none overflow-hidden">

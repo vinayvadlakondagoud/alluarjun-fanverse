@@ -3,6 +3,7 @@
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import ThreeHeading from "./ThreeHeading";
+import ChapterKicker from "./ChapterKicker";
 
 interface NameEntry {
   name: string;
@@ -188,6 +189,7 @@ export default function NameWall() {
       id="name-wall"
       className="relative py-16 md:py-24 bg-obsidian bg-grain overflow-hidden"
     >
+      <ChapterKicker chapter="02" title="The Many Faces" ghost="5" />
       {/* ═══ Background — color-graded to the active identity ═══ */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/15 to-transparent" />

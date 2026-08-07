@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import CubeBlock from "./CubeBlock";
 import CounterBlock from "./CounterBlock";
+import ChapterKicker from "./ChapterKicker";
 
 /**
  * Trophy cabinet — categories ranked by prestige, the way official
@@ -104,6 +105,7 @@ export default function Awards() {
       className="relative py-24 md:py-32 bg-onyx bg-grain overflow-hidden"
       style={{ perspective: "1500px" }}
     >
+      <ChapterKicker chapter="09" title="The Recognition" ghost="50" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* ═══ Cinematic grade — museum spotlight from above ═══ */}

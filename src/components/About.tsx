@@ -28,6 +28,7 @@ import {
   Baby,
 } from "lucide-react";
 import ThreeHeading from "./ThreeHeading";
+import ChapterKicker from "./ChapterKicker";
 import SignatureAA from "./SignatureAA";
 
 /* ════════════════════════ DATA ════════════════════════ */
@@ -310,6 +311,7 @@ export default function About() {
       id="about"
       className="relative py-24 md:py-32 bg-onyx bg-grain overflow-hidden"
     >
+      <ChapterKicker chapter="03" title="The Rise" ghost="2003" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* ═══ Cinematic colour grade — gold key, crimson kick (echoing the

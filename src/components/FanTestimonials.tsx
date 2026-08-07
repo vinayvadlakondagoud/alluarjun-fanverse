@@ -3,6 +3,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { Heart, MapPin, Star } from "lucide-react";
+import ChapterKicker from "./ChapterKicker";
 
 interface FanTestimonial {
   name: string;
@@ -88,6 +89,7 @@ export default function FanTestimonials() {
       id="fante"
       className="relative py-24 md:py-32 bg-obsidian bg-grain overflow-hidden"
     >
+      <ChapterKicker chapter="15" title="The Fans" ghost="9" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* Ambient lighting */}

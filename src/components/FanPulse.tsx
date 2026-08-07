@@ -13,6 +13,7 @@ import {
   ArrowUpRight,
   TrendingUp,
 } from "lucide-react";
+import ChapterKicker from "./ChapterKicker";
 
 type NewsCategory = "all" | "production" | "announcements" | "awards";
 
@@ -383,6 +384,7 @@ export default function FanPulse() {
       id="fanpulse"
       className="relative py-24 md:py-32 bg-onyx bg-grain overflow-hidden"
     >
+      <ChapterKicker chapter="14" title="The Pulse" ghost="12" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       <div className="max-w-6xl mx-auto px-6 lg:px-10 relative z-10">

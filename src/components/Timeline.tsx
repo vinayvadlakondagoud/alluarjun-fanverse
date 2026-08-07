@@ -4,6 +4,7 @@ import { motion, useInView, useScroll, useSpring } from "framer-motion";
 import { useRef } from "react";
 import { Award, Film, Flame, Rocket, Star, Clapperboard } from "lucide-react";
 import { type ReactNode } from "react";
+import ChapterKicker from "./ChapterKicker";
 
 type Era = "early" | "mid" | "peak" | "upcoming";
 
@@ -345,6 +346,7 @@ export default function Timeline() {
       className="relative py-24 md:py-32 bg-obsidian bg-grain overflow-hidden"
       style={{ perspective: "1200px" }}
     >
+      <ChapterKicker chapter="10" title="The Journey" ghost="28" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* ═══ Cinematic color grade — the timeline warms from gold into ember, cools into cyan ═══ */}

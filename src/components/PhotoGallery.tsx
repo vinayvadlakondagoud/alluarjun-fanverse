@@ -13,6 +13,7 @@ import {
   Pause,
 } from "lucide-react";
 import ThreeHeading from "./ThreeHeading";
+import ChapterKicker from "./ChapterKicker";
 
 type Category = "All" | "Portraits" | "Cinema" | "Style" | "Events";
 
@@ -114,6 +115,7 @@ export default function PhotoGallery() {
       id="gallery"
       className="relative py-24 md:py-32 bg-onyx bg-grain overflow-hidden"
     >
+      <ChapterKicker chapter="08" title="The Frames" ghost="8" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* ═══ Cinematic color grade — exhibition-hall lighting ═══ */}
