@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { motion, useInView, AnimatePresence, useSpring } from "framer-motion";
 import { useRef, useState, useEffect, useCallback } from "react";
 import {
   X,
@@ -11,6 +11,7 @@ import {
   Aperture,
   Play,
   Pause,
+  MousePointer2,
 } from "lucide-react";
 import ThreeHeading from "./ThreeHeading";
 import ChapterKicker from "./ChapterKicker";
@@ -42,41 +43,93 @@ const categories: Category[] = ["All", "Portraits", "Cinema", "Style", "Events"]
 
 export default function PhotoGallery() {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
   const [activeCategory, setActiveCategory] = useState<Category>("All");
+  const [activeIdx, setActiveIdx] = useState(0);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [slideshow, setSlideshow] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
+
+  const dragStartX = useRef<number | null>(null);
+  const draggedRef = useRef(false);
   const touchStartX = useRef<number | null>(null);
+
+  /* measured deck geometry — card width + step between cards */
+  const [cardW, setCardW] = useState(420);
+  const [step, setStep] = useState(240);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const measure = () => {
+      const w = el.clientWidth;
+      const cw = Math.min(w * 0.86, 640);
+      setCardW(cw);
+      setStep(cw * 0.58);
+    };
+    const raf = requestAnimationFrame(measure);
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, []);
 
   const visibleImages =
     activeCategory === "All"
       ? galleryImages
       : galleryImages.filter((img) => img.category === activeCategory);
 
+  const count = visibleImages.length;
+  const safeActive = Math.min(activeIdx, count - 1);
   const selectedImage = selectedIdx !== null ? visibleImages[selectedIdx] : null;
+
+  const closeLightbox = useCallback(() => {
+    setSelectedIdx(null);
+    setSlideshow(false);
+  }, []);
 
   const navigate = useCallback(
     (dir: number) => {
       setSelectedIdx((prev) =>
-        prev === null ? prev : (prev + dir + visibleImages.length) % visibleImages.length
+        prev === null ? prev : (prev + dir + count) % count
       );
     },
-    [visibleImages.length]
+    [count]
   );
 
-  // Keyboard navigation — Esc closes, arrows navigate (standard for official lightboxes)
+  const goTo = useCallback(
+    (dir: number) => {
+      setActiveIdx((prev) => (prev + dir + count) % count);
+    },
+    [count]
+  );
+
+  /* coverflow auto-play — pauses while hovered or lightbox open */
+  useEffect(() => {
+    if (!isInView || hovered || selectedIdx !== null) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => goTo(1), 4200);
+    return () => clearInterval(id);
+  }, [isInView, hovered, selectedIdx, goTo]);
+
+  /* Keyboard navigation — Esc closes, arrows navigate (standard for official lightboxes) */
   useEffect(() => {
     if (selectedIdx === null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedIdx(null);
+      if (e.key === "Escape") closeLightbox();
       if (e.key === "ArrowLeft") navigate(-1);
       if (e.key === "ArrowRight") navigate(1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selectedIdx, navigate]);
+  }, [selectedIdx, navigate, closeLightbox]);
 
-  // Lock body scroll while lightbox is open
+  /* Lock body scroll while lightbox is open */
   useEffect(() => {
     document.body.style.overflow = selectedIdx !== null ? "hidden" : "";
     return () => {
@@ -84,16 +137,12 @@ export default function PhotoGallery() {
     };
   }, [selectedIdx]);
 
-  // Slideshow auto-advance inside the lightbox
+  /* Lightbox slideshow auto-advance */
   useEffect(() => {
     if (!slideshow || selectedIdx === null) return;
     const id = setInterval(() => navigate(1), 3500);
     return () => clearInterval(id);
   }, [slideshow, selectedIdx, navigate]);
-
-  useEffect(() => {
-    if (selectedIdx === null) setSlideshow(false);
-  }, [selectedIdx]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
@@ -108,6 +157,47 @@ export default function PhotoGallery() {
     }
     touchStartX.current = null;
   };
+
+  /* ── coverflow drag (pointer events unify mouse + touch) ── */
+  const handleDragStart = (e: React.PointerEvent) => {
+    dragStartX.current = e.clientX;
+    setDragging(true);
+    draggedRef.current = false;
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+
+  const handleDragMove = (e: React.PointerEvent) => {
+    if (dragStartX.current === null) return;
+    const d = e.clientX - dragStartX.current;
+    if (Math.abs(d) > 4) draggedRef.current = true;
+    setDragOffset(d);
+  };
+
+  const handleDragEnd = () => {
+    if (dragStartX.current !== null && Math.abs(dragOffset) > 46) {
+      goTo(dragOffset < 0 ? 1 : -1);
+    }
+    dragStartX.current = null;
+    setDragOffset(0);
+    setDragging(false);
+  };
+
+  /* ── mouse-tracked stage tilt — the whole deck leans toward the cursor ── */
+  const tiltX = useSpring(0, { stiffness: 110, damping: 18, mass: 0.6 });
+  const tiltY = useSpring(0, { stiffness: 110, damping: 18, mass: 0.6 });
+
+  const handleStageMouse = (e: React.MouseEvent) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    tiltY.set(((e.clientX - r.left) / r.width - 0.5) * 10);
+    tiltX.set(((e.clientY - r.top) / r.height - 0.5) * -7);
+  };
+
+  const resetStageMouse = () => {
+    tiltX.set(0);
+    tiltY.set(0);
+  };
+
+  const activeImage = visibleImages[safeActive];
 
   return (
     <section
@@ -128,7 +218,7 @@ export default function PhotoGallery() {
               "radial-gradient(ellipse 52% 100% at 50% 0%, rgba(212,168,67,0.06), transparent 70%)",
           }}
         />
-        {/* twin wall-washer spots angled onto the grid */}
+        {/* twin wall-washer spots angled onto the stage */}
         <div
           className="absolute top-[22%] left-[8%] w-[420px] h-[560px] rotate-[18deg]"
           style={{
@@ -187,7 +277,7 @@ export default function PhotoGallery() {
             The Icon Star — Collected Frames · 2021 — 2024
           </p>
           <p className="text-smoke text-sm mt-4 max-w-xl mx-auto">
-            A curated collection of iconic moments, presented gallery-style — select any frame to view it in full.
+            A curated collection presented as a 3D exhibition — drag, swipe or auto-play to tour the frames, and select any card to view it in full.
           </p>
           <div className="mt-5 mx-auto w-40 md:w-56 divider-3d" />
         </motion.div>
@@ -197,7 +287,7 @@ export default function PhotoGallery() {
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex justify-center gap-2 md:gap-3 mb-12 flex-wrap"
+          className="flex justify-center gap-2 md:gap-3 mb-10 flex-wrap"
         >
           {categories.map((cat) => {
             const active = cat === activeCategory;
@@ -210,6 +300,7 @@ export default function PhotoGallery() {
                 key={cat}
                 onClick={() => {
                   setActiveCategory(cat);
+                  setActiveIdx(0);
                   setSelectedIdx(null);
                 }}
                 aria-pressed={active}
@@ -234,102 +325,273 @@ export default function PhotoGallery() {
           })}
         </motion.div>
 
-        {/* ═══ Exhibit grid — framed prints under spotlights ═══ */}
+        {/* ═══ 3D COVERFLOW STAGE — the exhibition deck ═══ */}
         <motion.div
-          layout
-          className="grid grid-cols-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 sm:gap-4 space-y-4"
-          style={{ perspective: "1400px" }}
+          initial={{ opacity: 0, y: 40 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.15 }}
+          className="relative"
+          style={{ perspective: "1700px" }}
         >
-          <AnimatePresence mode="popLayout">
-            {visibleImages.map((img, i) => (
-              <motion.figure
-                key={img.src}
-                layout
-                initial={{ opacity: 0, y: 34, rotateX: 10, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.94 }}
-                whileHover={{ y: -6, rotateX: 1.5, transition: { duration: 0.35 } }}
-                transition={{ duration: 0.55, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                className="group relative cursor-pointer break-inside-avoid"
-                style={{ transformStyle: "preserve-3d" }}
-                onClick={() => setSelectedIdx(i)}
-                role="button"
-                tabIndex={0}
-                aria-label={`Open ${img.caption} in lightbox`}
-                onKeyDown={(e: React.KeyboardEvent) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setSelectedIdx(i);
-                  }
-                }}
-              >
-                {/* gilded frame that ignites on hover */}
-                <div className="absolute -inset-px bg-gradient-to-br from-gold/30 via-gold/5 to-ember/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-                {/* spotlight pool under the lifted frame */}
-                <div className="absolute -inset-x-2 -bottom-3 h-6 bg-gold/[0.06] blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+          {/* ambient pedestal glow behind the active card */}
+          <div
+            aria-hidden="true"
+            className="absolute left-1/2 top-[44%] -translate-x-1/2 -translate-y-1/2 w-[min(64vw,720px)] h-[min(40vw,460px)] rounded-full bg-gold/[0.07] blur-[110px] pointer-events-none"
+          />
 
-                <div className="relative border border-gold/10 bg-charcoal/60 group-hover:border-gold/0 transition-colors duration-500 overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.45)] group-hover:shadow-[0_22px_50px_rgba(0,0,0,0.6)]">
-                  {/* Image — cinematic grade: desaturated at rest, full color under the spotlight */}
-                  <div className="relative overflow-hidden bg-gradient-to-br from-charcoal to-slate-dark">
-                    <img
-                      src={img.src}
-                      alt={img.alt}
-                      className="w-full h-auto block opacity-85 saturate-[0.8] contrast-[1.02] group-hover:opacity-100 group-hover:saturate-110 group-hover:scale-[1.06] transition-all duration-700 ease-out"
-                      loading="lazy"
-                    />
-                    {/* permanent bottom grade so plates stay legible */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-obsidian/85 via-transparent to-transparent" />
-                    {/* orange-teal grade wash on hover */}
-                    <div className="absolute inset-0 bg-gradient-to-tr from-gold/12 via-transparent to-[#12495c]/12 mix-blend-overlay opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                    {/* museum-glass glare sweeping across on hover */}
-                    <div className="absolute -inset-y-6 -left-1/2 w-1/3 rotate-[16deg] bg-gradient-to-r from-transparent via-ivory/[0.09] to-transparent opacity-0 group-hover:opacity-100 group-hover:translate-x-[420%] transition-all duration-[1100ms] ease-out pointer-events-none" />
+          <div
+            ref={stageRef}
+            role="region"
+            aria-label="Gallery exhibition — drag to browse"
+            aria-roledescription="carousel"
+            className="relative h-[min(66vw,440px)] md:h-[min(42vw,560px)] select-none touch-pan-y"
+            onPointerDown={handleDragStart}
+            onPointerMove={handleDragMove}
+            onPointerUp={handleDragEnd}
+            onPointerCancel={handleDragEnd}
+            onMouseMove={handleStageMouse}
+            onMouseLeave={() => {
+              resetStageMouse();
+              setHovered(false);
+            }}
+            onPointerEnter={() => setHovered(true)}
+          >
+            {/* tilting deck layer */}
+            <motion.div
+              style={{ rotateX: tiltX, rotateY: tiltY, transformStyle: "preserve-3d" }}
+              className="absolute inset-0"
+            >
+              {visibleImages.map((img, i) => {
+                const offset = i - safeActive;
+                const dist = Math.abs(offset);
+                const isActive = offset === 0;
 
-                    {/* frame index — exhibit numbering */}
-                    <span className="absolute top-3 left-3 font-mono text-[9px] tracking-[0.25em] text-ivory/40 group-hover:text-gold/80 transition-colors duration-500">
-                      Nº {String(i + 1).padStart(2, "0")}
-                    </span>
+                return (
+                  <div
+                    key={img.src}
+                    className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                    style={{
+                      width: cardW,
+                      height: cardW * 0.75,
+                      zIndex: 50 - dist,
+                      perspective: 900,
+                    }}
+                  >
+                    <motion.figure
+                      initial={false}
+                      animate={{
+                        x: offset * step + dragOffset,
+                        y: dist * 16,
+                        rotateY: offset * -32,
+                        scale: 1 - Math.min(dist, 4) * 0.13,
+                        opacity: 1 - Math.min(dist, 4) * 0.24,
+                        filter: `blur(${Math.min(dist, 3) * 1.3}px)`,
+                      }}
+                      transition={
+                        dragging
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 220, damping: 28, mass: 0.9 }
+                      }
+                      className="group relative cursor-pointer will-change-transform"
+                      style={{ transformStyle: "preserve-3d" }}
+                      onClick={() => {
+                        if (draggedRef.current) {
+                          draggedRef.current = false;
+                          return;
+                        }
+                        if (isActive) setSelectedIdx(safeActive);
+                        else setActiveIdx(i);
+                      }}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${img.caption} — ${isActive ? "view in full" : "bring to front"}`}
+                      onKeyDown={(e: React.KeyboardEvent) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          if (isActive) setSelectedIdx(safeActive);
+                          else setActiveIdx(i);
+                        }
+                      }}
+                    >
+                      {/* floor reflection */}
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-x-0 -bottom-[34%] h-[46%] overflow-hidden pointer-events-none opacity-[0.14] group-hover:opacity-[0.2] transition-opacity duration-500"
+                        style={{
+                          transform: "scaleY(-1)",
+                          maskImage:
+                            "linear-gradient(to top, transparent 8%, black 62%)",
+                          WebkitMaskImage:
+                            "linear-gradient(to top, transparent 8%, black 62%)",
+                        }}
+                      >
+                        <img src={img.src} alt="" className="w-full h-full object-cover object-center" />
+                      </div>
 
-                    {/* expand affordance */}
-                    <span className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center border border-ivory/15 bg-obsidian/50 backdrop-blur-sm text-ivory/50 opacity-0 group-hover:opacity-100 group-hover:border-gold/40 group-hover:text-gold transition-all duration-500">
-                      <Maximize2 size={12} />
-                    </span>
+                      {/* gilded frame that ignites on the active card */}
+                      <div
+                        className={`absolute -inset-px transition-opacity duration-500 pointer-events-none ${
+                          isActive
+                            ? "opacity-100 bg-gradient-to-br from-gold/40 via-gold/8 to-ember/25"
+                            : "opacity-0 bg-gradient-to-br from-gold/20 via-gold/4 to-ember/15 group-hover:opacity-60"
+                        }`}
+                      />
 
-                    {/* corner brackets on hover */}
-                    <span className="absolute bottom-3 left-3 w-4 h-4 border-b border-l border-gold/0 group-hover:border-gold/50 transition-colors duration-500" />
-                    <span className="absolute bottom-3 right-3 w-4 h-4 border-b border-r border-gold/0 group-hover:border-gold/50 transition-colors duration-500" />
+                      <div
+                        className={`relative overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.5)] ${
+                          isActive
+                            ? "border border-gold/35 shadow-[0_28px_70px_rgba(0,0,0,0.65)]"
+                            : "border border-gold/10 shadow-[0_10px_30px_rgba(0,0,0,0.45)]"
+                        } transition-all duration-500 bg-charcoal/60`}
+                      >
+                        <div className="relative w-full h-full overflow-hidden bg-gradient-to-br from-charcoal to-slate-dark">
+                          <img
+                            src={img.src}
+                            alt={img.alt}
+                            className={`w-full h-full object-cover block transition-all duration-700 ease-out ${
+                              isActive
+                                ? "opacity-100 saturate-100 group-hover:scale-[1.05]"
+                                : "opacity-75 saturate-[0.75] group-hover:opacity-90 group-hover:saturate-100 group-hover:scale-[1.05]"
+                            }`}
+                            loading="lazy"
+                            draggable={false}
+                          />
+                          {/* permanent bottom grade so plates stay legible */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent" />
+                          {/* museum-glass glare sweeping across on hover */}
+                          <div className="absolute -inset-y-6 -left-1/2 w-1/3 rotate-[16deg] bg-gradient-to-r from-transparent via-ivory/[0.09] to-transparent opacity-0 group-hover:opacity-100 group-hover:translate-x-[420%] transition-all duration-[1100ms] ease-out pointer-events-none" />
+
+                          {/* frame index — exhibit numbering */}
+                          <span className={`absolute top-3 left-3 font-mono text-[9px] tracking-[0.25em] transition-colors duration-500 ${isActive ? "text-gold/80" : "text-ivory/35 group-hover:text-gold/60"}`}>
+                            Nº {String(i + 1).padStart(2, "0")}
+                          </span>
+
+                          {/* expand affordance — only on the active card */}
+                          {isActive && (
+                            <span className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center border border-gold/40 bg-obsidian/60 backdrop-blur-sm text-gold opacity-100">
+                              <Maximize2 size={12} />
+                            </span>
+                          )}
+
+                          {/* corner brackets on the active card */}
+                          {isActive && (
+                            <>
+                              <span className="absolute bottom-3 left-3 w-4 h-4 border-b border-l border-gold/60" />
+                              <span className="absolute bottom-3 right-3 w-4 h-4 border-b border-r border-gold/60" />
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </motion.figure>
                   </div>
+                );
+              })}
+            </motion.div>
 
-                  {/* exhibit plate — official-gallery style label */}
-                  <figcaption className="relative px-3.5 py-3 border-t border-gold/10 bg-obsidian/70 backdrop-blur-sm">
-                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/25 to-transparent" />
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-heading text-[11px] md:text-xs tracking-[0.18em] text-ivory/90 uppercase group-hover:text-gold transition-colors duration-400 truncate">
-                        {img.caption}
-                      </p>
-                      <span className="font-mono text-[8px] tracking-[0.2em] text-gold/45 shrink-0">
-                        {img.year}
-                      </span>
-                    </div>
-                    <p className="font-mono text-[8px] tracking-[0.2em] text-smoke/30 uppercase mt-1 truncate">
-                      {img.category} · {img.plate}
-                    </p>
-                  </figcaption>
-                </div>
-              </motion.figure>
-            ))}
-          </AnimatePresence>
+            {/* drag / tilt hints */}
+            <div className="pointer-events-none absolute -top-2 right-0 hidden md:flex items-center gap-1.5 font-mono text-[8px] tracking-[0.25em] text-gold/40 uppercase">
+              <MousePointer2 size={10} />
+              Tilt &amp; drag
+            </div>
+          </div>
+
+          {/* ═══ Controls — prev / next / readout ═══ */}
+          <div className="flex items-center justify-center gap-4 md:gap-6 mt-6">
+            <button
+              onClick={() => goTo(-1)}
+              aria-label="Previous frame"
+              className="w-11 h-11 flex items-center justify-center border border-gold/20 bg-charcoal/40 text-smoke/60 hover:text-gold hover:border-gold/50 hover:bg-gold/5 transition-all duration-300 touch-manipulation"
+            >
+              <ChevronLeft size={17} />
+            </button>
+
+            <span className="font-mono text-[11px] tracking-[0.25em] text-ivory/70 tabular-nums">
+              {String(safeActive + 1).padStart(2, "0")}
+              <span className="text-smoke/30"> / {String(count).padStart(2, "0")}</span>
+            </span>
+
+            <button
+              onClick={() => goTo(1)}
+              aria-label="Next frame"
+              className="w-11 h-11 flex items-center justify-center border border-gold/20 bg-charcoal/40 text-smoke/60 hover:text-gold hover:border-gold/50 hover:bg-gold/5 transition-all duration-300 touch-manipulation"
+            >
+              <ChevronRight size={17} />
+            </button>
+          </div>
+
+          {/* ═══ Museum plaque — metadata of the frame on display ═══ */}
+          <div className="relative mt-7 mx-auto max-w-xl text-center">
+            <div className="flex items-center justify-center gap-3">
+              <span className="w-10 h-px bg-gradient-to-r from-transparent to-gold/30" />
+              <span className="font-mono text-[8px] tracking-[0.3em] text-gold/50 uppercase">
+                Exhibit on display
+              </span>
+              <span className="w-10 h-px bg-gradient-to-l from-transparent to-gold/30" />
+            </div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeImage.src}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.3 }}
+              >
+                <p className="mt-2 font-heading text-xl md:text-2xl tracking-[0.2em] text-ivory uppercase text-embossed">
+                  {activeImage.caption}
+                </p>
+                <p className="font-mono text-[9px] tracking-[0.3em] text-gold/50 uppercase mt-1.5">
+                  {activeImage.category} · {activeImage.year} · {activeImage.plate}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* ═══ Filmstrip — thumbnail selector ═══ */}
+          <div className="flex justify-center gap-2.5 mt-6 overflow-x-auto no-scrollbar px-2 pb-1">
+            {visibleImages.map((img, i) => {
+              const isActive = i === safeActive;
+              return (
+                <button
+                  key={img.src}
+                  onClick={() => setActiveIdx(i)}
+                  aria-label={`Show ${img.caption}`}
+                  aria-current={isActive}
+                  className={`relative shrink-0 w-16 h-11 md:w-[72px] md:h-12 overflow-hidden border transition-all duration-300 ${
+                    isActive
+                      ? "border-gold/80 shadow-[0_0_18px_rgba(212,168,67,0.25)] scale-105"
+                      : "border-ivory/10 opacity-35 hover:opacity-75 hover:border-gold/30"
+                  }`}
+                >
+                  <img
+                    src={img.src}
+                    alt=""
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    draggable={false}
+                  />
+                  <span
+                    className={`absolute inset-0 pointer-events-none ${
+                      isActive
+                        ? "bg-gradient-to-t from-gold/15 to-transparent"
+                        : "bg-obsidian/30"
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* collection footer note */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={isInView ? { opacity: 1 } : {}}
+            transition={{ delay: 0.9, duration: 0.6 }}
+            className="text-center mt-8 font-mono text-[9px] tracking-[0.35em] text-smoke/30 uppercase inline-flex w-full justify-center items-center gap-2"
+          >
+            <Aperture size={11} className="text-gold/30" />
+            {count} frames on display — curated collection
+          </motion.p>
         </motion.div>
-
-        {/* collection footer note */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : {}}
-          transition={{ delay: 0.9, duration: 0.6 }}
-          className="text-center mt-10 font-mono text-[9px] tracking-[0.35em] text-smoke/30 uppercase inline-flex w-full justify-center items-center gap-2"
-        >
-          <Aperture size={11} className="text-gold/30" />
-          {visibleImages.length} frames on display — curated collection
-        </motion.p>
       </div>
 
       {/* ═══ Lightbox — full cinematic viewer ═══ */}
@@ -340,7 +602,7 @@ export default function PhotoGallery() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[99990] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center p-4"
-            onClick={() => setSelectedIdx(null)}
+            onClick={closeLightbox}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
             role="dialog"
@@ -356,7 +618,7 @@ export default function PhotoGallery() {
               <div className="flex items-center gap-3 md:gap-4">
                 <span className="font-mono text-[10px] tracking-[0.25em] text-smoke/50">
                   {selectedIdx !== null ? String(selectedIdx + 1).padStart(2, "0") : ""}
-                  <span className="text-smoke/25"> / {String(visibleImages.length).padStart(2, "0")}</span>
+                  <span className="text-smoke/25"> / {String(count).padStart(2, "0")}</span>
                 </span>
                 <button
                   onClick={(e) => {
@@ -373,7 +635,7 @@ export default function PhotoGallery() {
                   {slideshow ? <Pause size={14} /> : <Play size={14} />}
                 </button>
                 <button
-                  onClick={() => setSelectedIdx(null)}
+                  onClick={closeLightbox}
                   aria-label="Close"
                   className="w-10 h-10 flex items-center justify-center text-smoke/60 hover:text-gold transition-colors border border-ivory/10 hover:border-gold/40 bg-charcoal/50 touch-manipulation"
                 >
