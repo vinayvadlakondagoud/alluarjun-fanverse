@@ -98,24 +98,28 @@ export default function ThreeName({ className = "" }: { className?: string }) {
     if (!canvas || !mount) return;
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Antialiasing on a high-DPR phone costs more than it buys — the CSS
+    // fallback covers weak GPUs, and a 1.5x cap keeps the melt crisp without
+    // shading 4x the pixels.
+    const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
     let disposed = false;
 
     try {
       let renderer: THREE.WebGLRenderer;
       try {
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarsePointer, alpha: true, powerPreference: "high-performance" });
       } catch {
         throw new Error("WebGL not supported");
       }
 
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       // Stage is oversized (bleed) relative to the layout box — CSS keeps
       // it centred, so tilted letters have real room instead of clipping.
       renderer.setSize(mount.clientWidth * BLEED_X, mount.clientHeight * BLEED_Y, false);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.35;
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
 
       const scene = new THREE.Scene();
       scene.background = null;
@@ -174,7 +178,7 @@ export default function ThreeName({ className = "" }: { className?: string }) {
       const key = new THREE.DirectionalLight("#fff4f0", 2.35);
       key.position.set(5.5, 8.5, 7);
       key.castShadow = true;
-      key.shadow.mapSize.set(2048, 2048);
+      key.shadow.mapSize.set(1024, 1024);
       key.shadow.camera.near = 1;
       key.shadow.camera.far = 30;
       key.shadow.camera.left = -14;
@@ -379,8 +383,9 @@ export default function ThreeName({ className = "" }: { className?: string }) {
 
       const groupRot = { x: 0, y: 0 };
       let t = 0;
+      let running = false;
       function animate() {
-        if (disposed) return;
+        if (disposed || !running) return;
         rafRef.current = requestAnimationFrame(animate);
         t += 0.016;
 
@@ -464,7 +469,32 @@ export default function ThreeName({ className = "" }: { className?: string }) {
 
         renderer.render(scene, camera);
       }
-      animate();
+
+      /* Render on demand only: a hero canvas that keeps spinning while it is
+         scrolled away (or while the tab is in the background) burns a phone's
+         GPU for nothing. Both signals must be true to run. */
+      let inView = true;
+      const sync = () => {
+        if (!disposed && inView && !document.hidden) {
+          if (!running) {
+            running = true;
+            animate();
+          }
+        } else if (running) {
+          running = false;
+          cancelAnimationFrame(rafRef.current);
+        }
+      };
+      const io = new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting;
+          sync();
+        },
+        { threshold: 0.01 },
+      );
+      io.observe(mount);
+      document.addEventListener("visibilitychange", sync);
+      sync();
 
       const onResize = () => {
         if (!mountRef.current || disposed) return;
@@ -481,7 +511,10 @@ export default function ThreeName({ className = "" }: { className?: string }) {
 
       cleanupRef.current = () => {
         disposed = true;
+        running = false;
         cancelAnimationFrame(rafRef.current);
+        io.disconnect();
+        document.removeEventListener("visibilitychange", sync);
         window.removeEventListener("resize", onResize);
         renderer.dispose();
         scene.traverse((obj) => {
@@ -508,9 +541,7 @@ export default function ThreeName({ className = "" }: { className?: string }) {
       className={`relative ${className}`}
       onMouseMove={handleMouseMove}
       onMouseLeave={() => { mouseRef.current.x = 0; mouseRef.current.y = 0; }}
-      role="heading"
-      aria-level={1}
-      aria-label="Allu Arjun"
+      aria-hidden="true"
       style={{ perspective: "1200px" }}
     >
       {/* Oversized canvas — truly bleeds beyond the layout box so hover-tilted

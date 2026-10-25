@@ -65,16 +65,24 @@ export default function ThreeHeading({
     if (!canvas || !mount) return;
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
     let disposed = false;
 
+    /* Phones get the CSS heading, not a sixth WebGL context. At these sizes
+       the extrusion is barely legible, and iOS Safari caps live contexts
+       aggressively — losing one leaves a blank gold heading with no recovery.
+       Four good contexts beat five plus a coin-flip. */
+    if (window.matchMedia("(max-width: 767px)").matches) return;
+
+    const init = () => {
     try {
       let renderer: THREE.WebGLRenderer;
       try {
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarsePointer, alpha: true, powerPreference: "high-performance" });
       } catch {
         throw new Error("WebGL not supported");
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       // Oversized stage (bleed) — CSS centres it over the layout box, so
       // mouse-tilt and float never clip the letters at the box edge.
       renderer.setSize(mount.clientWidth * BLEED_X, mount.clientHeight * BLEED_Y, false);
@@ -258,12 +266,21 @@ export default function ThreeHeading({
       const start = () => { if (!runningRef.current && !disposed) { runningRef.current = true; renderLoop(); } };
       const stop = () => { runningRef.current = false; cancelAnimationFrame(rafRef.current); };
 
-      // Pause the loop while the heading is off-screen.
+      // Pause the loop while the heading is off-screen or the tab is hidden.
+      let inView = false;
+      const sync = () => {
+        if (inView && !document.hidden) start();
+        else stop();
+      };
       const io = new IntersectionObserver(
-        (entries) => { entries[0]?.isIntersecting ? start() : stop(); },
+        (entries) => {
+          inView = !!entries[0]?.isIntersecting;
+          sync();
+        },
         { threshold: 0.01 }
       );
       io.observe(mount);
+      document.addEventListener("visibilitychange", sync);
 
       const onResize = () => {
         if (disposed || !mountRef.current) return;
@@ -284,6 +301,7 @@ export default function ThreeHeading({
         disposed = true;
         stop();
         io.disconnect();
+        document.removeEventListener("visibilitychange", sync);
         window.removeEventListener("resize", onResize);
         [goldFace, goldSide, ivoryFace, ivorySide].forEach((m) => m.dispose());
         scene.traverse((obj) => {
@@ -295,8 +313,25 @@ export default function ThreeHeading({
       console.warn("ThreeHeading WebGL init failed:", err);
       setReady(false);
     }
+    };
+
+    /* Every ThreeHeading used to open a WebGL context the moment it mounted —
+       five contexts deep before the visitor had scrolled anywhere. Build the
+       renderer only once the heading is actually on screen; the CSS fallback
+       is already painted underneath, so nothing shifts. */
+    const gate = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          gate.disconnect();
+          init();
+        }
+      },
+      { rootMargin: "0px" }
+    );
+    gate.observe(mount);
 
     return () => {
+      gate.disconnect();
       disposed = true;
       cancelAnimationFrame(rafRef.current);
       cleanupRef.current?.();

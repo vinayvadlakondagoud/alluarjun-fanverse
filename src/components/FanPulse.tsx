@@ -325,8 +325,8 @@ function NewsCard({ item, index, isInView }: { item: NewsItem; index: number; is
 function SocialHandles({ isInView }: { isInView: boolean }) {
   const handles = [
     { platform: "Instagram", handle: "@alluarjunonline", followers: "28M+", color: "hover:border-pink-500/30 hover:text-pink-400" },
-    { platform: "Twitter/X", handle: "@allaborjun", followers: "6M+", color: "hover:border-sky-500/30 hover:text-sky-400" },
-    { platform: "YouTube", handle: "Allu Arjun", followers: "3M+", color: "hover:border-red-500/30 hover:text-red-400" },
+    { platform: "Twitter/X", handle: "@AlluArjun", followers: "6M+", color: "hover:border-sky-500/30 hover:text-sky-400" },
+    { platform: "YouTube", handle: "@alluarjun", followers: "3M+", color: "hover:border-red-500/30 hover:text-red-400" },
     { platform: "Facebook", handle: "Allu Arjun", followers: "15M+", color: "hover:border-blue-500/30 hover:text-blue-400" },
   ];
 
@@ -364,6 +364,7 @@ function SocialHandles({ isInView }: { isInView: boolean }) {
 
 export default function FanPulse() {
   const [activeCategory, setActiveCategory] = useState<NewsCategory>("all");
+  const [visibleCount, setVisibleCount] = useState(5);
   const sectionRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-80px" });
 
@@ -376,6 +377,7 @@ export default function FanPulse() {
 
   const handleCategoryChange = useCallback((cat: NewsCategory) => {
     setActiveCategory(cat);
+    setVisibleCount(5);
   }, []);
 
   return (
@@ -384,7 +386,7 @@ export default function FanPulse() {
       id="fanpulse"
       className="relative py-24 md:py-32 bg-onyx bg-grain overflow-hidden"
     >
-      <ChapterKicker chapter="14" title="The Pulse" ghost="12" />
+      <ChapterKicker title="The Pulse" ghost="12" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       <div className="max-w-6xl mx-auto px-6 lg:px-10 relative z-10">
@@ -398,9 +400,9 @@ export default function FanPulse() {
           <span className="font-mono text-[10px] tracking-[0.5em] text-gold/50 uppercase block mb-4">
             Latest Intel
           </span>
-          <h2 className="font-mass text-5xl md:text-7xl lg:text-8xl tracking-wide uppercase text-ivory text-embossed">
+          <h1 className="font-mass text-5xl md:text-7xl lg:text-8xl tracking-wide uppercase text-ivory text-embossed">
             NEWS & <span className="text-gradient-gold glow-gold-text">UPDATES</span>
-          </h2>
+          </h1>
           <p className="text-smoke text-sm mt-4 max-w-xl mx-auto">
             From the sets of Raaka to the world — every update, announcement, and milestone
           </p>
@@ -451,10 +453,26 @@ export default function FanPulse() {
             className="grid grid-cols-1 md:grid-cols-2 gap-4"
           >
             {filteredNews.map((item, i) => (
-              <NewsCard key={item.id} item={item} index={i} isInView={isInView} />
+              <div
+                key={item.id}
+                className={i >= visibleCount ? "hidden md:block" : ""}
+              >
+                <NewsCard item={item} index={i} isInView={isInView} />
+              </div>
             ))}
           </motion.div>
         </AnimatePresence>
+
+        {filteredNews.length > visibleCount && (
+          <div className="md:hidden text-center mt-6">
+            <button
+              onClick={() => setVisibleCount((prev) => prev + 5)}
+              className="px-6 py-3 border border-gold/20 text-gold/70 font-mono text-[10px] tracking-[0.2em] uppercase hover:border-gold/40 hover:text-gold transition-all duration-300"
+            >
+              Load More ({filteredNews.length - visibleCount} remaining)
+            </button>
+          </div>
+        )}
 
         {/* Social handles */}
         <div className="mt-16">

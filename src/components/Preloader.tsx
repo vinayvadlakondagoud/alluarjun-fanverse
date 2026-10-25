@@ -17,15 +17,24 @@ export default function Preloader({ onComplete }: { onComplete?: () => void }) {
   const [done, setDone] = useState(true);
 
   useEffect(() => {
-    setMounted(true);
-    setDone(false);
-    const t1 = setTimeout(() => setPhase("letters"), 300);
-    const t2 = setTimeout(() => setPhase("tagline"), 1200);
-    const t3 = setTimeout(() => setPhase("exit"), 2000);
-    const t4 = setTimeout(() => {
+    if (typeof window !== "undefined" && sessionStorage.getItem("aa-preloaded")) {
       setDone(true);
       onComplete?.();
-    }, 2600);
+      return;
+    }
+    setMounted(true);
+    setDone(false);
+    // A 2.6 s curtain in front of a tribute site is 2.6 s of nothing. This is
+    // now a 0.5 s establishing beat: enough to feel cinematic, short enough
+    // that it cannot own the LCP.
+    const t1 = setTimeout(() => setPhase("letters"), 90);
+    const t2 = setTimeout(() => setPhase("tagline"), 260);
+    const t3 = setTimeout(() => setPhase("exit"), 380);
+    const t4 = setTimeout(() => {
+      setDone(true);
+      sessionStorage.setItem("aa-preloaded", "true");
+      onComplete?.();
+    }, 520);
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
   }, [onComplete]);
 
@@ -40,7 +49,7 @@ export default function Preloader({ onComplete }: { onComplete?: () => void }) {
           className="fixed inset-0 z-[99999] bg-obsidian flex flex-col items-center justify-center overflow-hidden"
         >
           {/* Ambient glow */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-gold/5 blur-[250px] pointer-events-none" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-gold/5 blur-[120px] pointer-events-none" />
 
           {/* Gold horizontal line */}
           <motion.div
@@ -63,7 +72,7 @@ export default function Preloader({ onComplete }: { onComplete?: () => void }) {
                       ? { x: 0, y: 0, rotate: 0, opacity: 1, scale: 1 }
                       : {}
                   }
-                  transition={{ duration: 0.8, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.4, delay: i * 0.02, ease: [0.16, 1, 0.3, 1] }}
                   className={`font-mass text-3xl md:text-5xl lg:text-7xl leading-none select-none ${
                     char === " " ? "w-3 md:w-5" : "text-gradient-gold"
                   }`}
@@ -78,7 +87,7 @@ export default function Preloader({ onComplete }: { onComplete?: () => void }) {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={phase === "tagline" || phase === "exit" ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-10 mt-4 md:mt-6"
           >
             <p className="font-display text-sm md:text-lg italic text-gold/60 tracking-[0.3em]">

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useInView, AnimatePresence } from "framer-motion";
-import { useRef, useState, useCallback } from "react";
+import { useRef, useState, useCallback, useEffect } from "react";
 import { Play, ExternalLink, ChevronRight, Film, Flame, Rocket } from "lucide-react";
 import ChapterKicker from "./ChapterKicker";
 
@@ -149,6 +149,19 @@ const categoryIcons: Record<Category, typeof Play> = {
 
 function FeaturedVideo({ video, isInView }: { video: Video; isInView: boolean }) {
   const [playing, setPlaying] = useState(false);
+  const imgRef = useRef<HTMLDivElement>(null);
+  const [imgVisible, setImgVisible] = useState(false);
+
+  useEffect(() => {
+    const el = imgRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setImgVisible(true); obs.disconnect(); } },
+      { rootMargin: "200px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   return (
     <motion.div
@@ -171,7 +184,7 @@ function FeaturedVideo({ video, isInView }: { video: Video; isInView: boolean })
         </div>
 
         {/* Video area */}
-        <div className="relative aspect-video mt-5">
+        <div className="relative aspect-video mt-5" ref={imgRef}>
           {playing ? (
             <iframe
               src={`https://www.youtube.com/embed/${video.embedId}?rel=0&enablejsapi=1&autoplay=1`}
@@ -183,18 +196,22 @@ function FeaturedVideo({ video, isInView }: { video: Video; isInView: boolean })
             />
           ) : (
             <>
-              <img
-                src={`https://img.youtube.com/vi/${video.embedId}/maxresdefault.jpg`}
-                alt={video.title}
-                className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-700"
-                loading="lazy"
-                onError={(e) => {
-                  const img = e.target as HTMLImageElement;
-                  if (img.src.includes("maxresdefault")) {
-                    img.src = `https://img.youtube.com/vi/${video.embedId}/hqdefault.jpg`;
-                  }
-                }}
-              />
+              {imgVisible ? (
+                <img
+                  src={`https://img.youtube.com/vi/${video.embedId}/maxresdefault.jpg`}
+                  alt={video.title}
+                  className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-700"
+                  loading="lazy"
+                  onError={(e) => {
+                    const img = e.target as HTMLImageElement;
+                    if (img.src.includes("maxresdefault")) {
+                      img.src = `https://img.youtube.com/vi/${video.embedId}/hqdefault.jpg`;
+                    }
+                  }}
+                />
+              ) : (
+                <div className="absolute inset-0 w-full h-full bg-charcoal/40 animate-pulse" />
+              )}
               {/* Cinematic letterbox bars */}
               <div className="absolute inset-x-0 top-0 h-[15%] bg-gradient-to-b from-black/60 to-transparent z-10" />
               <div className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-black/90 via-black/40 to-transparent z-10" />
@@ -204,6 +221,7 @@ function FeaturedVideo({ video, isInView }: { video: Video; isInView: boolean })
               {/* Play button */}
               <button
                 onClick={() => setPlaying(true)}
+                aria-label={`Play video: ${video.title}`}
                 className="absolute inset-0 z-20 flex items-center justify-center group/play touch-manipulation"
               >
                 <div className="relative">
@@ -259,6 +277,19 @@ function FeaturedVideo({ video, isInView }: { video: Video; isInView: boolean })
 
 function VideoCard({ video, index, isInView }: { video: Video; index: number; isInView: boolean }) {
   const [playing, setPlaying] = useState(false);
+  const imgRef = useRef<HTMLDivElement>(null);
+  const [imgVisible, setImgVisible] = useState(false);
+
+  useEffect(() => {
+    const el = imgRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) { setImgVisible(true); obs.disconnect(); } },
+      { rootMargin: "200px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   return (
     <motion.div
@@ -276,7 +307,7 @@ function VideoCard({ video, index, isInView }: { video: Video; index: number; is
         </div>
 
         {/* Video area */}
-        <div className="relative aspect-video mt-3">
+        <div className="relative aspect-video mt-3" ref={imgRef}>
           {playing ? (
             <iframe
               src={`https://www.youtube.com/embed/${video.embedId}?rel=0&enablejsapi=1&autoplay=1`}
@@ -288,23 +319,28 @@ function VideoCard({ video, index, isInView }: { video: Video; index: number; is
             />
           ) : (
             <>
-              <img
-                src={`https://img.youtube.com/vi/${video.embedId}/hqdefault.jpg`}
-                alt={video.title}
-                className="absolute inset-0 w-full h-full object-cover opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
-                loading="lazy"
-                onError={(e) => {
-                  const img = e.target as HTMLImageElement;
-                  if (img.src.includes("hqdefault")) {
-                    img.src = `https://img.youtube.com/vi/${video.embedId}/sddefault.jpg`;
-                  }
-                }}
-              />
+              {imgVisible ? (
+                <img
+                  src={`https://img.youtube.com/vi/${video.embedId}/hqdefault.jpg`}
+                  alt={video.title}
+                  className="absolute inset-0 w-full h-full object-cover opacity-75 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
+                  loading="lazy"
+                  onError={(e) => {
+                    const img = e.target as HTMLImageElement;
+                    if (img.src.includes("hqdefault")) {
+                      img.src = `https://img.youtube.com/vi/${video.embedId}/sddefault.jpg`;
+                    }
+                  }}
+                />
+              ) : (
+                <div className="absolute inset-0 w-full h-full bg-charcoal/40 animate-pulse" />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/20 z-10" />
 
               {/* Play button */}
               <button
                 onClick={() => setPlaying(true)}
+                aria-label={`Play video: ${video.title}`}
                 className="absolute inset-0 z-20 flex items-center justify-center group/play touch-manipulation"
               >
                 <div className="relative">
@@ -372,7 +408,7 @@ export default function SocialFeed() {
       id="social"
       className="relative py-24 md:py-32 bg-onyx bg-grain overflow-hidden"
     >
-      <ChapterKicker chapter="13" title="The Connect" ghost="10" />
+      <ChapterKicker title="The Connect" ghost="10" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* Background filmstrip */}
@@ -393,9 +429,9 @@ export default function SocialFeed() {
           <span className="font-mono text-[10px] tracking-[0.5em] text-gold/50 uppercase block mb-4">
             Watch
           </span>
-          <h2 className="font-mass text-5xl md:text-7xl lg:text-8xl tracking-wide uppercase text-ivory text-embossed">
+          <h1 className="font-mass text-5xl md:text-7xl lg:text-8xl tracking-wide uppercase text-ivory text-embossed">
             VIDEO <span className="text-gradient-gold glow-gold-text">HUB</span>
-          </h2>
+          </h1>
           <p className="text-smoke text-sm mt-4 max-w-xl mx-auto">
             Trailers, announcements, iconic songs — the complete Allu Arjun cinematic experience
           </p>

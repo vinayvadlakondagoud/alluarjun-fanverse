@@ -3,8 +3,11 @@
 import { motion } from "framer-motion";
 
 interface ChapterKickerProps {
-  /** "01", "02", ... — chapter number shown in the kicker */
-  chapter: string;
+  /**
+   * "01", "02", ... — homepage chapter number. Omitted on standalone routes,
+   * where a section is a destination rather than a chapter of the home story.
+   */
+  chapter?: string;
   /** "The Arrival", "The Vault", ... — narrative chapter title */
   title: string;
   /** Giant ghost numeral bleeding off the top-right of the section */
@@ -61,12 +64,12 @@ export default function ChapterKicker({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-none absolute top-5 left-5 md:top-9 md:left-10 z-20 flex items-center gap-3"
+        className="pointer-events-none absolute top-[76px] left-4 lg:top-9 lg:left-10 z-20 flex items-center gap-3"
       >
         <span
           className={`font-mono text-[8px] md:text-[10px] tracking-[0.4em] uppercase ${accent}`}
         >
-          Chapter {chapter}
+          {chapter ? `Chapter ${chapter}` : "More"}
         </span>
         <span className={`w-6 md:w-10 h-px ${bar}`} />
         <span className="font-display italic text-[11px] md:text-sm text-ivory/35">

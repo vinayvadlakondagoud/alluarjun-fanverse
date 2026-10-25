@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getMovieBySlug, movies, type MovieData } from "../data";
 import MoviePageClient from "./MoviePageClient";
-
-const BASE_URL = "https://alluarjun.com";
+import { SITE_URL, SITE_NAME } from "@/lib/site";
 
 export function generateStaticParams() {
   return movies.map((m) => ({ slug: m.slug }));
@@ -24,6 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: movie.synopsis.slice(0, 160),
       type: "video.movie",
       url: `/movies/${slug}`,
+      siteName: SITE_NAME,
       ...(movie.posterImage ? { images: [{ url: movie.posterImage }] } : {}),
     },
     twitter: {
@@ -41,16 +41,16 @@ function buildMovieJsonLd(movie: MovieData, slug: string) {
     "@context": "https://schema.org",
     "@type": "Movie",
     name: movie.title,
-    url: `${BASE_URL}/movies/${slug}`,
+    url: `${SITE_URL}/movies/${slug}`,
     description: movie.synopsis,
     genre: movie.genre,
     inLanguage: movie.language,
     ...(movie.releaseDate ? { datePublished: movie.releaseDate } : {}),
-    ...(movie.posterImage ? { image: `${BASE_URL}${movie.posterImage}` } : {}),
+    ...(movie.posterImage ? { image: `${SITE_URL}${movie.posterImage}` } : {}),
     director: { "@type": "Person", name: movie.director },
     musicBy: { "@type": "Person", name: movie.music },
     actor: movie.cast.map((name) => ({ "@type": "Person", name })),
-    mainEntityOfPage: { "@type": "WebPage", "@id": `${BASE_URL}/movies/${slug}` },
+    mainEntityOfPage: { "@type": "WebPage", "@id": `${SITE_URL}/movies/${slug}` },
   };
 }
 
@@ -64,7 +64,12 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildMovieJsonLd(movie, slug)) }}
       />
-      <MoviePageClient movie={movie} />
+      <main id="main-content">
+        <h1 className="sr-only">
+          {movie.title} — Allu Arjun upcoming film
+        </h1>
+        <MoviePageClient movie={movie} />
+      </main>
     </>
   );
 }

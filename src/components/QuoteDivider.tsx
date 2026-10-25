@@ -20,7 +20,7 @@ export default function QuoteDivider({ quote, author }: QuoteDividerProps) {
     >
       <div className="absolute inset-0 bg-gradient-to-b from-obsidian via-onyx to-obsidian pointer-events-none" />
 
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-gold/3 blur-[200px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-gold/3 blur-[120px] pointer-events-none" />
 
       {/* Floating 3D blocks */}
       <div className="absolute inset-0 pointer-events-none preserve-3d">

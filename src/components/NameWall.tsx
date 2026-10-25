@@ -2,7 +2,8 @@
 
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
-import ThreeHeading from "./ThreeHeading";
+import dynamic from "next/dynamic";
+const ThreeHeading = dynamic(() => import("./ThreeHeading"), { ssr: false });
 import ChapterKicker from "./ChapterKicker";
 
 interface NameEntry {
@@ -196,7 +197,7 @@ export default function NameWall() {
         <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/10 to-transparent" />
         {/* ambient wash keyed to active name colour */}
         <motion.div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] rounded-full blur-[220px]"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] rounded-full blur-[120px]"
           animate={{ backgroundColor: active.glowColor }}
           transition={{ duration: 1.2 }}
           style={{ opacity: 0.5 }}

@@ -8,12 +8,15 @@ import {
   useSpring,
 } from "framer-motion";
 import { useRef } from "react";
+import Image from "next/image";
 import dynamic from "next/dynamic";
 import KineticText from "./KineticText";
 import TitleCycler from "./TitleCycler";
 import ErrorBoundary from "./ErrorBoundary";
 import ChapterKicker from "./ChapterKicker";
+import ParallaxSection from "./ParallaxSection";
 import { InstagramIcon, XIcon, YoutubeIcon } from "./icons/SocialIcons";
+import { FILM_COUNT, AWARD_COUNT } from "@/lib/site";
 
 // Three.js scenes are heavy WebGL bundles — load them client-side only,
 // after hydration, so they never block the initial render and can't SSR-crash.
@@ -41,8 +44,6 @@ export default function Hero() {
 
   const textY = useTransform(scrollYProgress, [0, 1], ["0%", "55%"]);
   const opacity = useTransform(scrollYProgress, [0, 0.45], [1, 0]);
-  // Hero media parallax — the photo drifts slower than the scroll (scrubbed)
-  const mediaY = useTransform(scrollYProgress, [0, 1], ["-4%", "9%"]);
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -67,7 +68,7 @@ export default function Hero() {
       id="hero"
       onMouseMove={handleMouse}
       onMouseLeave={resetMouse}
-      className="relative h-[100dvh] min-h-[600px] overflow-hidden bg-obsidian"
+      className="relative h-[100svh] min-h-[560px] overflow-hidden bg-obsidian pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
       style={{ perspective: "1600px" }}
     >
       {/* ===== CINEMATIC STAGE ===== */}
@@ -76,29 +77,37 @@ export default function Hero() {
             desktop uses the wide hero shot, mobile swaps to a dedicated
             portrait crop via <picture>, exactly like premium tribute sites */}
         <div className="absolute inset-0 overflow-hidden">
-          <motion.div style={{ y: mediaY }} className="absolute -inset-y-[8%] inset-x-0 scale-[1.08]">
-            <picture>
-              <source media="(max-width: 767px)" srcSet="/images/hero-mobile.jpg" />
-              <img
+          <ParallaxSection speed={0.3} className="absolute -inset-y-[8%] inset-x-0 scale-[1.08]">
+            <picture className="relative block h-full w-full">
+              {/* A raw <source> bypasses next/image, so this crop is pre-encoded
+                  to WebP: 119 KB JPEG -> 35 KB, the single largest mobile win. */}
+              <source media="(max-width: 767px)" srcSet="/images/hero-mobile.webp" />
+              <Image
                 src="/images/hero-bg.jpg"
-                alt="Allu Arjun — the Icon Star"
-                fetchPriority="high"
-                className="w-full h-full object-cover object-top md:object-center saturate-[0.88] contrast-[1.06] brightness-[0.5]"
+                alt=""
+                fill
+                preload
+                sizes="100vw"
+                /* The portrait is the emotional anchor — it used to be buried
+                   under three opaque layers, leaving a flat gradient. It now
+                   reads through as a desaturated presence in the smoke, masked
+                   to an ellipse so the studio backdrop never becomes a grey box. */
+                className="w-full h-full object-cover object-[50%_30%] md:object-center saturate-0 contrast-[1.14] brightness-[0.72] opacity-60 [mask-image:radial-gradient(ellipse_58%_62%_at_50%_38%,black_0%,black_36%,transparent_74%)]"
               />
             </picture>
-          </motion.div>
+          </ParallaxSection>
           {/* readability scrim so the WebGL letters stay punchy over the photo */}
-          <div className="absolute inset-0 bg-gradient-to-b from-obsidian/90 via-obsidian/45 to-obsidian/95" />
-          <div className="absolute inset-0 bg-obsidian/35" />
+          <div className="absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/20 to-obsidian/90" />
         </div>
 
         {/* deep crimson atmosphere — dark maroon core melting into obsidian,
-            so the red letters sit in matching hot light instead of dead black */}
+            so the red letters sit in matching hot light instead of dead black.
+            Alpha (not opaque) so the portrait underneath still reads. */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 95% 75% at 50% 40%, #2b0d0a 0%, #1c0806 32%, #100504 62%, #060405 100%)",
+              "radial-gradient(ellipse 95% 75% at 50% 40%, rgba(43,13,10,0.42) 0%, rgba(28,8,6,0.5) 32%, rgba(16,5,4,0.68) 62%, rgba(6,4,5,0.9) 100%)",
           }}
         />
 
@@ -122,7 +131,7 @@ export default function Hero() {
 
         {/* mouse-tracked colour washes — scarlet core, blood-red kick */}
         <motion.div style={{ x: glowX, y: glowYm }} className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-[22%] left-1/2 -translate-x-1/2 w-[80vw] max-w-[1100px] h-[50vh] max-h-[560px] rounded-full bg-[#e8291c]/[0.13] blur-[190px]" />
+          <div className="absolute top-[22%] left-1/2 -translate-x-1/2 w-[80vw] max-w-[1100px] h-[50vh] max-h-[560px] rounded-full bg-[#e8291c]/[0.13] blur-[120px]" />
           <div className="absolute bottom-[12%] left-[10%] sm:left-[16%] w-[50vw] max-w-[420px] aspect-square rounded-full bg-[#8f0d06]/[0.14] blur-[150px]" />
           <div className="absolute top-[8%] right-[6%] sm:right-[12%] w-[45vw] max-w-[360px] aspect-square rounded-full bg-[#ff6a55]/[0.08] blur-[140px]" />
         </motion.div>
@@ -231,19 +240,23 @@ export default function Hero() {
 
         {/* WebGL 3D extruded name — one uniform signature red across BOTH
             words, freestanding letters. Full-width stage, name scaled to ~78%
-            of viewport width so it reads bold yet balanced. */}
+            of viewport width so it reads bold yet balanced. The canvas is
+            decorative, so the page's real heading is the text below it. */}
+        <h1 className="sr-only">
+          Allu Arjun — The Icon Star
+        </h1>
         <div className="w-screen relative">
           <ErrorBoundary
             label="ThreeName"
             fallback={
-              <div className="w-full h-[260px] md:h-[350px] lg:h-[410px] flex items-center justify-center">
+              <div className="w-full h-[220px] sm:h-[260px] md:h-[350px] lg:h-[410px] flex items-center justify-center">
                 <span className="font-mass text-[11vw] md:text-[8vw] lg:text-[7vw] leading-[0.85] tracking-[-0.01em] uppercase whitespace-nowrap text-gradient-ruby glow-red-text">
                   ALLU&nbsp;ARJUN
                 </span>
               </div>
             }
           >
-            <ThreeName className="w-full h-[260px] md:h-[350px] lg:h-[410px]" />
+            <ThreeName className="w-full h-[220px] sm:h-[260px] md:h-[350px] lg:h-[410px]" />
           </ErrorBoundary>
 
           {/* AA monogram autograph — real WebGL 3D molten-gold ink,
@@ -252,7 +265,7 @@ export default function Hero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 2.1, duration: 0.4 }}
-            className="absolute -bottom-14 right-[6%] md:right-[10%] lg:right-[13%] w-[190px] md:w-[270px] lg:w-[320px] h-[110px] md:h-[150px] lg:h-[175px] pointer-events-none"
+            className="absolute -bottom-3 right-2 sm:-bottom-8 sm:right-[6%] md:-bottom-14 md:right-[10%] lg:right-[13%] w-[124px] sm:w-[190px] md:w-[270px] lg:w-[320px] h-[68px] sm:h-[110px] md:h-[150px] lg:h-[175px] pointer-events-none"
             style={{ transform: "rotate(-6deg)" }}
           >
             <ErrorBoundary label="SignatureAA3D">
@@ -278,7 +291,7 @@ export default function Hero() {
           transition={{ duration: 1, delay: 1.9 }}
           className="mt-6 md:mt-8 flex flex-wrap justify-center gap-3 md:gap-5"
         >
-          {["Actor", "Dancer", "NFA Winner", "Pan-Indian", "22 Films", "50+ Awards"].map(
+          {["Actor", "Dancer", "NFA Winner", "Pan-Indian", `${FILM_COUNT} Films`, `${AWARD_COUNT} Awards`].map(
             (tag, i) => (
               <motion.span
                 key={tag}

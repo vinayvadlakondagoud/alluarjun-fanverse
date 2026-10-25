@@ -2,26 +2,13 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useCallback, useRef } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { InstagramIcon, XIcon, YoutubeIcon, FacebookIcon } from "./icons/SocialIcons";
+import { ALL_NAV, SECONDARY_NAV } from "@/lib/nav";
 
-interface SectionLink {
-  label: string;
-  href: string;
-  icon: string;
-}
-
-const sectionLinks: SectionLink[] = [
-  { label: "Icon Entry", href: "#hero", icon: "●" },
-  { label: "The Many Faces", href: "#name-wall", icon: "◆" },
-  { label: "The Rise", href: "#about", icon: "▲" },
-  { label: "Trophy Wall", href: "#awards", icon: "★" },
-  { label: "Blockbuster Vault", href: "#filmography", icon: "■" },
-  { label: "Mass Entry", href: "#countdown", icon: "●" },
-  { label: "Icon Journey", href: "#timeline", icon: "◆" },
-  { label: "Pushpa Universe", href: "#pushpa", icon: "▲" },
-  { label: "Connect", href: "#social", icon: "★" },
-];
+const sectionLinks = ALL_NAV;
 
 const socialLinks = [
   { Icon: InstagramIcon, href: "https://www.instagram.com/alluarjun" },
@@ -32,7 +19,7 @@ const socialLinks = [
 
 export default function MobileSidebar() {
   const [open, setOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("hero");
+  const pathname = usePathname();
   const panelRef = useRef<HTMLElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const touchStartX = useRef<number | null>(null);
@@ -93,27 +80,6 @@ export default function MobileSidebar() {
     }
     triggerRef.current?.focus();
   }, [open]);
-
-  // Track active section via IntersectionObserver
-  useEffect(() => {
-    const sectionIds = sectionLinks.map((l) => l.href.replace("#", ""));
-    const observers: IntersectionObserver[] = [];
-
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) setActiveSection(id);
-        },
-        { threshold: 0.3 }
-      );
-      obs.observe(el);
-      observers.push(obs);
-    });
-
-    return () => observers.forEach((o) => o.disconnect());
-  }, []);
 
   return (
     <>
@@ -177,31 +143,48 @@ export default function MobileSidebar() {
               {/* Section links */}
               <div className="relative flex-1 py-4">
                 {sectionLinks.map((link, i) => {
-                  const isActive = activeSection === link.href.replace("#", "");
+                  const isActive =
+                    pathname === link.href ||
+                    (link.href !== "/" && pathname.startsWith(`${link.href}/`));
+                  /* Eighteen links in one flat run is a wall. Split the bar's
+                     destinations from the archive so the drawer scans. */
+                  const startsArchive = link.href === SECONDARY_NAV[0]?.href;
                   return (
-                    <motion.a
+                    <motion.div
                       key={link.href}
-                      href={link.href}
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.04, duration: 0.4 }}
-                      onClick={close}
-                      className={`flex items-center gap-3 px-6 py-3 text-sm transition-all duration-300 relative ${
-                        isActive
-                          ? "text-gold bg-gold/5 border-l-2 border-gold"
-                          : "text-smoke/50 hover:text-ivory hover:bg-ivory/3 border-l-2 border-transparent"
-                      }`}
                     >
-                      <span className={`text-[8px] ${isActive ? "text-gold" : "text-smoke/30"}`}>
-                        {link.icon}
-                      </span>
-                      <span className="font-mono text-[11px] tracking-[0.15em] uppercase">
-                        {link.label}
-                      </span>
-                      {isActive && (
-                        <span className="ml-auto w-1.5 h-1.5 bg-gold rounded-full animate-pulse" />
+                      {startsArchive && (
+                        <div className="mt-3 mb-1 flex items-center gap-3 px-6">
+                          <span className="h-px flex-1 bg-gold/10" />
+                          <span className="font-mono text-[8px] uppercase tracking-[0.35em] text-smoke/25">
+                            The archive
+                          </span>
+                          <span className="h-px flex-1 bg-gold/10" />
+                        </div>
                       )}
-                    </motion.a>
+                      <Link
+                        href={link.href}
+                        onClick={close}
+                        className={`flex items-center gap-3 px-6 py-3 text-sm transition-all duration-300 relative ${
+                          isActive
+                            ? "text-gold bg-gold/5 border-l-2 border-gold"
+                            : "text-smoke/50 hover:text-ivory hover:bg-ivory/3 border-l-2 border-transparent"
+                        }`}
+                      >
+                        <span className={`text-[8px] ${isActive ? "text-gold" : "text-smoke/30"}`}>
+                          {link.icon}
+                        </span>
+                        <span className="font-mono text-[11px] tracking-[0.15em] uppercase">
+                          {link.label}
+                        </span>
+                        {isActive && (
+                          <span className="ml-auto w-1.5 h-1.5 bg-gold rounded-full animate-pulse" />
+                        )}
+                      </Link>
+                    </motion.div>
                   );
                 })}
               </div>

@@ -186,11 +186,11 @@ export default function SignatureAA3D({
     try {
       let renderer: THREE.WebGLRenderer;
       try {
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: !window.matchMedia("(pointer: coarse)").matches, alpha: true, powerPreference: "high-performance" });
       } catch {
         throw new Error("WebGL not supported");
       }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.setSize(mount.clientWidth, mount.clientHeight);
       renderer.toneMapping = THREE.ReinhardToneMapping;
       renderer.toneMappingExposure = 1.3;
@@ -326,11 +326,20 @@ export default function SignatureAA3D({
       const start = () => { if (!runningRef.current && !disposed) { runningRef.current = true; renderLoop(); } };
       const stop = () => { runningRef.current = false; cancelAnimationFrame(rafRef.current); };
 
+      let inView = false;
+      const sync = () => {
+        if (inView && !document.hidden) start();
+        else stop();
+      };
       const io = new IntersectionObserver(
-        (entries) => { entries[0]?.isIntersecting ? start() : stop(); },
+        (entries) => {
+          inView = !!entries[0]?.isIntersecting;
+          sync();
+        },
         { threshold: 0.01 }
       );
       io.observe(mount);
+      document.addEventListener("visibilitychange", sync);
 
       const onResize = () => {
         if (disposed || !mountRef.current) return;
@@ -350,6 +359,7 @@ export default function SignatureAA3D({
         disposed = true;
         stop();
         io.disconnect();
+        document.removeEventListener("visibilitychange", sync);
         window.removeEventListener("resize", onResize);
         strokes.forEach((s) => { s.mat.dispose(); s.mesh.geometry.dispose(); });
         nib.geometry.dispose();

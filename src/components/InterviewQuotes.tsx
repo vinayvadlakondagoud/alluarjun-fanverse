@@ -107,11 +107,11 @@ export default function InterviewQuotes() {
       id="quotes"
       className="relative py-20 md:py-28 bg-onyx bg-grain overflow-hidden"
     >
-      <ChapterKicker chapter="07" title="The Voice" ghost="9" />
+      <ChapterKicker title="The Voice" ghost="9" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* Ambient glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-gold/[0.03] blur-[250px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-gold/[0.03] blur-[120px] pointer-events-none" />
 
       <div className="max-w-4xl mx-auto px-6 lg:px-10 relative z-10">
         <motion.div
@@ -123,9 +123,9 @@ export default function InterviewQuotes() {
           <span className="font-mono text-[10px] tracking-[0.5em] text-gold/50 uppercase block mb-4">
             In His Own Words
           </span>
-          <h2 className="font-mass text-4xl md:text-6xl tracking-wide uppercase text-ivory text-embossed">
+          <h1 className="font-mass text-4xl md:text-6xl tracking-wide uppercase text-ivory text-embossed">
             IN HIS <span className="text-gradient-gold glow-gold-text">SPIRIT</span>
-          </h2>
+          </h1>
           <p className="font-mono text-[9px] tracking-[0.25em] text-smoke/40 uppercase mt-4">
             Fan-written paraphrases of themes he has spoken about — not verbatim quotes
           </p>

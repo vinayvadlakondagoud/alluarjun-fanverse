@@ -2,8 +2,11 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
+import Link from "next/link";
 import { Heart } from "lucide-react";
 import { InstagramIcon, XIcon, YoutubeIcon } from "./icons/SocialIcons";
+import { FILM_COUNT, AWARD_COUNT } from "@/lib/site";
+import { PRIMARY_NAV, SECONDARY_NAV } from "@/lib/nav";
 
 export default function Footer() {
   const footerRef = useRef<HTMLDivElement>(null);
@@ -36,38 +39,32 @@ export default function Footer() {
                   <p className="font-heading text-sm tracking-[0.3em] text-ivory/90">
                     ALLU ARJUN
                   </p>
-                  <p className="text-[9px] tracking-[0.4em] text-gold/50 uppercase">
+                  <p className="text-[9px] tracking-[0.4em] text-gold/80 uppercase">
                     The Icon Star
                   </p>
                 </div>
               </div>
-              <p className="text-sm text-smoke/40 leading-relaxed mt-4 max-w-xs">
+              <p className="text-sm text-smoke/90 leading-relaxed mt-4 max-w-xs">
                 A tribute to the cinematic journey of India&apos;s Icon Star — celebrating
-                two decades of excellence, 21 films, 50+ awards, and an enduring legacy in Indian cinema.
+                two decades of excellence, {FILM_COUNT} films, {AWARD_COUNT} awards, and an
+                enduring legacy in Indian cinema.
               </p>
             </div>
 
-            <div>
+            <div className="md:col-span-1">
               <h4 className="font-heading text-sm tracking-[0.2em] text-ivory/70 uppercase mb-4">
                 Quick Links
               </h4>
-              <ul className="space-y-2.5">
-                {[
-                  { label: "Home", href: "#hero" },
-                  { label: "The Star", href: "#about" },
-                  { label: "Filmography", href: "#filmography" },
-                  { label: "Awards", href: "#awards" },
-                  { label: "Timeline", href: "#timeline" },
-                  { label: "Upcoming", href: "#upcoming" },
-                ].map(({ label, href }) => (
-                    <li key={label}>
-                      <a
-                        href={href}
-                        className="text-sm text-smoke/40 hover:text-gold transition-colors duration-300 font-body"
-                      >
-                        {label}
-                      </a>
-                    </li>
+              <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5">
+                {[...PRIMARY_NAV, ...SECONDARY_NAV].map(({ label, href }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      className="text-sm text-smoke/90 hover:text-gold transition-colors duration-300 font-body"
+                    >
+                      {label}
+                    </Link>
+                  </li>
                 ))}
               </ul>
             </div>
@@ -87,25 +84,33 @@ export default function Footer() {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-10 h-10 border border-charcoal flex items-center justify-center text-smoke/40 hover:border-gold/30 hover:text-gold hover:glow-gold transition-all duration-300 border-3d"
+                    className="w-10 h-10 border border-charcoal flex items-center justify-center text-smoke/70 hover:border-gold/30 hover:text-gold hover:glow-gold transition-all duration-300 border-3d"
                     aria-label={label}
                   >
                     <Icon size={16} />
                   </a>
                 ))}
               </div>
-              <p className="text-[10px] text-smoke/30 mt-4 font-mono leading-relaxed">
-                <span className="text-gold/40 uppercase tracking-wider text-[8px] block mb-1">Disclaimer</span>
-                This is an unofficial fan tribute website. Not affiliated with Allu Arjun, his management, production houses, or any associated entities. All images, trademarks, and content belong to their respective owners. Built purely out of admiration and respect for the Icon Star.
+              <p className="text-[10px] text-smoke/90 mt-4 font-mono leading-relaxed">
+                <span className="text-gold/80 uppercase tracking-wider text-[8px] block mb-1">Disclaimer</span>
+                This is an unofficial fan tribute. Not affiliated with Allu Arjun,
+                his management or any production house. All images and trademarks
+                belong to their respective owners.{" "}
+                <Link
+                  href="/privacy"
+                  className="text-gold/85 underline decoration-gold/30 underline-offset-2 transition-colors hover:text-gold"
+                >
+                  Privacy &amp; full disclaimer
+                </Link>
               </p>
             </div>
           </div>
 
           <div className="border-t border-charcoal pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-[11px] text-smoke/30 font-mono tracking-wide">
-              &copy; 2026 — Fan Tribute to Allu Arjun. All rights reserved.
+            <p className="text-[11px] text-smoke/90 font-mono tracking-wide">
+              &copy; 2026 — Fan Tribute to Allu Arjun.
             </p>
-            <p className="text-[11px] text-smoke/30 font-mono tracking-wide flex items-center gap-1.5">
+            <p className="text-[11px] text-smoke/90 font-mono tracking-wide flex items-center gap-1.5">
               Made with <Heart size={10} className="text-gold/40" /> for the fans
             </p>
           </div>

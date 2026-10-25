@@ -10,6 +10,7 @@ import {
   animate,
 } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import {
   Trophy,
   Clapperboard,
@@ -27,7 +28,8 @@ import {
   Star,
   Baby,
 } from "lucide-react";
-import ThreeHeading from "./ThreeHeading";
+import dynamic from "next/dynamic";
+const ThreeHeading = dynamic(() => import("./ThreeHeading"), { ssr: false });
 import ChapterKicker from "./ChapterKicker";
 import SignatureAA from "./SignatureAA";
 
@@ -85,7 +87,7 @@ const achievements = [
     accent: "gold" as const,
     kicker: "National Honour",
     title: "National Film Award",
-    desc: "Best Actor for Pushpa: The Rise — the first Telugu actor ever to win Best Actor.",
+    desc: "Best Actor for Vedam (2010) — the first Telugu actor ever to win Best Actor.",
   },
   {
     icon: Clapperboard,
@@ -217,13 +219,12 @@ function CinematicPortrait({ inView }: { inView: boolean }) {
         {/* THE FRAME */}
         <div className="relative bg-charcoal border border-gold/25 group-hover:border-gold/60 transition-colors duration-700 overflow-hidden shadow-[0_24px_70px_-24px_rgba(0,0,0,0.85)]">
           <div className="relative overflow-hidden bg-gradient-to-br from-slate-dark to-charcoal">
-            <img
+            <Image
               src="/images/about-portrait.jpg"
               alt="Allu Arjun — The Icon Star"
               width={800}
               height={1068}
-              loading="lazy"
-              decoding="async"
+              sizes="(max-width: 1024px) 100vw, 42vw"
               className="w-full h-auto block opacity-95 grayscale-[0.25] contrast-[1.05] group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-[1.05] transition-all duration-[1200ms] ease-out"
             />
             {/* cinematic grade — gold key from below, teal fill from above */}
@@ -319,15 +320,15 @@ export default function About() {
       <div className="absolute inset-0 pointer-events-none">
         <motion.div
           style={{ y: gradeY1 }}
-          className="absolute top-20 right-0 w-[620px] h-[620px] rounded-full bg-gold/[0.07] blur-[200px]"
+          className="absolute top-20 right-0 w-[620px] h-[620px] rounded-full bg-gold/[0.07] blur-[120px]"
         />
         <motion.div
           style={{ y: gradeY2 }}
-          className="absolute bottom-16 left-0 w-[480px] h-[480px] rounded-full bg-crimson/[0.06] blur-[180px]"
+          className="absolute bottom-16 left-0 w-[480px] h-[480px] rounded-full bg-crimson/[0.06] blur-[120px]"
         />
         <motion.div
           style={{ y: gradeY3 }}
-          className="absolute top-[38%] left-[24%] w-[560px] h-[440px] rounded-full bg-[#12495c]/[0.11] blur-[190px]"
+          className="absolute top-[38%] left-[24%] w-[560px] h-[440px] rounded-full bg-[#12495c]/[0.11] blur-[120px]"
         />
         {/* projector cone falling from the top */}
         <div

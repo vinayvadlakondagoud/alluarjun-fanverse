@@ -15,8 +15,8 @@
   --color-ember-deep: #c0392b;
   --color-crimson: #dc143c;
   --color-emerald-accent: #2ecc71;
-  --font-display: "Playfair Display", Georgia, serif;
-  --font-heading: "Oswald", "Arial Narrow", sans-serif;
+  --font-display: var(--font-body), Georgia, serif;
+  --font-heading: var(--font-mass), "Arial Narrow", sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
   --font-mass: "Anton", "Impact", sans-serif;
@@ -31,6 +31,7 @@
 
   html {
     scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
     scrollbar-color: var(--color-gold-dim) var(--color-obsidian);
   }
@@ -606,25 +607,11 @@
 
 /* ============ CUSTOM CURSOR ============ */
 @media (pointer: fine) {
-  * {
+  .custom-cursor-active,
+  .custom-cursor-active * {
     cursor: none !important;
   }
 }
-
-@media (pointer: coarse) {
-  * {
-    cursor: auto !important;
-  }
-}
-
-/* ============ LIGHT THEME ============ */
-.light-theme body {
-  background: #f5f0e8;
-  color: #050508;
-}
-
-.light-theme ::-webkit-scrollbar-track { background: #f5f0e8; }
-.light-theme ::-webkit-scrollbar-thumb { background: var(--color-gold-dim); }
 
 /* ============ LOADING ANIMATIONS ============ */
 @keyframes loading-pulse {
@@ -669,11 +656,6 @@
 
 .video-card:hover iframe {
   transform: scale(1.02);
-}
-
-/* ============ SMOOTH SECTION TRANSITIONS ============ */
-section {
-  will-change: transform;
 }
 
 /* ============ FOCUS STYLES ============ */
@@ -747,81 +729,114 @@ button:focus-visible {
   }
 }
 
-/* ============ LIGHT THEME ============ */
-.light-theme {
-  --color-obsidian: #f8f6f2;
-  --color-onyx: #f0ece4;
-  --color-charcoal: #e4e0d8;
-  --color-slate-dark: #d8d4cc;
-  --color-ivory: #1a1a2e;
-  --color-smoke: #4a4a5a;
+/* ============ CINEMATIC GRAIN OVERLAY ============ */
+/* A static plate. The old version was a 200% × 200% layer running an infinite
+   transform animation, which forced the compositor to keep re-rasterising a
+   full-screen texture for as long as the page was open. Same film-print
+   texture, zero per-frame cost. */
+.film-grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.3;
 }
 
-.light-theme body {
-  background: var(--color-obsidian);
-  color: var(--color-ivory);
+@media (pointer: coarse) {
+  .film-grain::after { opacity: 0.18; }
 }
 
-.light-theme .bg-obsidian,
-.light-theme .bg-onyx,
-.light-theme .bg-charcoal {
-  background-color: var(--color-obsidian);
+/* ============ GOLD SCANLINE ANIMATION ============ */
+@keyframes scanline-sweep {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
 }
 
-.light-theme .text-ivory {
-  color: var(--color-ivory);
+.gold-scanline {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(212, 168, 67, 0.4), transparent);
+  z-index: 9997;
+  pointer-events: none;
+  animation: scanline-sweep 4s ease-in-out infinite;
+  opacity: 0;
+  transition: opacity 0.3s;
 }
 
-.light-theme .text-smoke {
-  color: var(--color-smoke);
+.gold-scanline.active {
+  opacity: 1;
 }
 
-.light-theme .border-charcoal {
-  border-color: var(--color-charcoal);
+/* ============ ENHANCED SECTION TRANSITIONS ============ */
+section {
+  position: relative;
 }
 
-.light-theme .text-embossed {
-  text-shadow: none;
+section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 168, 67, 0.08), transparent);
+  pointer-events: none;
 }
 
-.light-theme .glow-gold-text {
-  text-shadow: 0 0 20px rgba(212, 168, 67, 0.3);
+/* ============ CURSOR GLOW EFFECT ============ */
+.cursor-glow {
+  position: fixed;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 168, 67, 0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.3s;
+  mix-blend-mode: screen;
 }
 
-.light-theme ::-webkit-scrollbar-thumb {
-  background: var(--color-gold-dim);
+/* ============ SELECTION STYLING ============ */
+::selection {
+  background: rgba(212, 168, 67, 0.3);
+  color: #f5f0e8;
 }
 
-.light-theme ::-webkit-scrollbar-track {
-  background: var(--color-onyx);
+::-moz-selection {
+  background: rgba(212, 168, 67, 0.3);
+  color: #f5f0e8;
 }
 
-/* ============ LENIS SMOOTH SCROLL ============ */
-html.lenis,
-html.lenis body {
-  height: auto;
+/* ============ FOCUS VISIBLE ============ */
+:focus-visible {
+  outline: 2px solid rgba(212, 168, 67, 0.5);
+  outline-offset: 2px;
 }
 
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
+/* ============ SMOOTH LINK UNDERLINES ============ */
+.link-underline {
+  position: relative;
 }
 
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
+.link-underline::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: currentColor;
+  transition: width 0.3s ease;
 }
 
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
-/* ============ REDUCED MOTION ============ */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+.link-underline:hover::after {
+  width: 100%;
 }

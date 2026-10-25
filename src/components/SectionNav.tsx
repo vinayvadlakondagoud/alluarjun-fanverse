@@ -2,12 +2,14 @@
 
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 interface SectionDot {
   id: string;
   label: string;
 }
 
+/** Mirrors the nine chapters rendered by src/app/page.tsx. */
 const sections: SectionDot[] = [
   { id: "hero", label: "Icon Entry" },
   { id: "name-wall", label: "The Many Faces" },
@@ -15,23 +17,18 @@ const sections: SectionDot[] = [
   { id: "upcoming", label: "Upcoming" },
   { id: "filmography", label: "Blockbuster Vault" },
   { id: "boxoffice", label: "Box Office" },
-  { id: "quotes", label: "Interview Quotes" },
-  { id: "gallery", label: "Photo Gallery" },
   { id: "awards", label: "Trophy Wall" },
   { id: "timeline", label: "Icon Journey" },
-  { id: "collaborators", label: "Collaborators" },
-  { id: "pushpa", label: "Pushpa Universe" },
-  { id: "social", label: "Video Hub" },
-  { id: "fanpulse", label: "Fan Pulse" },
-  { id: "fante", label: "Fan Voices" },
   { id: "countdown", label: "Mass Entry" },
 ];
 
 export default function SectionNav() {
+  const pathname = usePathname();
   const [active, setActive] = useState("hero");
   const [hovered, setHovered] = useState<string | null>(null);
 
   useEffect(() => {
+    if (pathname !== "/") return;
     const observers: IntersectionObserver[] = [];
 
     sections.forEach(({ id }) => {
@@ -48,7 +45,10 @@ export default function SectionNav() {
     });
 
     return () => observers.forEach((o) => o.disconnect());
-  }, []);
+  }, [pathname]);
+
+  // The dots track the homepage chapters; they would be dead links elsewhere.
+  if (pathname !== "/") return null;
 
   return (
     <nav

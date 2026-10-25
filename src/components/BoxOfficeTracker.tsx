@@ -64,8 +64,9 @@ function ScrollCounter({ value }: { value: number }) {
 }
 
 /** Sticky scroll-storytelling: each scroll step reveals the next film and
-    the lifetime total climbs in real time. The section is 10.5 screens tall;
-    its viewport stays pinned while the story advances. */
+    the lifetime total climbs in real time. One film costs 45vh of scroll —
+    100vh per film (the original) made this a 12-screen chapter, longer than
+    the rest of the homepage put together. */
 export default function BoxOfficeTracker() {
   const outerRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -99,12 +100,14 @@ export default function BoxOfficeTracker() {
       ref={outerRef}
       id="boxoffice"
       className="relative bg-obsidian bg-grain"
-      style={{ height: `${(films.length + 1.5) * 100}vh` }}
+      style={{ height: `${(films.length + 1.5) * 45}vh` }}
     >
-      {/* Ambient lighting */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-[20%] left-[10%] w-[500px] h-[500px] rounded-full bg-gold/[0.04] blur-[250px]" />
-        <div className="absolute bottom-[15%] right-[5%] w-[400px] h-[400px] rounded-full bg-ember/[0.04] blur-[200px]" />
+      {/* Ambient lighting — clipped here so the oversized glows cannot widen
+          the layout on narrow screens (the section itself must stay unclipped
+          or the sticky story stage below stops working). */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-[20%] left-[10%] w-[500px] h-[500px] rounded-full bg-gold/[0.04] blur-[120px]" />
+        <div className="absolute bottom-[15%] right-[5%] w-[400px] h-[400px] rounded-full bg-ember/[0.04] blur-[120px]" />
       </div>
 
       {/* ═══ PINNED STORY STAGE ═══ */}

@@ -11,7 +11,7 @@ import { useEffect, useRef } from "react";
 
 /* ─────────────────────────────────────────────────────────────────────────
    GodzillaStage — the Countdown Zone's kaiju, built from the REAL artwork
-   (public/godzilla.png) but staged as a LIVING creature, not a flat photo.
+   (public/godzilla.webp) but staged as a LIVING creature, not a flat photo.
 
    We never hand-draw the beast (that never reads right blind). Instead the
    artwork is graded, given 3D depth (mouse-tracked perspective tilt +
@@ -35,12 +35,12 @@ interface GodzillaStageProps {
 
 /* Head + dual-eye positions per image — each artwork has unique geometry */
 const HEAD_POSITIONS: Record<string, { headLeft: number; headTop: number; eyeLeft: { x: number; y: number }; eyeRight: { x: number; y: number } }> = {
-  "/godzilla.png": {
+  "/godzilla.webp": {
     headLeft: 74.5, headTop: 37.5,
     eyeLeft:  { x: 71.2, y: 36 },
     eyeRight: { x: 77.5, y: 37 },
   },
-  "/godzilla1.png": {
+  "/godzilla1.webp": {
     headLeft: 68, headTop: 34,
     eyeLeft:  { x: 64.5, y: 32.5 },
     eyeRight: { x: 71,   y: 33.5 },
@@ -181,9 +181,9 @@ function Ember({
   );
 }
 
-export default function GodzillaStage({ hovered, imageSrc = "/godzilla.png" }: GodzillaStageProps) {
+export default function GodzillaStage({ hovered, imageSrc = "/godzilla.webp" }: GodzillaStageProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const head = HEAD_POSITIONS[imageSrc] || HEAD_POSITIONS["/godzilla.png"];
+  const head = HEAD_POSITIONS[imageSrc] || HEAD_POSITIONS["/godzilla.webp"];
   const { headLeft, headTop, eyeLeft, eyeRight } = head;
 
   const rawX = useMotionValue(0);

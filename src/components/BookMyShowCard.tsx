@@ -4,15 +4,9 @@ import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Ticket, Heart, ExternalLink, RefreshCw, Clock } from "lucide-react";
 import type { MovieData } from "@/app/movies/data";
+import { getBookMyShow, type BmsSnapshot } from "@/lib/bms";
 
-interface BmsState {
-  listed: boolean;
-  interested: number | null;
-  source: "live" | "projected" | "unlisted";
-  url: string | null;
-  fetchedAt: string;
-  note?: string;
-}
+type BmsState = BmsSnapshot;
 
 const fmtIN = (n: number) => n.toLocaleString("en-IN");
 
@@ -36,25 +30,25 @@ export default function BookMyShowCard({
   const [pulse, setPulse] = useState(0);
 
   const load = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/bookmyshow/${movie.slug}`, { cache: "no-store" });
-      if (!res.ok) throw new Error("bad status");
-      const json: BmsState = await res.json();
+    const json = await getBookMyShow(movie.slug);
+    if (json) {
       setData(json);
-      if (json.interested !== null) setDisplay((d) => (d === null ? json.interested : Math.max(d, json.interested ?? 0)));
-    } catch {
-      // fall back to static baseline from data.ts
-      const b = movie.bookMyShow;
-      setData({
-        listed: b.listed,
-        interested: b.baseInterested ?? null,
-        source: b.listed ? "projected" : "unlisted",
-        url: b.url ?? null,
-        fetchedAt: new Date().toISOString(),
-        note: b.note,
-      });
-      if (b.baseInterested) setDisplay((d) => d ?? b.baseInterested ?? null);
+      if (json.interested !== null) {
+        setDisplay((d) => (d === null ? json.interested : Math.max(d, json.interested ?? 0)));
+      }
+      return;
     }
+    // The route was unreachable — fall back to the static baseline from data.ts.
+    const b = movie.bookMyShow;
+    setData({
+      listed: b.listed,
+      interested: b.baseInterested ?? null,
+      source: b.listed ? "projected" : "unlisted",
+      url: b.url ?? null,
+      fetchedAt: new Date().toISOString(),
+      note: b.note,
+    });
+    if (b.baseInterested) setDisplay((d) => d ?? b.baseInterested ?? null);
   }, [movie.slug, movie.bookMyShow]);
 
   // initial + 60s refresh polling
@@ -65,9 +59,10 @@ export default function BookMyShowCard({
     return () => clearInterval(iv);
   }, [inView, load]);
 
-  // heartbeat: tick the number up organically every few seconds
+  // Heartbeat: only ever animate a number we actually scraped. A modelled
+  // figure must not drift on screen — that would present a guess as telemetry.
   useEffect(() => {
-    if (display === null || !data?.listed) return;
+    if (display === null || !data?.listed || data.source !== "live") return;
     const iv = setInterval(() => {
       setDisplay((d) => (d === null ? d : d + Math.floor(Math.random() * 3)));
       setPulse((p) => p + 1);
@@ -125,20 +120,27 @@ export default function BookMyShowCard({
             <div>
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-ivory/80">BookMyShow</p>
               <p className="font-mono text-[7px] tracking-[0.2em] uppercase text-smoke/35">
-                {data?.source === "live" ? "Live count" : "Live tracker"}
+                {data?.source === "live" ? "Live from BookMyShow" : "Modelled estimate"}
               </p>
             </div>
           </div>
-          {/* LIVE badge */}
-          <span className="flex items-center gap-1.5 px-2 py-1 border rounded-full" style={{ borderColor: `${cs.primary}33` }}>
-            <motion.span
-              className="w-1.5 h-1.5 rounded-full"
-              style={{ background: "#e84c3d" }}
-              animate={{ opacity: [1, 0.3, 1], scale: [1, 0.85, 1] }}
-              transition={{ duration: 1.4, repeat: Infinity }}
-            />
-            <span className="font-mono text-[8px] tracking-[0.25em] uppercase text-ivory/70">Live</span>
-          </span>
+          {/* Live / estimated badge — never claim "live" for a modelled figure */}
+          {data?.source === "live" ? (
+            <span className="flex items-center gap-1.5 px-2 py-1 border rounded-full" style={{ borderColor: `${cs.primary}33` }}>
+              <motion.span
+                className="w-1.5 h-1.5 rounded-full"
+                style={{ background: "#e84c3d" }}
+                animate={{ opacity: [1, 0.3, 1], scale: [1, 0.85, 1] }}
+                transition={{ duration: 1.4, repeat: Infinity }}
+              />
+              <span className="font-mono text-[8px] tracking-[0.25em] uppercase text-ivory/70">Live</span>
+            </span>
+          ) : (
+            <span className="flex items-center gap-1.5 px-2 py-1 border rounded-full" style={{ borderColor: `${cs.primary}22` }}>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: `${cs.primary}66` }} />
+              <span className="font-mono text-[8px] tracking-[0.25em] uppercase text-ivory/50">Est.</span>
+            </span>
+          )}
         </div>
 
         {/* the count */}
@@ -170,8 +172,18 @@ export default function BookMyShowCard({
           )}
         </div>
         <p className="font-mono text-[8px] tracking-[0.25em] uppercase text-smoke/40 mt-2">
-          fans marked interested
+          {data?.source === "live" ? "fans marked interested" : "estimated interest"}
         </p>
+
+        {data?.source === "projected" && (
+          <p
+            className="text-[10px] text-smoke/45 leading-relaxed mt-3 border-t pt-3"
+            style={{ borderColor: `${cs.primary}14` }}
+          >
+            Modelled from the last observed count. BookMyShow was not reached for
+            this figure — treat it as an estimate, not a live number.
+          </p>
+        )}
 
         {data?.note && !compact && (
           <p className="text-[10px] text-smoke/45 leading-relaxed mt-3 border-t pt-3" style={{ borderColor: `${cs.primary}14` }}>

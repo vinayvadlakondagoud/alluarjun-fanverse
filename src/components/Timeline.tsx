@@ -2,257 +2,17 @@
 
 import { motion, useInView, useScroll, useSpring } from "framer-motion";
 import { useRef } from "react";
-import { Award, Film, Flame, Rocket, Star, Clapperboard } from "lucide-react";
-import { type ReactNode } from "react";
+import { Clapperboard } from "lucide-react";
 import ChapterKicker from "./ChapterKicker";
-
-type Era = "early" | "mid" | "peak" | "upcoming";
-
-interface Milestone {
-  year: string;
-  title: string;
-  desc: string;
-  era: Era;
-  icon?: ReactNode;
-  highlight?: boolean;
-  /** Official-style verdict / status tag shown on the block */
-  tag?: string;
-}
-
-const milestones: Milestone[] = [
-  {
-    year: "1985",
-    title: "Child Artist Debut",
-    desc: "First screen appearance in Chiranjeevi's Vijetha at age 3 — a glimpse of the star to come.",
-    era: "early",
-    icon: <Star size={12} />,
-    tag: "The Beginning",
-  },
-  {
-    year: "2003",
-    title: "Gangotri — Lead Debut",
-    desc: "Lead debut under K. Raghavendra Rao. Commercial success established him as a promising newcomer in Telugu cinema.",
-    era: "early",
-    icon: <Film size={12} />,
-    highlight: true,
-    tag: "Debut",
-  },
-  {
-    year: "2004",
-    title: "Arya — The Breakthrough",
-    desc: "Sukumar's cult classic Arya became a Blockbuster. Won Nandi Special Jury Award. Cemented his reputation as a stylish performer.",
-    era: "early",
-    icon: <Award size={12} />,
-    highlight: true,
-    tag: "Blockbuster",
-  },
-  {
-    year: "2005",
-    title: "Bunny",
-    desc: "Action-romance with V.V. Vinayak. Super Hit. The film that gave him the enduring nickname 'Bunny' among fans.",
-    era: "early",
-    icon: <Film size={12} />,
-    tag: "Super Hit",
-  },
-  {
-    year: "2006",
-    title: "Happy",
-    desc: "Romantic drama with A. Karunakaran and music by Yuvan Shankar Raja. Showed his softer, romantic side early in career.",
-    era: "early",
-    icon: <Film size={12} />,
-  },
-  {
-    year: "2007",
-    title: "Desamuduru — Action Star",
-    desc: "Puri Jagannadh's blockbuster established him as a mass action hero. Won Filmfare Best Actor Jury Award.",
-    era: "mid",
-    icon: <Flame size={12} />,
-    highlight: true,
-    tag: "Blockbuster",
-  },
-  {
-    year: "2008",
-    title: "Parugu — First Filmfare",
-    desc: "Won Filmfare Best Actor – Telugu for the first time. A romantic drama that showed his range beyond action.",
-    era: "mid",
-    icon: <Award size={12} />,
-    highlight: true,
-    tag: "Filmfare Win",
-  },
-  {
-    year: "2009",
-    title: "Arya 2",
-    desc: "Reunion with Sukumar. A darker, more intense sequel. Cult following grew over the years. Established the Sukumar–Bunny partnership.",
-    era: "mid",
-    icon: <Film size={12} />,
-    tag: "Cult Classic",
-  },
-  {
-    year: "2010",
-    title: "Varudu",
-    desc: "Action-drama directed by Balasekaran. A commercial entertainer that kept his box office momentum going.",
-    era: "mid",
-    icon: <Film size={12} />,
-  },
-  {
-    year: "2010",
-    title: "Vedam — Critical Masterpiece",
-    desc: "Acclaimed performance as Cable Raju in Krish's multi-starrer. Won Filmfare Best Actor. Widely considered his finest acting performance.",
-    era: "mid",
-    icon: <Award size={12} />,
-    highlight: true,
-    tag: "Filmfare Win",
-  },
-  {
-    year: "2011",
-    title: "Badrinath",
-    desc: "Action entertainer with V.V. Vinayak. Keeravani's music stood out. Maintained his mass hero positioning.",
-    era: "mid",
-    icon: <Film size={12} />,
-  },
-  {
-    year: "2012",
-    title: "Julayi — Trivikram Era Begins",
-    desc: "First collaboration with Trivikram Srinivas. Super Hit. Marked the beginning of a legendary director-actor partnership.",
-    era: "mid",
-    icon: <Star size={12} />,
-    highlight: true,
-    tag: "Super Hit",
-  },
-  {
-    year: "2013",
-    title: "Iddarammayilatho",
-    desc: "Puri Jagannadh reunion. Action-romance set in Spain. visually stylish but received mixed reviews commercially.",
-    era: "mid",
-    icon: <Film size={12} />,
-  },
-  {
-    year: "2014",
-    title: "Race Gurram — Megastar Status",
-    desc: "Biggest blockbuster at the time. Third Filmfare Best Actor. Surender Reddy's action-comedy elevated him to confirmed megastar status.",
-    era: "peak",
-    icon: <Flame size={12} />,
-    highlight: true,
-    tag: "Blockbuster",
-  },
-  {
-    year: "2015",
-    title: "S/O Satyamurthy",
-    desc: "Second Trivikram collaboration. Super Hit family entertainer with mass appeal. Proved his range in emotional roles.",
-    era: "peak",
-    icon: <Film size={12} />,
-    tag: "Super Hit",
-  },
-  {
-    year: "2015",
-    title: "Rudhramadevi — Versatility Proven",
-    desc: "Filmfare Best Supporting Actor as Gona Ganna Reddy in Gunasekhar's historical epic. Showed his range in period cinema alongside Anushka.",
-    era: "peak",
-    icon: <Award size={12} />,
-    highlight: true,
-    tag: "Filmfare Win",
-  },
-  {
-    year: "2016",
-    title: "Sarrainodu",
-    desc: "Boyapati Srinu's mass action entertainer. Blockbuster. Collected ₹125+ Cr. Reinforced his dominance in the mass-action space.",
-    era: "peak",
-    icon: <Flame size={12} />,
-    tag: "₹125+ Cr",
-  },
-  {
-    year: "2017",
-    title: "DJ: Duvvada Jagannadham",
-    desc: "Harish Shankar's action-comedy. Super Hit. He played a Brahmin chef turned vigilante — a unique mass character.",
-    era: "peak",
-    icon: <Film size={12} />,
-    tag: "Super Hit",
-  },
-  {
-    year: "2018",
-    title: "Naa Peru Surya — Military Action",
-    desc: "Vakkantham Vamsi's directional. A patriotic military drama that showed his commitment to intense, physically demanding roles.",
-    era: "peak",
-    icon: <Film size={12} />,
-  },
-  {
-    year: "2020",
-    title: "Ala Vaikunthapurramuloo",
-    desc: "Trivikram's entertainer became a cultural phenomenon. One of the highest-grossing Telugu films ever (₹280+ Cr). 'Butta Bomma' became a national anthem.",
-    era: "peak",
-    icon: <Star size={12} />,
-    highlight: true,
-    tag: "₹280+ Cr",
-  },
-  {
-    year: "2021",
-    title: "Pushpa: The Rise — Pan-Indian Icon",
-    desc: "Pan-Indian phenomenon. Sukumar's direction, DSP's music, and Allu Arjun's iconic Pushpa Raj made it a sensation. Won National Film Award for Best Actor.",
-    era: "peak",
-    icon: <Award size={12} />,
-    highlight: true,
-    tag: "National Award",
-  },
-  {
-    year: "2024",
-    title: "Pushpa 2: The Rule — Record Breaker",
-    desc: "3rd highest-grossing Indian film of all time (₹1,800+ Cr worldwide). Won Filmfare Best Actor. Redefined pan-Indian cinema scale entirely.",
-    era: "peak",
-    icon: <Flame size={12} />,
-    highlight: true,
-    tag: "₹1,800+ Cr",
-  },
-  {
-    year: "2025",
-    title: "IFFI Special Recognition",
-    desc: "Honoured at 55th IFFI Goa for Outstanding Contribution to Bharatiya Cinema. A national acknowledgment of his pan-Indian impact.",
-    era: "peak",
-    icon: <Award size={12} />,
-    tag: "Honour",
-  },
-  {
-    year: "2027",
-    title: "Raaka — Atlee Collaboration",
-    desc: "Massive pan-Indian sci-fi epic with Atlee (Director) and Deepika Padukone. Sun Pictures. Anirudh scoring. Among the most anticipated Indian films ever.",
-    era: "upcoming",
-    icon: <Rocket size={12} />,
-    highlight: true,
-    tag: "In Production",
-  },
-  {
-    year: "TBA",
-    title: "AA23 × Lokesh Kanagaraj",
-    desc: "First collaboration with Lokesh Kanagaraj (Kaithi, Vikram, Leo). Mythri Movie Makers. Gritty action thriller expected.",
-    era: "upcoming",
-    icon: <Rocket size={12} />,
-    tag: "Announced",
-  },
-  {
-    year: "TBA",
-    title: "AA24 × Basil Joseph",
-    desc: "First collaboration with Basil Joseph (Minnal Murali). A fresh creative pairing promising a new tone for the Icon Star.",
-    era: "upcoming",
-    icon: <Rocket size={12} />,
-    tag: "Announced",
-  },
-  {
-    year: "TBA",
-    title: "AA25 × Sandeep Reddy Vanga",
-    desc: "The blockbuster combo of Allu Arjun and Sandeep Reddy Vanga (Animal). One of the most talked-about potential pairings in Indian cinema.",
-    era: "upcoming",
-    icon: <Rocket size={12} />,
-    tag: "Announced",
-  },
-  {
-    year: "TBA",
-    title: "Pushpa 3: The Rampage",
-    desc: "The Pushpa trilogy concludes. Sukumar returns to direct the final chapter. After ₹1,800+ Cr, expectations are stratospheric.",
-    era: "upcoming",
-    icon: <Rocket size={12} />,
-    highlight: true,
-    tag: "Awaited",
-  },
-];
+import TimelineGlyph from "./TimelineGlyph";
+import { FILM_COUNT } from "@/lib/site";
+import {
+  TIMELINE_HIGHLIGHTS,
+  MILESTONE_COUNT,
+  ERA_META,
+  ERA_ORDER,
+  type Era,
+} from "@/data/timeline";
 
 /**
  * Era design system — each career chapter has its own color grade,
@@ -274,8 +34,8 @@ const eraTheme: Record<
   }
 > = {
   early: {
-    label: "Early Career",
-    range: "1985 — 2006",
+    label: ERA_META.early.label,
+    range: ERA_META.early.range,
     accent: "text-gold-light",
     accentDim: "text-gold/60",
     cardBorder: "border-gold/20 hover:border-gold/45 bg-gradient-to-br from-gold/[0.05] to-transparent",
@@ -286,8 +46,8 @@ const eraTheme: Record<
     railVia: "via-gold/40",
   },
   mid: {
-    label: "Rise to Stardom",
-    range: "2007 — 2013",
+    label: ERA_META.mid.label,
+    range: ERA_META.mid.range,
     accent: "text-gold-light",
     accentDim: "text-gold/70",
     cardBorder: "border-gold/25 hover:border-gold/50 bg-gradient-to-br from-gold/[0.07] to-transparent",
@@ -298,8 +58,8 @@ const eraTheme: Record<
     railVia: "via-gold/45",
   },
   peak: {
-    label: "Icon Star Era",
-    range: "2014 — 2025",
+    label: ERA_META.peak.label,
+    range: ERA_META.peak.range,
     accent: "text-ember",
     accentDim: "text-ember/70",
     cardBorder: "border-ember/25 hover:border-ember/50 bg-gradient-to-br from-ember/[0.06] to-transparent",
@@ -310,8 +70,8 @@ const eraTheme: Record<
     railVia: "via-ember/40",
   },
   upcoming: {
-    label: "The Next Chapter",
-    range: "2026 →",
+    label: ERA_META.upcoming.label,
+    range: ERA_META.upcoming.range,
     accent: "text-cyan-300",
     accentDim: "text-cyan-400/70",
     cardBorder: "border-cyan-400/25 hover:border-cyan-400/50 bg-gradient-to-br from-cyan-400/[0.05] to-transparent",
@@ -323,7 +83,7 @@ const eraTheme: Record<
   },
 };
 
-const eraOrder: Era[] = ["early", "mid", "peak", "upcoming"];
+const eraOrder: Era[] = ERA_ORDER;
 
 export default function Timeline() {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -337,7 +97,10 @@ export default function Timeline() {
   });
   const spineProgress = useSpring(scrollYProgress, { stiffness: 90, damping: 25 });
 
-  let lastEra: string | null = null;
+  /* The homepage chapter shows only the turning points. /timeline renders the
+     full 24-entry chronology with era filters; mounting all of it here made
+     this single chapter taller than the rest of the page combined. */
+  const chapterMilestones = TIMELINE_HIGHLIGHTS;
 
   return (
     <section
@@ -346,14 +109,18 @@ export default function Timeline() {
       className="relative py-24 md:py-32 bg-obsidian bg-grain overflow-hidden"
       style={{ perspective: "1200px" }}
     >
-      <ChapterKicker chapter="10" title="The Journey" ghost="28" />
+      <ChapterKicker
+        chapter="08"
+        title="The Journey"
+        ghost={String(MILESTONE_COUNT)}
+      />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* ═══ Cinematic color grade — the timeline warms from gold into ember, cools into cyan ═══ */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-[5%] left-[10%] w-[420px] h-[420px] rounded-full bg-gold/[0.04] blur-[190px]" />
-        <div className="absolute top-[45%] right-[5%] w-[460px] h-[460px] rounded-full bg-ember/[0.04] blur-[200px]" />
-        <div className="absolute bottom-[4%] left-[15%] w-[400px] h-[400px] rounded-full bg-cyan-400/[0.03] blur-[190px]" />
+        <div className="absolute top-[5%] left-[10%] w-[420px] h-[420px] rounded-full bg-gold/[0.04] blur-[120px]" />
+        <div className="absolute top-[45%] right-[5%] w-[460px] h-[460px] rounded-full bg-ember/[0.04] blur-[120px]" />
+        <div className="absolute bottom-[4%] left-[15%] w-[400px] h-[400px] rounded-full bg-cyan-400/[0.03] blur-[120px]" />
         <div
           className="absolute inset-0"
           style={{
@@ -395,7 +162,9 @@ export default function Timeline() {
             THE <span className="text-gradient-gold glow-gold-text">TIMELINE</span>
           </h2>
           <p className="text-smoke text-sm mt-4 max-w-xl mx-auto">
-            From a child artist in 1985 to India&apos;s Icon Star — 22 films, four decades, and the journey is far from over
+            From a child artist in 1985 to India&apos;s Icon Star —{" "}
+            {chapterMilestones.length} turning points from {FILM_COUNT} films
+            and two decades. The full chronology lives on the timeline page.
           </p>
           <div className="mt-5 mx-auto w-40 md:w-56 divider-3d" />
         </motion.div>
@@ -433,9 +202,9 @@ export default function Timeline() {
           />
 
           <div className="space-y-0">
-            {milestones.map((m, i) => {
-              const showEraBreak = m.era !== lastEra;
-              lastEra = m.era;
+            {chapterMilestones.map((m, i) => {
+              const showEraBreak =
+                i === 0 || m.era !== chapterMilestones[i - 1].era;
               const isHighlight = m.highlight;
               const t = eraTheme[m.era];
               const isLeft = i % 2 === 0;
@@ -533,11 +302,9 @@ export default function Timeline() {
                                 {m.tag}
                               </span>
                             )}
-                            {m.icon && (
-                              <span className={`ml-auto ${t.accentDim} opacity-60 group-hover/card:opacity-100 transition-opacity`}>
-                                {m.icon}
-                              </span>
-                            )}
+                            <span className={`ml-auto ${t.accentDim} opacity-60 group-hover/card:opacity-100 transition-opacity`}>
+                              <TimelineGlyph name={m.icon} size={12} />
+                            </span>
                           </div>
 
                           <h3
@@ -548,7 +315,7 @@ export default function Timeline() {
                             {m.title}
                           </h3>
                           <p className="text-[13px] text-smoke/55 leading-relaxed mt-2 font-body">
-                            {m.desc}
+                            {m.description}
                           </p>
                         </div>
 

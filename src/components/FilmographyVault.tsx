@@ -10,48 +10,14 @@ import {
 } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Star, TrendingUp, Award } from "lucide-react";
-import ThreeHeading from "./ThreeHeading";
+import Image from "next/image";
+import Link from "next/link";
+import dynamic from "next/dynamic";
+const ThreeHeading = dynamic(() => import("./ThreeHeading"), { ssr: false });
 import ChapterKicker from "./ChapterKicker";
-
-type Genre = "All" | "Action" | "Drama" | "Romance" | "Comedy" | "Thriller";
-
-interface Film {
-  title: string;
-  year: number;
-  genre: Genre[];
-  role: string;
-  director: string;
-  verdict?: string;
-  highlight?: boolean;
-  boxOffice?: string;
-  music?: string;
-  rating?: number;
-  poster: string;
-}
-
-const films: Film[] = [
-  { title: "Pushpa 2: The Rule", year: 2024, genre: ["Action", "Drama"], role: "Pushpa Raj", director: "Sukumar", verdict: "Industry Hit", highlight: true, boxOffice: "₹1,800+ Cr", music: "DSP", rating: 9.2, poster: "/posters/1.jpg" },
-  { title: "Pushpa: The Rise", year: 2021, genre: ["Action", "Drama"], role: "Pushpa Raj", director: "Sukumar", verdict: "Blockbuster", highlight: true, boxOffice: "₹370+ Cr", music: "DSP", rating: 8.5, poster: "/posters/2.jpg" },
-  { title: "Ala Vaikunthapurramuloo", year: 2020, genre: ["Action", "Comedy"], role: "Bantu", director: "Trivikram Srinivas", verdict: "Blockbuster", highlight: true, boxOffice: "₹280+ Cr", music: "Thaman S", rating: 8.3, poster: "/posters/3.jpg" },
-  { title: "Naa Peru Surya", year: 2018, genre: ["Action", "Drama"], role: "Surya", director: "Vakkantham Vamsi", boxOffice: "₹80+ Cr", music: "DSP", rating: 7.5, poster: "/posters/4.jpg" },
-  { title: "DJ: Duvvada Jagannadham", year: 2017, genre: ["Action", "Comedy"], role: "DJ", director: "Harish Shankar", verdict: "Super Hit", boxOffice: "₹95+ Cr", music: "DSP", rating: 7.2, poster: "/posters/5.jpg" },
-  { title: "Sarrainodu", year: 2016, genre: ["Action"], role: "Gana", director: "Boyapati Srinu", verdict: "Blockbuster", boxOffice: "₹125+ Cr", music: "DSP", rating: 7.0, poster: "/posters/6.jpg" },
-  { title: "Rudhramadevi", year: 2015, genre: ["Action", "Drama"], role: "Gona Ganna Reddy", director: "Gunasekhar", boxOffice: "₹75+ Cr", music: "Ilaiyaraaja", rating: 7.1, poster: "/posters/7.jpg" },
-  { title: "S/O Satyamurthy", year: 2015, genre: ["Action", "Comedy"], role: "Viraj Anand", director: "Trivikram Srinivas", verdict: "Super Hit", boxOffice: "₹90+ Cr", music: "DSP", rating: 7.4, poster: "/posters/8.jpg" },
-  { title: "Race Gurram", year: 2014, genre: ["Action", "Comedy"], role: "Lucky", director: "Surender Reddy", verdict: "Blockbuster", highlight: true, boxOffice: "₹100+ Cr", music: "Thaman S", rating: 7.8, poster: "/posters/9.jpg" },
-  { title: "Iddarammayilatho", year: 2013, genre: ["Action", "Romance"], role: "Sanjay", director: "Puri Jagannadh", boxOffice: "₹55+ Cr", music: "DSP", rating: 6.8, poster: "/posters/10.jpg" },
-  { title: "Julayi", year: 2012, genre: ["Action", "Comedy", "Thriller"], role: "Ravi", director: "Trivikram Srinivas", verdict: "Super Hit", highlight: true, boxOffice: "₹70+ Cr", music: "DSP", rating: 7.6, poster: "/posters/11.jpg" },
-  { title: "Badrinath", year: 2011, genre: ["Action"], role: "Badrinath", director: "V.V. Vinayak", boxOffice: "₹45+ Cr", music: "MM Keeravani", rating: 6.5, poster: "/posters/12.jpg" },
-  { title: "Vedam", year: 2010, genre: ["Drama"], role: "Cable Raju", director: "Krish", highlight: true, boxOffice: "₹25+ Cr", music: "MM Keeravani", rating: 8.4, poster: "/posters/13.jpg" },
-  { title: "Varudu", year: 2010, genre: ["Action", "Drama"], role: "Sandeep", director: "Balasekaran", boxOffice: "₹30+ Cr", music: "Mani Sharma", rating: 6.2, poster: "/posters/14.jpg" },
-  { title: "Arya 2", year: 2009, genre: ["Action", "Romance"], role: "Arya", director: "Sukumar", boxOffice: "₹35+ Cr", music: "DSP", rating: 7.3, poster: "/posters/15.jpg" },
-  { title: "Parugu", year: 2008, genre: ["Drama", "Romance"], role: "Krishna", director: "Bhaskar", verdict: "Super Hit", boxOffice: "₹40+ Cr", music: "Mani Sharma", rating: 7.0, poster: "/posters/16.jpg" },
-  { title: "Desamuduru", year: 2007, genre: ["Action", "Romance"], role: "Bala Govind", director: "Puri Jagannadh", verdict: "Blockbuster", boxOffice: "₹42+ Cr", music: "Chakri", rating: 7.1, poster: "/posters/17.jpg" },
-  { title: "Happy", year: 2006, genre: ["Romance", "Drama"], role: "Bunny", director: "A. Karunakaran", boxOffice: "₹20+ Cr", music: "Yuvan Shankar Raja", rating: 6.5, poster: "/posters/18.jpg" },
-  { title: "Bunny", year: 2005, genre: ["Action", "Romance"], role: "Raja / Bunny", director: "V.V. Vinayak", verdict: "Super Hit", boxOffice: "₹28+ Cr", music: "DSP", rating: 6.7, poster: "/posters/19.jpg" },
-  { title: "Arya", year: 2004, genre: ["Action", "Romance"], role: "Arya", director: "Sukumar", verdict: "Blockbuster", highlight: true, boxOffice: "₹30+ Cr", music: "DSP", rating: 8.1, poster: "/posters/20.jpg" },
-  { title: "Gangotri", year: 2003, genre: ["Romance", "Drama"], role: "Simhadri", director: "K. Raghavendra Rao", verdict: "Hit", boxOffice: "₹18+ Cr", music: "MM Keeravani", rating: 6.8, poster: "/posters/21.jpg" },
-];
+import StaggerGrid, { StaggerItem } from "./StaggerGrid";
+import { films } from "@/data/films";
+import type { Film, Genre } from "@/data/films";
 
 const genres: Genre[] = ["All", "Action", "Drama", "Romance", "Comedy", "Thriller"];
 
@@ -72,11 +38,12 @@ function FilmPosterCard({ film, compact = false }: { film: Film; compact?: boole
     <div className="relative w-full h-full overflow-hidden rounded-[4px] bg-charcoal select-none group/poster">
       {/* Real poster image */}
       <div className="absolute inset-0">
-        <img
+        <Image
           src={film.poster}
           alt={`${film.title} (${film.year}) — Allu Arjun`}
-          className="w-full h-full object-cover object-center"
-          loading="lazy"
+          fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+          className="object-cover object-center"
         />
       </div>
 
@@ -238,9 +205,62 @@ function TiltPoster({ film, index, onSelect }: { film: Film; index: number; onSe
 
 function FilmDetailModal({ film, onClose }: { film: Film; onClose: () => void }) {
   const vStyle = film.verdict ? verdictStyles[film.verdict] : null;
+  const modalRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key === "Tab" && modalRef.current) {
+        const focusable = modalRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    const timer = setTimeout(() => {
+      const first = modalRef.current?.querySelector<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      first?.focus();
+    }, 50);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      clearTimeout(timer);
+    };
+  }, [onClose]);
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md" onClick={onClose}>
+    <motion.div
+      aria-modal="true"
+      role="dialog"
+      aria-label="Film Details"
+      ref={modalRef}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md"
+      onClick={onClose}
+      tabIndex={-1}
+    >
       <motion.div
         initial={{ scale: 0.85, y: 40, rotateX: 8 }}
         animate={{ scale: 1, y: 0, rotateX: 0 }}
@@ -251,10 +271,12 @@ function FilmDetailModal({ film, onClose }: { film: Film; onClose: () => void })
       >
         {/* Poster side */}
         <div className="hidden md:block relative aspect-[2/3] h-full min-h-[360px]">
-          <img
+          <Image
             src={film.poster}
             alt={`${film.title} poster`}
-            className="w-full h-full object-cover"
+            fill
+            sizes="240px"
+            className="object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-transparent to-obsidian pointer-events-none" />
           <div className="absolute inset-0 pointer-events-none" style={{ boxShadow: "inset 0 0 80px rgba(0,0,0,0.6)" }} />
@@ -333,10 +355,13 @@ export default function FilmographyVault() {
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
 
   const filteredFilms = activeGenre === "All" ? films : films.filter((f) => f.genre.includes(activeGenre));
+  /* The chapter is a teaser: /filmography carries the full, filterable vault.
+     Twenty-one posters made this the second-tallest chapter on the page. */
+  const teaserFilms = filteredFilms.slice(0, 8);
 
   return (
     <section ref={sectionRef} id="filmography" className="relative py-24 md:py-32 bg-obsidian bg-grain overflow-hidden" style={{ perspective: "1500px" }}>
-      <ChapterKicker chapter="05" title="The Vault" ghost="22" />
+      <ChapterKicker chapter="05" title="The Vault" ghost={String(films.length)} />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none overflow-hidden">
@@ -359,7 +384,7 @@ export default function FilmographyVault() {
             }
           />
           <p className="text-smoke text-sm mt-4 max-w-xl mx-auto">
-            22 years — from Gangotri to the Pushpa franchise. 22 films. Over ₹3,200 Cr total box office.
+            22 years — from Gangotri to the Pushpa franchise. {films.length} films. Over ₹3,200 Cr total box office.
           </p>
         </motion.div>
 
@@ -379,13 +404,15 @@ export default function FilmographyVault() {
         </motion.div>
 
         {/* 3D POSTER GRID */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5">
+        <StaggerGrid className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-5" staggerDelay={0.05}>
           <AnimatePresence mode="popLayout">
-            {filteredFilms.map((film, i) => (
-              <TiltPoster key={film.title} film={film} index={i} onSelect={setSelectedFilm} />
+            {teaserFilms.map((film, i) => (
+              <StaggerItem key={film.title}>
+                <TiltPoster film={film} index={i} onSelect={setSelectedFilm} />
+              </StaggerItem>
             ))}
           </AnimatePresence>
-        </div>
+        </StaggerGrid>
 
         {/* View All CTA */}
         <motion.div
@@ -395,19 +422,16 @@ export default function FilmographyVault() {
           className="mt-10 text-center"
         >
           <span className="font-mono text-[10px] tracking-[0.3em] text-smoke/30 uppercase">
-            Showing {filteredFilms.length} of {films.length} films
+            Showing {teaserFilms.length} of {films.length} films
           </span>
           <div className="mt-3">
-            <button
-              onClick={() => {
-                const el = document.getElementById("filmography");
-                if (el) el.scrollIntoView({ behavior: "smooth" });
-              }}
+            <Link
+              href="/filmography"
               className="inline-flex items-center gap-2 px-6 py-3 border border-gold/20 text-gold/70 font-mono text-[11px] tracking-[0.2em] uppercase hover:border-gold/40 hover:text-gold hover:glow-gold transition-all duration-500 group rounded-[2px]"
             >
-              View All 22 Films
+              View All {films.length} Films
               <span className="group-hover:translate-x-1 transition-transform duration-300">→</span>
-            </button>
+            </Link>
           </div>
         </motion.div>
 

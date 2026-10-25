@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { motion, useInView, AnimatePresence } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
 import {
   Users,
   Clapperboard,
@@ -12,8 +12,10 @@ import {
   Scissors,
   Sparkles,
   Star,
+  ChevronDown,
 } from "lucide-react";
-import ThreeHeading from "./ThreeHeading";
+import dynamic from "next/dynamic";
+const ThreeHeading = dynamic(() => import("./ThreeHeading"), { ssr: false });
 import ChapterKicker from "./ChapterKicker";
 
 /* ════════════════════════ DATA — verified credits ════════════════════════
@@ -135,9 +137,22 @@ const deptIcon: Partial<Record<Dept, React.ReactNode>> = {
   Editor: <Scissors size={10} />,
 };
 
+function useIsMobile(breakpoint = 768) {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
+    setIsMobile(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, [breakpoint]);
+  return isMobile;
+}
+
 export default function CollaboratorsNetwork() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
+  const [featuredExpanded, setFeaturedExpanded] = useState(false);
 
   return (
     <section
@@ -145,14 +160,14 @@ export default function CollaboratorsNetwork() {
       id="collaborators"
       className="relative py-24 md:py-32 bg-onyx bg-grain overflow-hidden"
     >
-      <ChapterKicker chapter="11" title="The Collaborators" ghost="30" />
+      <ChapterKicker title="The Collaborators" ghost="30" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* Ambient lighting */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-[30%] right-[10%] w-[500px] h-[500px] rounded-full bg-gold/[0.03] blur-[250px]" />
-        <div className="absolute bottom-[20%] left-[5%] w-[400px] h-[400px] rounded-full bg-emerald-accent/[0.02] blur-[200px]" />
-        <div className="absolute top-[60%] left-[45%] w-[350px] h-[350px] rounded-full bg-crimson/[0.02] blur-[200px]" />
+        <div className="absolute top-[30%] right-[10%] w-[500px] h-[500px] rounded-full bg-gold/[0.03] blur-[120px]" />
+        <div className="absolute bottom-[20%] left-[5%] w-[400px] h-[400px] rounded-full bg-emerald-accent/[0.02] blur-[120px]" />
+        <div className="absolute top-[60%] left-[45%] w-[350px] h-[350px] rounded-full bg-crimson/[0.02] blur-[120px]" />
       </div>
 
       <div className="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
@@ -171,6 +186,11 @@ export default function CollaboratorsNetwork() {
             </span>
             <span className="w-8 h-px bg-gradient-to-l from-transparent to-gold/40" />
           </span>
+          {/* The 3D word below is client-only, so the page's real heading lives
+              here where it can be prerendered. */}
+          <h1 className="sr-only">
+            Allu Arjun Collaborators — The Inner Circle
+          </h1>
           <ThreeHeading
             segments={[
               { text: "THE INNER ", tone: "ivory" },
@@ -201,7 +221,7 @@ export default function CollaboratorsNetwork() {
             <span className="flex-1 h-px bg-gradient-to-r from-gold/30 to-transparent" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {featured.map((person, i) => {
+            {(featuredExpanded ? featured : featured.slice(0, 3)).map((person, i) => {
               const a = deptAccent[person.dept];
               return (
                 <motion.div
@@ -243,6 +263,16 @@ export default function CollaboratorsNetwork() {
               );
             })}
           </div>
+          {!featuredExpanded && featured.length > 3 && (
+            <div className="flex justify-center mt-4 sm:hidden">
+              <button
+                onClick={() => setFeaturedExpanded(true)}
+                className="font-mono text-[9px] tracking-[0.2em] text-gold/60 uppercase border border-gold/20 px-4 py-1.5 hover:border-gold/40 hover:text-gold/80 transition-colors"
+              >
+                Show All ({featured.length})
+              </button>
+            </div>
+          )}
         </motion.div>
 
         {/* ── Department groups — full crew, top to bottom ── */}
@@ -292,61 +322,84 @@ function CollaboratorGroup({
   isInView: boolean;
   delay: number;
 }) {
-  // Most-frequent collaborators first within each department.
+  const [expanded, setExpanded] = useState(false);
+  const isMobile = useIsMobile();
   const sorted = [...items].sort((a, b) => b.films.length - a.films.length);
+
+  const showGrid = !isMobile || expanded;
 
   return (
     <div className="mb-12 last:mb-0">
-      <div className="flex items-center gap-3 mb-2">
+      <button
+        onClick={() => setExpanded((prev) => !prev)}
+        className="flex items-center gap-3 mb-2 w-full text-left md:pointer-events-none"
+      >
         {group.icon}
         <h3 className="font-heading text-sm tracking-[0.25em] text-ivory/70 uppercase">{group.title}</h3>
         <span className="flex-1 h-px bg-charcoal" />
         <span className="font-mono text-[9px] text-smoke/30">{String(sorted.length).padStart(2, "0")}</span>
-      </div>
+        <ChevronDown
+          size={14}
+          className={`text-smoke/30 transition-transform duration-300 md:hidden ${expanded ? "rotate-180" : ""}`}
+        />
+      </button>
       <p className="font-mono text-[8px] tracking-[0.2em] text-smoke/30 uppercase mb-6 ml-7">{group.sub}</p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {sorted.map((person, i) => {
-          const a = deptAccent[person.dept];
-          return (
-            <motion.div
-              key={person.name}
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: delay + i * 0.04 }}
-              className="relative border border-charcoal/60 bg-charcoal/20 p-4 hover:border-gold/30 hover:bg-charcoal/30 transition-all duration-300 group"
-            >
-              <div className="absolute -top-1.5 -left-1.5 w-3 h-3 border-t border-l border-gold/10 group-hover:border-gold/30 transition-colors" />
-              <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 border-b border-r border-gold/10 group-hover:border-gold/30 transition-colors" />
-
-              <div className="flex items-start justify-between gap-2 mb-2">
-                <h4 className="font-heading text-base tracking-wide text-ivory group-hover:text-gold transition-colors">
-                  {person.name}
-                </h4>
-                <span className={`shrink-0 inline-flex items-center gap-1 font-mono text-[8px] tracking-wider uppercase px-2 py-0.5 border ${a.border} ${a.text} ${a.bg}`}>
-                  {deptIcon[person.dept]}
-                  {person.dept}
-                </span>
-              </div>
-
-              {person.note && (
-                <p className="text-[10px] leading-relaxed text-smoke/50 italic mb-2">{person.note}</p>
-              )}
-
-              <div className="flex flex-wrap gap-1.5">
-                {person.films.map((film) => (
-                  <span
-                    key={film}
-                    className="font-mono text-[8px] text-smoke/40 bg-charcoal/50 px-2 py-0.5 rounded-sm"
+      <AnimatePresence initial={false}>
+        {showGrid && (
+          <motion.div
+            key="grid"
+            initial={isMobile ? { height: 0, opacity: 0 } : false}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="overflow-hidden"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {sorted.map((person, i) => {
+                const a = deptAccent[person.dept];
+                return (
+                  <motion.div
+                    key={person.name}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                    transition={{ duration: 0.5, delay: delay + i * 0.04 }}
+                    className="relative border border-charcoal/60 bg-charcoal/20 p-4 hover:border-gold/30 hover:bg-charcoal/30 transition-all duration-300 group"
                   >
-                    {film}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-          );
-        })}
-      </div>
+                    <div className="absolute -top-1.5 -left-1.5 w-3 h-3 border-t border-l border-gold/10 group-hover:border-gold/30 transition-colors" />
+                    <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 border-b border-r border-gold/10 group-hover:border-gold/30 transition-colors" />
+
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <h4 className="font-heading text-base tracking-wide text-ivory group-hover:text-gold transition-colors">
+                        {person.name}
+                      </h4>
+                      <span className={`shrink-0 inline-flex items-center gap-1 font-mono text-[8px] tracking-wider uppercase px-2 py-0.5 border ${a.border} ${a.text} ${a.bg}`}>
+                        {deptIcon[person.dept]}
+                        {person.dept}
+                      </span>
+                    </div>
+
+                    {person.note && (
+                      <p className="text-[10px] leading-relaxed text-smoke/50 italic mb-2">{person.note}</p>
+                    )}
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {person.films.map((film) => (
+                        <span
+                          key={film}
+                          className="font-mono text-[8px] text-smoke/40 bg-charcoal/50 px-2 py-0.5 rounded-sm"
+                        >
+                          {film}
+                        </span>
+                      ))}
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

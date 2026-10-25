@@ -2,97 +2,12 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import {
-  Trophy,
-  Award as AwardIcon,
-  Medal,
-  Star,
-  Crown,
-  Sparkles,
-  BadgeCheck,
-} from "lucide-react";
+import { Trophy, Crown, BadgeCheck } from "lucide-react";
 import CubeBlock from "./CubeBlock";
-import CounterBlock from "./CounterBlock";
+
 import ChapterKicker from "./ChapterKicker";
-
-/**
- * Trophy cabinet — categories ranked by prestige, the way official
- * award pages order National honours first, then industry awards.
- */
-const trophyWall = [
-  {
-    category: "Filmfare Awards South",
-    count: "07",
-    icon: Trophy,
-    tier: "Industry Honour",
-    items: [
-      { title: "Best Actor", detail: "Pushpa 2: The Rule", year: "2026" },
-      { title: "Best Actor", detail: "Pushpa: The Rise", year: "2022" },
-      { title: "Best Actor", detail: "Ala Vaikunthapurramuloo", year: "2021" },
-      { title: "Best Supporting Actor", detail: "Rudhramadevi", year: "2016" },
-      { title: "Best Actor", detail: "Race Gurram", year: "2015" },
-      { title: "Best Actor", detail: "Vedam", year: "2011" },
-      { title: "Best Actor", detail: "Parugu", year: "2009" },
-    ],
-  },
-  {
-    category: "Nandi Awards",
-    count: "05",
-    icon: AwardIcon,
-    tier: "State Honour",
-    items: [
-      { title: "Best Actor", detail: "Ala Vaikunthapurramuloo", year: "2020" },
-      { title: "Best Actor", detail: "Naa Peru Surya", year: "2018" },
-      { title: "Special Jury Award", detail: "Arya", year: "2004" },
-      { title: "Best Popular Feature Film", detail: "Multiple wins", year: "—" },
-    ],
-  },
-  {
-    category: "SIIMA Awards",
-    count: "05",
-    icon: Medal,
-    tier: "South Indian Cinema",
-    items: [
-      { title: "Best Actor", detail: "Pushpa 2: The Rule", year: "2025" },
-      { title: "Best Actor", detail: "Pushpa: The Rise", year: "2022" },
-      { title: "Best Actor", detail: "Ala Vaikunthapurramuloo", year: "2021" },
-      { title: "Best Actor", detail: "Race Gurram", year: "2015" },
-      { title: "Style Icon Award", detail: "Multiple years", year: "—" },
-    ],
-  },
-  {
-    category: "CineMAA Awards",
-    count: "06",
-    icon: Star,
-    tier: "Telugu Cinema",
-    items: [
-      { title: "Best Actor", detail: "Race Gurram", year: "2015" },
-      { title: "Best Actor – Jury", detail: "Rudhramadevi", year: "2016" },
-      { title: "Best Actor", detail: "Parugu", year: "2009" },
-      { title: "Best Actor – Jury", detail: "Desamuduru", year: "2008" },
-      { title: "Best Actor – Jury", detail: "Arya", year: "2005" },
-      { title: "Best Male Debut", detail: "Gangotri", year: "2004" },
-    ],
-  },
-  {
-    category: "Other Major Awards",
-    count: "26+",
-    icon: Sparkles,
-    tier: "Across Two Decades",
-    items: [
-      { title: "IFFI Special Recognition", detail: "55th IFFI, Goa", year: "2024" },
-      { title: "Santosham Film Awards", detail: "3 wins", year: "—" },
-      { title: "IIFA Utsavam", detail: "1 win", year: "—" },
-      { title: "South Scope Lifestyle Awards", detail: "3 wins", year: "—" },
-      { title: "Forbes India Celebrity 100", detail: "Featured annually", year: "2014+" },
-    ],
-  },
-];
-
-const nationalAwardWins = [
-  { title: "Best Actor", detail: "Pushpa: The Rise — 69th National Film Awards", year: "2023" },
-  { title: "Historic First", detail: "First Telugu actor ever to win National Best Actor", year: "" },
-];
+import AwardGlyph from "./AwardGlyph";
+import { AWARD_TEASER, NATIONAL_AWARD_WINS } from "@/data/awards";
 
 export default function Awards() {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -105,7 +20,7 @@ export default function Awards() {
       className="relative py-24 md:py-32 bg-onyx bg-grain overflow-hidden"
       style={{ perspective: "1500px" }}
     >
-      <ChapterKicker chapter="09" title="The Recognition" ghost="50" />
+      <ChapterKicker chapter="07" title="The Recognition" ghost="50" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* ═══ Cinematic grade — museum spotlight from above ═══ */}
@@ -118,8 +33,8 @@ export default function Awards() {
               "radial-gradient(ellipse 50% 100% at 50% 0%, rgba(212,168,67,0.06), transparent 70%)",
           }}
         />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-gold/[0.04] blur-[250px]" />
-        <div className="absolute bottom-10 right-[8%] w-[380px] h-[380px] rounded-full bg-ember/[0.03] blur-[180px]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-gold/[0.04] blur-[120px]" />
+        <div className="absolute bottom-10 right-[8%] w-[380px] h-[380px] rounded-full bg-ember/[0.03] blur-[120px]" />
         {/* vignette */}
         <div
           className="absolute inset-0"
@@ -196,22 +111,6 @@ export default function Awards() {
           />
         </motion.div>
 
-        {/* Stats row with animated counters — framed strip
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="relative mb-16 border-y border-gold/10 py-8 grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-4"
-        >
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/25 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold/25 to-transparent" />
-          <CounterBlock value={50} suffix="+" label="Total Awards" />
-          <CounterBlock value={1} label="National Award" />
-          <CounterBlock value={7} label="Filmfare Awards" />
-          <CounterBlock value={5} label="Nandi Awards" />
-          <CounterBlock value={22} suffix="+" label="Years Active" />
-        </motion.div> */}
-
         {/* ═══ National Award — centrepiece spotlight exhibit ═══ */}
         <motion.div
           initial={{ opacity: 0, y: 40, scale: 0.98 }}
@@ -257,7 +156,7 @@ export default function Awards() {
                   National Film Award
                 </h3>
                 <div className="mt-4 space-y-2">
-                  {nationalAwardWins.map((w) => (
+                  {NATIONAL_AWARD_WINS.map((w) => (
                     <p key={w.title} className="font-body text-sm text-smoke/70 leading-relaxed">
                       <span className="text-ivory font-medium">{w.title}</span>
                       {" — "}
@@ -285,8 +184,7 @@ export default function Awards() {
 
         {/* ═══ Trophy cabinet grid ═══ */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {trophyWall.map((item, i) => {
-            const Icon = item.icon;
+          {AWARD_TEASER.map((item, i) => {
             return (
               <motion.div
                 key={item.category}
@@ -319,7 +217,7 @@ export default function Awards() {
                     <div className="flex items-start justify-between gap-3 mb-5">
                       <div className="flex items-start gap-3">
                         <span className="shrink-0 w-9 h-9 flex items-center justify-center border border-gold/25 bg-gold/5 text-gold/70 group-hover:text-gold group-hover:border-gold/50 group-hover:glow-gold transition-all duration-500">
-                          <Icon size={15} />
+                          <AwardGlyph name={item.icon} size={15} />
                         </span>
                         <div>
                           <h3 className="font-heading text-base md:text-lg tracking-wide uppercase text-ivory group-hover:text-gold transition-colors leading-tight">

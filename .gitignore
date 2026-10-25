@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local audit artefacts (regenerate with the Lighthouse command in WEBSITE-AUDIT)
+lh-*.json
+lh-*.txt
+lh-report.cjs
+lint.txt
+

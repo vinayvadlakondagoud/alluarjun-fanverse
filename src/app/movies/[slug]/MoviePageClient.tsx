@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowLeft,
   Play,
@@ -28,7 +29,8 @@ import {
   ScanLine,
 } from "lucide-react";
 import type { MovieData } from "../data";
-import ThreeMovieTitle from "@/components/ThreeMovieTitle";
+import dynamic from "next/dynamic";
+const ThreeMovieTitle = dynamic(() => import("@/components/ThreeMovieTitle"), { ssr: false });
 import ErrorBoundary from "@/components/ErrorBoundary";
 import InlineYouTube from "@/components/InlineYouTube";
 import BookMyShowCard from "@/components/BookMyShowCard";
@@ -134,8 +136,8 @@ function MotifAtmosphere({ motif, cs }: { motif: MovieData["motif"]; cs: MovieDa
         ))}
 
       {/* theme key + counter grade */}
-      <div className="absolute top-[10%] right-[6%] w-[460px] h-[460px] rounded-full blur-[190px]" style={{ background: a(cs.primary, "1f") }} />
-      <div className="absolute bottom-[8%] left-[4%] w-[400px] h-[400px] rounded-full blur-[180px]" style={{ background: a(cs.secondary, "1a") }} />
+      <div className="absolute top-[10%] right-[6%] w-[460px] h-[460px] rounded-full blur-[120px]" style={{ background: a(cs.primary, "1f") }} />
+      <div className="absolute bottom-[8%] left-[4%] w-[400px] h-[400px] rounded-full blur-[120px]" style={{ background: a(cs.secondary, "1a") }} />
       {/* film vignette */}
       <div
         className="absolute inset-0"
@@ -174,10 +176,12 @@ function PosterArt({
     return (
       <div className="relative w-full h-full overflow-hidden select-none bg-charcoal">
         {/* Real poster image */}
-        <img
+        <Image
           src={movie.posterImage}
           alt={`${movie.title} — ${poster.title}`}
-          className="w-full h-full object-cover object-center"
+          fill
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          className="object-cover object-center"
         />
 
         {/* Cinematic bottom gradient */}

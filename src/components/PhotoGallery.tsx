@@ -2,6 +2,7 @@
 
 import { motion, useInView, AnimatePresence, useSpring } from "framer-motion";
 import { useRef, useState, useEffect, useCallback } from "react";
+import Image from "next/image";
 import {
   X,
   ChevronLeft,
@@ -13,7 +14,8 @@ import {
   Pause,
   MousePointer2,
 } from "lucide-react";
-import ThreeHeading from "./ThreeHeading";
+import dynamic from "next/dynamic";
+const ThreeHeading = dynamic(() => import("./ThreeHeading"), { ssr: false });
 import ChapterKicker from "./ChapterKicker";
 
 type Category = "All" | "Portraits" | "Cinema" | "Style" | "Events";
@@ -233,8 +235,8 @@ export default function PhotoGallery() {
               "linear-gradient(165deg, rgba(212,168,67,0.045), transparent 60%)",
           }}
         />
-        <div className="absolute top-[30%] left-0 w-[420px] h-[420px] rounded-full bg-gold/[0.04] blur-[190px]" />
-        <div className="absolute bottom-[10%] right-0 w-[440px] h-[440px] rounded-full bg-[#12495c]/[0.09] blur-[190px]" />
+        <div className="absolute top-[30%] left-0 w-[420px] h-[420px] rounded-full bg-gold/[0.04] blur-[120px]" />
+        <div className="absolute bottom-[10%] right-0 w-[440px] h-[440px] rounded-full bg-[#12495c]/[0.09] blur-[120px]" />
         <div className="absolute bottom-[25%] left-[20%] w-[300px] h-[300px] rounded-full bg-ember/[0.04] blur-[160px]" />
         {/* vignette */}
         <div
@@ -425,7 +427,7 @@ export default function PhotoGallery() {
                             "linear-gradient(to top, transparent 8%, black 62%)",
                         }}
                       >
-                        <img src={img.src} alt="" className="w-full h-full object-cover object-center" />
+                        <Image src={img.src} alt="" fill sizes="100vw" className="w-full h-full object-cover object-center" />
                       </div>
 
                       {/* gilded frame that ignites on the active card */}
@@ -445,16 +447,16 @@ export default function PhotoGallery() {
                         } transition-all duration-500 bg-charcoal/60`}
                       >
                         <div className="relative w-full h-full overflow-hidden bg-gradient-to-br from-charcoal to-slate-dark">
-                          <img
+                          <Image
                             src={img.src}
                             alt={img.alt}
+                            fill
+                            sizes="(max-width: 768px) 86vw, 640px"
                             className={`w-full h-full object-cover block transition-all duration-700 ease-out ${
                               isActive
                                 ? "opacity-100 saturate-100 group-hover:scale-[1.05]"
                                 : "opacity-75 saturate-[0.75] group-hover:opacity-90 group-hover:saturate-100 group-hover:scale-[1.05]"
                             }`}
-                            loading="lazy"
-                            draggable={false}
                           />
                           {/* permanent bottom grade so plates stay legible */}
                           <div className="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent" />
@@ -562,12 +564,12 @@ export default function PhotoGallery() {
                       : "border-ivory/10 opacity-35 hover:opacity-75 hover:border-gold/30"
                   }`}
                 >
-                  <img
+                  <Image
                     src={img.src}
                     alt=""
+                    fill
+                    sizes="72px"
                     className="w-full h-full object-cover"
-                    loading="lazy"
-                    draggable={false}
                   />
                   <span
                     className={`absolute inset-0 pointer-events-none ${
@@ -682,11 +684,15 @@ export default function PhotoGallery() {
                 <span className="absolute -top-2 -right-2 w-6 h-6 border-t border-r border-gold/40 z-10" />
                 <span className="absolute -bottom-2 -left-2 w-6 h-6 border-b border-l border-gold/40 z-10" />
                 <span className="absolute -bottom-2 -right-2 w-6 h-6 border-b border-r border-gold/40 z-10" />
-                <img
-                  src={selectedImage.src}
-                  alt={selectedImage.alt}
-                  className="max-h-[66vh] w-auto object-contain border border-gold/15 shadow-[0_24px_80px_rgba(0,0,0,0.7)]"
-                />
+                <div className="relative max-h-[66vh] w-full">
+                  <Image
+                    src={selectedImage.src}
+                    alt={selectedImage.alt}
+                    fill
+                    sizes="(max-width: 896px) 100vw, 896px"
+                    className="object-contain border border-gold/15 shadow-[0_24px_80px_rgba(0,0,0,0.7)]"
+                  />
+                </div>
               </div>
 
               {/* caption plate */}
@@ -717,7 +723,7 @@ export default function PhotoGallery() {
                       : "border-ivory/10 opacity-40 hover:opacity-80 hover:border-gold/30"
                   }`}
                 >
-                  <img src={img.src} alt="" className="w-full h-full object-cover" loading="lazy" />
+                  <Image src={img.src} alt="" fill sizes="64px" className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { FILM_COUNT, AWARD_COUNT } from "@/lib/site";
 
 export const alt = "Allu Arjun — The Icon Star | Fan Tribute";
 export const size = {
@@ -77,17 +78,18 @@ export default async function OpengraphImage() {
           style={{
             marginTop: 44,
             display: "flex",
-            gap: 40,
+            alignItems: "center",
+            gap: 32,
             fontSize: 20,
             letterSpacing: 4,
             color: "rgba(245,239,224,0.55)",
             textTransform: "uppercase",
           }}
         >
-          <span>22+ Films</span>
-          <span style={{ color: "rgba(212,168,67,0.5)" }}>◆</span>
-          <span>50+ Awards</span>
-          <span style={{ color: "rgba(212,168,67,0.5)" }}>◆</span>
+          <span>{FILM_COUNT} Films</span>
+          <div style={{ width: 1, height: 16, background: "rgba(212,168,67,0.35)" }} />
+          <span>{AWARD_COUNT} Awards</span>
+          <div style={{ width: 1, height: 16, background: "rgba(212,168,67,0.35)" }} />
           <span>National Award Winner</span>
         </div>
 

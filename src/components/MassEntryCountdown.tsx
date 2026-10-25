@@ -3,6 +3,8 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, useState, useEffect, Fragment } from "react";
 import GodzillaStage from "./GodzillaStage";
+import dynamic from "next/dynamic";
+const ThreeGodzillaExhibit = dynamic(() => import("./ThreeGodzillaExhibit"), { ssr: false });
 import ChapterKicker from "./ChapterKicker";
 
 /* ── Deterministic background fire embers ───────────────────────────────── */
@@ -298,7 +300,7 @@ const releases = [
   },
 ];
 
-function CountdownRing({ days, hours, minutes, seconds }: { days: number; hours: number; minutes: number; seconds: number }) {
+function CountdownRing({ days }: { days: number; hours: number; minutes: number; seconds: number }) {
   const total = 365;
   const progress = days / total;
 
@@ -338,7 +340,7 @@ function CountdownRing({ days, hours, minutes, seconds }: { days: number; hours:
       </svg>
 
       {/* Center content */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
+      <div aria-live="polite" aria-atomic="true" className="absolute inset-0 flex flex-col items-center justify-center">
         <div className="text-center">
           <span className="block font-mono text-[7px] tracking-[0.45em] text-gold/35 uppercase mb-1.5">
             T&#8202;&minus;&#8202;Minus
@@ -375,7 +377,7 @@ function TimeTiles({ days, hours, minutes, seconds }: { days: number; hours: num
     { label: "Sec", value: pad2(seconds) },
   ];
   return (
-    <div className="flex items-stretch gap-2 sm:gap-3">
+    <div aria-live="polite" aria-atomic="true" className="flex items-stretch gap-2 sm:gap-3">
       {items.map((it, i) => (
         <Fragment key={it.label}>
           <div className="group/tile relative flex-1 min-w-[60px] px-2.5 py-3.5 text-center bg-obsidian/70 border border-gold/10 overflow-hidden hover:border-gold/20 transition-colors duration-500">
@@ -404,12 +406,35 @@ export default function MassEntryCountdown() {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [selectedRelease, setSelectedRelease] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+  const [stageReady, setStageReady] = useState(false);
 
   const target = releases[selectedRelease];
 
+  /* The kaiju is expensive: a 1.85 MB GLB plus the fallback artwork. This
+     section sits ~40,000 px down the page, so neither belongs in the initial
+     payload — mount it when the visitor gets within a screen of it. */
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || stageReady) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setStageReady(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setStageReady(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "700px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [stageReady]);
+
   useEffect(() => {
     if (!target.releaseDate) {
-      setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
       return;
     }
 
@@ -448,9 +473,24 @@ export default function MassEntryCountdown() {
       className="relative py-24 md:py-32 bg-grain overflow-hidden before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-gold/15 before:to-transparent before:z-20"
       style={{ perspective: "1200px" }}
     >
-      <ChapterKicker chapter="16" title="The Mass Entry" ghost="2027" tone="crimson" />
-      {/* Real Godzilla artwork staged as a cinematic 3D fire backdrop */}
-      <GodzillaStage hovered={isHovered} imageSrc={selectedRelease === 1 ? "/godzilla.png" : "/godzilla1.png"} />
+      <ChapterKicker chapter="09" title="The Mass Entry" ghost="2027" tone="crimson" />
+      {/* Real 3D kaiju statue — Godzilla (2014) by Pumpkin (CC-BY); CSS artwork fallback without WebGL.
+          Deferred mount: see the observer above. */}
+      <div className="absolute inset-0 z-0" aria-hidden>
+        {stageReady ? (
+          <ThreeGodzillaExhibit
+            fallback={<GodzillaStage hovered={isHovered} imageSrc={selectedRelease === 1 ? "/godzilla.webp" : "/godzilla1.webp"} />}
+          />
+        ) : (
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 120% 95% at 32% 56%, #200806 0%, #140504 30%, #0a0304 58%, #050406 100%)",
+            }}
+          />
+        )}
+      </div>
 
       <div className="max-w-6xl mx-auto px-6 lg:px-10 relative z-10">
         {/* Header — extra breathing room */}

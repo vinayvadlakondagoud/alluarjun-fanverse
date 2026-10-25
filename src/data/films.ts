@@ -1,0 +1,45 @@
+export type Genre = "All" | "Action" | "Drama" | "Romance" | "Comedy" | "Thriller";
+
+export interface Film {
+  slug: string;
+  title: string;
+  year: number;
+  genre: Genre[];
+  role: string;
+  director: string;
+  verdict?: string;
+  highlight?: boolean;
+  boxOffice?: string;
+  music?: string;
+  rating?: number;
+  poster: string;
+  synopsis?: string;
+}
+
+export const films: Film[] = [
+  { slug: "pushpa-2-the-rule", title: "Pushpa 2: The Rule", year: 2024, genre: ["Action", "Drama"], role: "Pushpa Raj", director: "Sukumar", verdict: "Industry Hit", highlight: true, boxOffice: "₹1,800+ Cr", music: "DSP", rating: 9.2, poster: "/posters/1.jpg", synopsis: "The rule of Pushpa Raj continues. After the events of The Rise, Pushpa's empire grows but so do the forces aligned against him. A clash of egos, power, and survival ensues in thismassive pan-Indian blockbuster." },
+  { slug: "pushpa-the-rise", title: "Pushpa: The Rise", year: 2021, genre: ["Action", "Drama"], role: "Pushpa Raj", director: "Sukumar", verdict: "Blockbuster", highlight: true, boxOffice: "₹370+ Cr", music: "DSP", rating: 8.5, poster: "/posters/2.jpg", synopsis: "A coolie's rise through the red sanders smuggling underworld. Pushpa Raj builds an empire from nothing, defying all who underestimate him. The iconic 'Thaggedhe Le' became a cultural phenomenon." },
+  { slug: "ala-vaikunthapurramuloo", title: "Ala Vaikunthapurramuloo", year: 2020, genre: ["Action", "Comedy"], role: "Bantu", director: "Trivikram Srinivas", verdict: "Blockbuster", highlight: true, boxOffice: "₹280+ Cr", music: "Thaman S", rating: 8.3, poster: "/posters/3.jpg", synopsis: "Bantu discovers he was switched at birth and was meant to grow up in a wealthy family. A heartwarming tale of identity, family, and self-discovery wrapped in Trivikram's signature style." },
+  { slug: "naa-peru-surya", title: "Naa Peru Surya", year: 2018, genre: ["Action", "Drama"], role: "Surya", director: "Vakkantham Vamsi", boxOffice: "₹80+ Cr", music: "DSP", rating: 7.5, poster: "/posters/4.jpg", synopsis: "An aggressive army officer with anger issues must complete a personal transformation to achieve his dream of serving at the border. A story of discipline and self-mastery." },
+  { slug: "dj-duvvada-jagannadham", title: "DJ: Duvvada Jagannadham", year: 2017, genre: ["Action", "Comedy"], role: "DJ", director: "Harish Shankar", verdict: "Super Hit", boxOffice: "₹95+ Cr", music: "DSP", rating: 7.2, poster: "/posters/5.jpg", synopsis: "A Brahmin cook with a dual identity becomes a vigilante to fight corruption. Comedy, action, and mass appeal define this Harish Shankar entertainer." },
+  { slug: "sarrainodu", title: "Sarrainodu", year: 2016, genre: ["Action"], role: "Gana", director: "Boyapati Srinu", verdict: "Blockbuster", boxOffice: "₹125+ Cr", music: "DSP", rating: 7.0, poster: "/posters/6.jpg", synopsis: "An ex-military officer takes on a powerful criminal nexus. Boyapati's signature mass action meets Allu Arjun's intensity in this high-octane entertainer." },
+  { slug: "rudhramadevi", title: "Rudhramadevi", year: 2015, genre: ["Action", "Drama"], role: "Gona Ganna Reddy", director: "Gunasekhar", boxOffice: "₹75+ Cr", music: "Ilaiyaraaja", rating: 7.1, poster: "/posters/7.jpg", synopsis: "Allu Arjun delivers a powerful supporting turn as Gona Ganna Reddy in this historical epic about the legendary Kakatiya queen Rudrama Devi." },
+  { slug: "so-satyamurthy", title: "S/O Satyamurthy", year: 2015, genre: ["Action", "Comedy"], role: "Viraj Anand", director: "Trivikram Srinivas", verdict: "Super Hit", boxOffice: "₹90+ Cr", music: "DSP", rating: 7.4, poster: "/posters/8.jpg", synopsis: "A wealthy young man must sacrifice his riches to fulfill his late father's last wish. Trivikram's trademark family emotions and witty dialogue shine." },
+  { slug: "race-gurram", title: "Race Gurram", year: 2014, genre: ["Action", "Comedy"], role: "Lucky", director: "Surender Reddy", verdict: "Blockbuster", highlight: true, boxOffice: "₹100+ Cr", music: "Thaman S", rating: 7.8, poster: "/posters/9.jpg", synopsis: "A carefree young man's life entangles with a dangerous criminal. The 'Lucky' character became a fan favorite, and the film was a massive commercial success." },
+  { slug: "iddarammayilatho", title: "Iddarammayilatho", year: 2013, genre: ["Action", "Romance"], role: "Sanjay", director: "Puri Jagannadh", boxOffice: "₹55+ Cr", music: "DSP", rating: 6.8, poster: "/posters/10.jpg", synopsis: "A stylish action-romance set across exotic locations. Puri Jagannadh's signature energy meets Allu Arjun's dance prowess in this visual treat." },
+  { slug: "julayi", title: "Julayi", year: 2012, genre: ["Action", "Comedy", "Thriller"], role: "Ravi", director: "Trivikram Srinivas", verdict: "Super Hit", highlight: true, boxOffice: "₹70+ Cr", music: "DSP", rating: 7.6, poster: "/posters/11.jpg", synopsis: "A clever young man outwits a bank robber in this Trivikram thriller. Sharp writing, memorable dialogues, and Allu Arjun's comic timing make it a cult favorite." },
+  { slug: "badrinath", title: "Badrinath", year: 2011, genre: ["Action"], role: "Badrinath", director: "V.V. Vinayak", boxOffice: "₹45+ Cr", music: "MM Keeravani", rating: 6.5, poster: "/posters/12.jpg", synopsis: "A warrior trained since childhood to protect a sacred temple must confront his own past. High-octane action sequences define this commercial entertainer." },
+  { slug: "vedam", title: "Vedam", year: 2010, genre: ["Drama"], role: "Cable Raju", director: "Krish", highlight: true, boxOffice: "₹25+ Cr", music: "MM Keeravani", rating: 8.4, poster: "/posters/13.jpg", synopsis: "An anthology drama where five lives intersect during a terror attack. Allu Arjun's portrayal of Cable Raju — a cable operator with dreams — earned critical acclaim and remains one of his finest performances." },
+  { slug: "varudu", title: "Varudu", year: 2010, genre: ["Action", "Drama"], role: "Sandeep", director: "Balasekaran", boxOffice: "₹30+ Cr", music: "Mani Sharma", rating: 6.2, poster: "/posters/14.jpg", synopsis: "A young man navigates love and family expectations in this action-drama. A commercial entertainer showcasing Allu Arjun's dancing abilities." },
+  { slug: "arya-2", title: "Arya 2", year: 2009, genre: ["Action", "Romance"], role: "Arya", director: "Sukumar", boxOffice: "₹35+ Cr", music: "DSP", rating: 7.3, poster: "/posters/15.jpg", synopsis: "The sequel to the cult classic Arya. A complex tale of friendship, love, and sacrifice. Sukumar's raw storytelling and Allu Arjun's intense performance elevate this drama." },
+  { slug: "parugu", title: "Parugu", year: 2008, genre: ["Drama", "Romance"], role: "Krishna", director: "Bhaskar", verdict: "Super Hit", boxOffice: "₹40+ Cr", music: "Mani Sharma", rating: 7.0, poster: "/posters/16.jpg", synopsis: "A lighthearted romantic drama about a man who helps a woman elope, only to find himself entangled in family politics. Won Allu Arjun his first Filmfare Best Actor award." },
+  { slug: "desamuduru", title: "Desamuduru", year: 2007, genre: ["Action", "Romance"], role: "Bala Govind", director: "Puri Jagannadh", verdict: "Blockbuster", boxOffice: "₹42+ Cr", music: "Chakri", rating: 7.1, poster: "/posters/17.jpg", synopsis: "An adventurous treasure hunter falls for a woman held captive by dacoits. Puri Jagannadh's mass entertainer established Allu Arjun as a bankable action hero." },
+  { slug: "happy", title: "Happy", year: 2006, genre: ["Romance", "Drama"], role: "Bunny", director: "A. Karunakaran", boxOffice: "₹20+ Cr", music: "Yuvan Shankar Raja", rating: 6.5, poster: "/posters/18.jpg", synopsis: "A romantic drama about a carefree young man who falls in love unexpectedly. Music by Yuvan Shankar Raja added a fresh dimension to this entertainer." },
+  { slug: "bunny", title: "Bunny", year: 2005, genre: ["Action", "Romance"], role: "Raja / Bunny", director: "V.V. Vinayak", verdict: "Super Hit", boxOffice: "₹28+ Cr", music: "DSP", rating: 6.7, poster: "/posters/19.jpg", synopsis: "An action-romance that gave Allu Arjun his enduring nickname 'Bunny'. A commercial potboiller with dance, action, and romance in equal measure." },
+  { slug: "arya", title: "Arya", year: 2004, genre: ["Action", "Romance"], role: "Arya", director: "Sukumar", verdict: "Blockbuster", highlight: true, boxOffice: "₹30+ Cr", music: "DSP", rating: 8.1, poster: "/posters/20.jpg", synopsis: "The cult classic that changed everything. Sukumar's raw love story about a one-sided lover became a cultural phenomenon. Won Nandi Special Jury Award and established Allu Arjun as a force in Telugu cinema." },
+  { slug: "gangotri", title: "Gangotri", year: 2003, genre: ["Romance", "Drama"], role: "Simhadri", director: "K. Raghavendra Rao", verdict: "Hit", boxOffice: "₹18+ Cr", music: "MM Keeravani", rating: 6.8, poster: "/posters/21.jpg", synopsis: "Allu Arjun's lead debut under the legendary K. Raghavendra Rao. A romantic drama that introduced the audience to a star who would go on to redefine Indian cinema." },
+];
+
+export function getFilmBySlug(slug: string): Film | undefined {
+  return films.find((f) => f.slug === slug);
+}

@@ -3,9 +3,11 @@
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useRef, useState, useEffect, type CSSProperties } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ChevronDown, CheckCircle2, Clock, AlertCircle, HelpCircle, ArrowRight, Heart, Sparkles } from "lucide-react";
 import { getMovieBySlug } from "@/app/movies/data";
 import type { MovieData } from "@/app/movies/data";
+import { getBookMyShow, type BmsSnapshot } from "@/lib/bms";
 import ChapterKicker from "./ChapterKicker";
 
 interface Project {
@@ -53,7 +55,7 @@ const projects: Project[] = [
     music: "Anirudh Ravichander",
     lastVerified: "July 2026",
     keyDetails: ["Lokesh Cinematic Universe style", "Mythri Movie Makers", "Pan-Indian release", "Anirudh composing", "Mostly releasing 2028 (TBA)"],
-    posterImage: "/thumbnail/aa23.jpg",
+    posterImage: "/thumbnail/aa23.webp",
   },
   {
     title: "AA24 x BASIL JOSEPH",
@@ -207,36 +209,47 @@ function LiveTicker() {
 }
 
 /* ── Live BMS interested chip (per card) ───────────────────────────────── */
-function BmsChip({ slug }: { slug: string }) {
-  const [state, setState] = useState<{ listed: boolean; interested: number | null } | null>(null);
+function BmsChip({ slug, active }: { slug: string; active: boolean }) {
+  const [state, setState] = useState<{
+    listed: boolean;
+    interested: number | null;
+    source: BmsSnapshot["source"];
+  } | null>(null);
   const [tick, setTick] = useState(0);
 
+  /* Fetches are deferred until the section is actually on screen, and go
+     through the shared cache so five cards cost one request, not five. */
   useEffect(() => {
+    if (!active) return;
     let alive = true;
-    const load = async () => {
-      try {
-        const res = await fetch(`/api/bookmyshow/${slug}`, { cache: "no-store" });
-        if (!res.ok) throw new Error();
-        const j = await res.json();
-        if (alive) setState({ listed: j.listed, interested: j.interested });
-      } catch {
-        const m = getMovieBySlug(slug);
-        if (alive && m) setState({ listed: m.bookMyShow.listed, interested: m.bookMyShow.baseInterested ?? null });
+    getBookMyShow(slug).then((j) => {
+      if (j) {
+        if (alive) setState({ listed: j.listed, interested: j.interested, source: j.source });
+        return;
       }
+      const m = getMovieBySlug(slug);
+      if (alive && m) {
+        setState({
+          listed: m.bookMyShow.listed,
+          interested: m.bookMyShow.baseInterested ?? null,
+          source: m.bookMyShow.listed ? "projected" : "unlisted",
+        });
+      }
+    });
+    return () => {
+      alive = false;
     };
-    load();
-    return () => { alive = false; };
-  }, [slug]);
+  }, [slug, active]);
 
-  // gentle live tick
+  // Gentle live tick — scraped counts only. A modelled figure must not drift.
   useEffect(() => {
-    if (!state?.listed || state.interested === null) return;
+    if (state?.source !== "live" || state.interested === null) return;
     const iv = setInterval(() => {
       setState((s) => (s && s.interested !== null ? { ...s, interested: s.interested + Math.floor(Math.random() * 3) } : s));
       setTick((t) => t + 1);
     }, 5000 + Math.random() * 4000);
     return () => clearInterval(iv);
-  }, [state?.listed, state?.interested === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state?.source, state?.interested === null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!state) return null;
 
@@ -265,7 +278,9 @@ function BmsChip({ slug }: { slug: string }) {
       >
         {state.interested.toLocaleString("en-IN")}
       </motion.span>
-      <span className="font-mono text-[7px] tracking-[0.2em] uppercase text-smoke/35">interested · BMS</span>
+      <span className="font-mono text-[7px] tracking-[0.2em] uppercase text-smoke/35">
+        {state.source === "live" ? "interested · BMS" : "est. interest · BMS"}
+      </span>
     </span>
   );
 }
@@ -388,10 +403,12 @@ export default function Upcoming() {
                   {/* Poster thumbnail — cinematic card header */}
                   {p.posterImage && (
                     <div className="relative h-52 overflow-hidden">
-                      <img
+                      <Image
                         src={p.posterImage}
                         alt={`${p.title} title poster`}
-                        className="w-full h-full object-cover object-center"
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 420px"
+                        className="object-cover object-center"
                       />
                       {/* Cinematic fade overlays */}
                       <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/20 to-transparent" />
@@ -430,7 +447,7 @@ export default function Upcoming() {
                   <div className="p-8 flex-1 flex flex-col relative z-10">
                     {/* live strip — BMS interested + reveal progress */}
                     <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-white/5">
-                      <BmsChip slug={p.slug} />
+                      <BmsChip slug={p.slug} active={isInView} />
                       <JourneyDots movie={movieData} />
                     </div>
 

@@ -8,8 +8,8 @@ export default function NotFound() {
   return (
     <div className="min-h-screen bg-obsidian bg-grain flex items-center justify-center relative overflow-hidden">
       {/* Ambient glows */}
-      <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full bg-gold/3 blur-[200px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full bg-ember/3 blur-[180px] pointer-events-none" />
+      <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full bg-gold/3 blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full bg-ember/3 blur-[120px] pointer-events-none" />
 
       {/* Ghost 404 */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">

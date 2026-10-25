@@ -85,7 +85,7 @@ export default function PushpaUniverse() {
           "linear-gradient(180deg, #0A0A0C 0%, #1a0a05 30%, #2a0f08 60%, #0A0A0C 100%)",
       }}
     >
-      <ChapterKicker chapter="12" title="The Universe" ghost="2" tone="crimson" />
+      <ChapterKicker title="The Universe" ghost="2" tone="crimson" />
       {/* Ember particles overlay */}
       <div className="absolute inset-0 pointer-events-none">
         {particles.map((p, i) => (
@@ -139,12 +139,12 @@ export default function PushpaUniverse() {
             </span>
             <span className="w-8 h-px bg-gradient-to-l from-transparent to-orange-500/40" />
           </span>
-          <h2 className="font-mass text-5xl md:text-7xl lg:text-8xl tracking-wide uppercase text-ivory text-embossed">
+          <h1 className="font-mass text-5xl md:text-7xl lg:text-8xl tracking-wide uppercase text-ivory text-embossed">
             PUSHPA{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-500 glow-ember-text">
               UNIVERSE
             </span>
-          </h2>
+          </h1>
           <p className="text-smoke text-sm mt-4 max-w-xl mx-auto">
             The saga of Pushpa Raj — from nothing to everything
           </p>
