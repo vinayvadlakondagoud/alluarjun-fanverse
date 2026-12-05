@@ -2,6 +2,15 @@
   "name": "alluarjun-website",
   "version": "0.1.0",
   "private": true,
+  "description": "Cinematic Allu Arjun fan tribute — Next.js 16, WebGL hero, a real 3D kaiju exhibit, and hard performance budgets.",
+  "homepage": "https://alluarjun-website.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vinayvadlakondagoud/alluarjun-fanverse.git"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",

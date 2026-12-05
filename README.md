@@ -14,7 +14,7 @@
 An unofficial, non-commercial tribute to Allu Arjun — 21 films, 50+ awards, one National Award.
 Built as a **library behind a film**: a fifteen-second hero, then a quiet, indexed archive.
 
-**Live:** https://alluarjun-fanverse.vercel.app
+**Live:** https://alluarjun-website.vercel.app
 
 </div>
 
@@ -135,8 +135,9 @@ tests/         smoke test
 
 ## Deployment
 
-The repo is Vercel-ready: framework auto-detected, no configuration, no environment
-variables required.
+Live on Vercel at **https://alluarjun-website.vercel.app**, with the GitHub integration
+connected: every push to `main` builds and promotes to production, every other branch gets a
+preview URL. No environment variables are required.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/vinayvadlakondagoud/alluarjun-fanverse)
 
@@ -149,9 +150,16 @@ vercel
 
 **Canonical URL.** `src/lib/site.ts` resolves the origin in this order:
 `NEXT_PUBLIC_SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` (set automatically on Vercel) →
-`https://alluarjun-fanverse.vercel.app`. Canonicals, Open Graph tags and `/sitemap.xml`
-therefore follow the deployment with no manual step. On a custom domain, set
-`NEXT_PUBLIC_SITE_URL` and redeploy.
+`https://alluarjun-website.vercel.app`. Canonicals, Open Graph tags and `/sitemap.xml`
+therefore follow the deployment with no manual step. On a custom domain, add the domain in
+Vercel and set `NEXT_PUBLIC_SITE_URL` so the sitemap and OG tags follow it.
+
+**Response headers.** `next.config.ts` sets `X-Content-Type-Options`, `Referrer-Policy`,
+`Permissions-Policy` (camera allowed for the same origin only — `/ar-experience` needs it)
+and `X-Frame-Options`. HSTS and TLS are handled by Vercel.
+
+**CI.** `.github/workflows/ci.yml` type-checks, builds, enforces the gzip budget and runs the
+route smoke test against a real `next start` on every push and pull request.
 
 ---
 

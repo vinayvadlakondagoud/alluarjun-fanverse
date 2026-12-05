@@ -15,7 +15,11 @@ function resolveSiteUrl(): string {
   const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
   if (vercel) return `https://${vercel.replace(/\/+$/, "")}`;
 
-  return "https://alluarjun-fanverse.vercel.app";
+  // Last resort for a build that ran outside Vercel (local `next build`).
+  // Keep this pointing at the live production deployment so a local build
+  // cannot emit canonicals for a domain that does not resolve — the previous
+  // value here was a 404.
+  return "https://alluarjun-website.vercel.app";
 }
 
 export const SITE_URL = resolveSiteUrl();
