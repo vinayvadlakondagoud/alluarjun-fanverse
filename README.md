@@ -16,6 +16,8 @@ Built as a **library behind a film**: a fifteen-second hero, then a quiet, index
 
 **Live:** https://alluarjun-website.vercel.app
 
+![The homepage hero: extruded red ALLU ARJUN over the portrait plate, gold AA signature, "Pan India Star"](docs/preview.jpg)
+
 </div>
 
 ---
