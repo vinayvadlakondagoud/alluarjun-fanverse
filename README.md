@@ -5,161 +5,190 @@
 ### A cinematic fan tribute to India's Icon Star
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-087EA4?style=for-the-badge&logo=react&logoColor=white)](https://react.dev)
 [![Three.js](https://img.shields.io/badge/Three.js-WebGL-000000?style=for-the-badge&logo=three.js&logoColor=white)](https://threejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Framer Motion](https://img.shields.io/badge/Framer_Motion-12-black?style=for-the-badge&logo=framer&logoColor=white)](https://www.framer.com/motion)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC%204.0-red?style=for-the-badge)](https://creativecommons.org/licenses/by-nc/4.0/)
 
----
+An unofficial, non-commercial tribute to Allu Arjun — 21 films, 50+ awards, one National Award.
+Built as a **library behind a film**: a fifteen-second hero, then a quiet, indexed archive.
 
-A fully interactive, premium-grade tribute website celebrating the career and legacy of Allu Arjun — Telugu cinema's Icon Star. Built with Next.js 16, WebGL 3D graphics, and cinematic UI/UX design.
-
-**[Live Demo →](https://alluarjun-fanverse.vercel.app)**
+**Live:** https://alluarjun-fanverse.vercel.app
 
 </div>
 
 ---
 
-## Features
+## What this is
 
-### Core Experience
-- **WebGL 3D Hero** — Extruded "ALLU ARJUN" typography rendered in real-time Three.js with ember particles, perspective floor grid, and mouse-tracked parallax
-- **Cinematic Preloader** — Gold sweep intro with letter-by-letter reveal animation
-- **Dynamic Title Cycler** — Rotating screen names (Pushpa Raj, Bantu, Lucky, Arya) with per-character colour grading
-- **Dark / Light Theme** — Persistent theme toggle with inline hydration script to prevent flash
+A nine-chapter homepage opens like a title sequence — WebGL extruded type, a portrait lit
+like a poster, a hold-to-whistle gesture — and then hands the visitor to 23 real pages:
+filmography, awards, timeline, quotes, gallery, videos, the Pushpa universe, collaborators,
+a dated news archive, a quiz, and five film-specific micro-sites.
 
-### Content Sections
-| Section | What's Inside |
-|---|---|
-| **Name Wall** | 5 identity cards — Actor, Dancer, Pan-Indian Star, NFA Winner, Style Icon |
-| **About** | Dramatic narrative biography with key facts grid |
-| **Upcoming** | 5 projects (Raaka, AA23, AA24, AA25, Pushpa 3) with real thumbnail images |
-| **Filmography Vault** | All 22 films with real poster images, 3D tilt cards, genre filters, and detail modals |
-| **Box Office Tracker** | Inflation-adjusted lifetime gross for 11 tracked films with animated counters, bar fills, and verdict badges |
-| **Interview Quotes** | 9 paraphrased quotes carousel with auto-advance and swipe gestures |
-| **Photo Gallery** | 8-image masonry exhibition with lightbox, slideshow, touch navigation |
-| **Awards** | 3D rotating cube cards + animated stats grid (NFA, Filmfare, 50+ awards) |
-| **Timeline** | 28 entries spanning 22 years across 4 career eras |
-| **Collaborators Network** | Directors, co-stars, music directors, and producers as categorized grids |
-| **Pushpa Universe** | Franchise micro-hub with dialogues, timeline, and fire particle effects |
-| **Video Hub** | 10 verified YouTube embeds — trailers, songs, announcements with filmstrip UI |
-| **News & Updates** | 12 real verified news items with category filters and breaking badges |
-| **Fan Pulse** | Fan testimonials from across India with star ratings |
-| **Countdown Zone** | Interactive kaiju artwork stage with dual-halo rings, scanning eye beams, 120+ ember particles, and live countdown tiles |
-
-### Movie Detail Pages
-5 fully-built movie pages with their own color schemes, motifs, and content:
-- **Raaka** — Atlee's fantasy-action epic
-- **AA23** — Lokesh Kanagaraj × Anirudh collaboration
-- **Pushpa 3** — Sukumar's franchise conclusion
-- **AA24** — Basil Joseph confirmed project
-- **AA25** — Sandeep Reddy Vanga collaboration
-
-Each page features: WebGL 3D title, synopsis, fact sheet, poster gallery, teaser player, production timeline, live social buzz feed, and BookMyShow integration.
-
-### Technical Excellence
-- **17-section single-page architecture** with lazy-loaded dynamic imports
-- **Full mobile responsiveness** — touch swipe gestures, 44px+ touch targets, mobile card layouts, particle reduction on small screens
-- **SEO** — JSON-LD Person schema, Twitter Cards, Open Graph, canonical URL, auto-generated sitemap
-- **PWA** — Web manifest, icons, standalone display
-- **Performance** — `prefers-reduced-motion` support, IntersectionObserver animations, error boundaries for WebGL fallbacks
+The design rule is **trust before spectacle**: no invented release dates, no guessed social
+handles, no engagement numbers that cannot be verified. Where a figure is an estimate it
+says so on the page.
 
 ---
 
-## Tech Stack
+## The homepage
+
+| # | Chapter | Section | What it does |
+|---|---------|---------|--------------|
+| 01 | The Arrival | `#hero` | Three.js name, portrait hero plate, hold-to-whistle, title sequence |
+| 02 | The Many Faces | `#name-wall` | Five screen identities, auto-cycling spotlight |
+| 03 | The Icon Star | `#about` | Career narrative, key-fact grid, NFA context |
+| 04 | Upcoming Blockbusters | `#upcoming` | Raaka, AA23, AA24, AA25, Pushpa 3 with production state |
+| 05 | The Vault | `#filmography` | 21 films, genre filters, detail modals |
+| 06 | The Numbers Speak | `#boxoffice` | Inflation-adjusted gross, animated counters, verdicts |
+| 07 | Trophy Wall | `#awards` | Award cube, stats grid, honour roll |
+| 08 | The Timeline | `#timeline` | 22 years across four career eras |
+| 09 | Countdown Zone | `#countdown` | Real GLB kaiju exhibit + release-window console |
+
+Every chapter ends with one door to the page that owns the full story — the homepage never
+tries to *be* every page.
+
+---
+
+## Highlights
+
+**3D that earns its bytes**
+- A 471 KB rigged Godzilla GLB, rendered with raw three.js (no R3F), real `UnrealBloomPass`
+  post-processing, and a camera fitted to the *deformed vertex silhouette* rather than a
+  bind-pose bounding box — so the tallest dorsal spine cannot fall outside the frame.
+- Gated at ≥1024 px with a fine pointer. Phones get a 45 KB still plate and a tap-to-open
+  full-screen viewer, so the three.js chunk never enters their payload.
+
+**Performance is a gate, not an aspiration**
+- `npm run check:js` enforces a gzip budget on all 25 route templates (`/` 262 KB of 280).
+- `npm run check:lighthouse` enforces resource budgets and fails on regressions.
+- Latest run: a11y **100**, best-practices **100**, SEO **100**, **CLS 0.000**,
+  731 KB total. Perf 49 in the audit container is CPU-bound on software WebGL.
+
+**Mobile is the primary canvas**
+- Installable PWA, safe-area aware, native scrollbar hidden with no reserved gutter.
+- `prefers-reduced-motion` honoured for both CSS and JavaScript animation
+  (`<MotionConfig reducedMotion="user">`).
+- Desktop-only chrome (custom cursor, scroll rail) is lazy-gated behind a fine-pointer query.
+
+**Two fonts, 60 KB**
+Inter (variable) for text, Anton for display. The Telugu wordmark is SVG, so it costs zero
+font bytes and never falls back to a tofu box.
+
+---
+
+## Stack
 
 | Layer | Technology |
 |---|---|
-| Framework | Next.js 16 (App Router) |
-| Language | TypeScript 5 |
-| 3D Graphics | Three.js + WebGL |
-| Animation | Framer Motion 12 |
-| Icons | Lucide React |
-| Fonts | Anton, Oswald, Playfair Display, Inter, JetBrains Mono |
-| Styling | Tailwind CSS |
-| Deployment | Vercel |
+| Framework | Next.js 16 (App Router, Turbopack) |
+| Language | React 19 · TypeScript 5 |
+| Styling | Tailwind CSS v4 (CSS-first) |
+| 3D | three.js 0.185 (raw `WebGLRenderer`, `EffectComposer`) |
+| Animation | CSS keyframes + a residual framer-motion layer |
+| Data | Typed local files (`src/data/*`) — no CMS, no database |
+| Server | Two route handlers: BookMyShow proxy, Web Vitals sink |
+| Hosting | Vercel |
 
 ---
 
-## Getting Started
-
-### Prerequisites
-- Node.js 18+
-- npm, yarn, or pnpm
-
-### Installation
+## Getting started
 
 ```bash
 git clone https://github.com/vinayvadlakondagoud/alluarjun-fanverse.git
 cd alluarjun-fanverse
 npm install
+npm run dev          # http://localhost:3000
 ```
 
-### Development
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-### Production Build
-
-```bash
-npm run build
-npm start
-```
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Development server (Turbopack) |
+| `npm run build` | Production build, 66 prerendered pages |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run test:smoke` | Route smoke test |
+| `npm run check:js` | Per-template gzip budget gate |
+| `npm run check:lighthouse` | Performance budget gate |
 
 ---
 
-## Project Structure
+## Project structure
 
 ```
-alluarjun-fanverse/
-├── public/
-│   ├── images/          # Hero, about, gallery images
-│   ├── posters/         # 21 real movie poster images
-│   ├── thumbnail/       # 5 upcoming film thumbnails
-│   └── upcoming/        # Poster images for detail pages
-├── src/
-│   ├── app/
-│   │   ├── movies/      # 5 dynamic movie detail pages
-│   │   ├── api/         # BookMyShow API route
-│   │   ├── layout.tsx   # Root layout with fonts, SEO, theme
-│   │   └── page.tsx     # 17-section homepage
-│   ├── components/      # 50+ React components
-│   └── lib/             # Utility functions
-└── PROJECT_AUDIT.md     # Full project audit document
+public/
+  models/      godzilla_2014.glb (lit by the countdown exhibit)
+  images/      hero plates, Godzilla stills, gallery, editorial crops
+  posters/     21 film posters
+src/
+  app/         23 page routes, 2 route handlers, sitemap, manifest
+  components/  sections, 3D scenes, shell chrome
+  data/        films, updates, awards, timeline — typed content
+  lib/         site constants, social handles, media queries
+scripts/       JS budget + Lighthouse gates
+tests/         smoke test
 ```
 
 ---
 
 ## Deployment
 
-The recommended deployment platform is **Vercel** (creators of Next.js).
-
-### One-Click Deploy
+The repo is Vercel-ready: framework auto-detected, no configuration, no environment
+variables required.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/vinayvadlakondagoud/alluarjun-fanverse)
 
-### Manual Deploy
+Or from the CLI:
 
 ```bash
 npm i -g vercel
 vercel
 ```
 
+**Canonical URL.** `src/lib/site.ts` resolves the origin in this order:
+`NEXT_PUBLIC_SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` (set automatically on Vercel) →
+`https://alluarjun-fanverse.vercel.app`. Canonicals, Open Graph tags and `/sitemap.xml`
+therefore follow the deployment with no manual step. On a custom domain, set
+`NEXT_PUBLIC_SITE_URL` and redeploy.
+
 ---
 
-## Image Credits
+## Documentation
 
-All images used in this project are sourced from publicly available materials for educational and fan tribute purposes. This is a non-commercial fan project and all rights belong to their respective owners.
+| File | Contents |
+|---|---|
+| `WEBSITE-AUDIT-2026-10.md` | What was wrong, measured, and deliberately left alone |
+| `MOBILE-STRATEGY-2026-11.md` | Mobile/perf analysis, cost model, M1 results |
+| `DESIGN-DIRECTION-2026-11.md` | Hero, type, colour, section and 3D decisions — including the prototypes that failed |
+
+`/hero-preview` is an internal, `noindex` study of a depth-diorama hero. It is not linked,
+not in the sitemap, and not part of the site.
 
 ---
 
-## Fan Disclaimer
+## Credits
 
-This is an **unofficial fan-made tribute** and is not affiliated with, endorsed by, or connected to Allu Arjun, his management, or any associated production companies. Created purely out of admiration for the artist and Telugu cinema.
+- **Godzilla (2014) model** — “Godzilla” by [Pumpkin](https://sketchfab.com/3d-models/godzilla-ca862e19cad04f95af49263405ee04dd),
+  licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Modified: material,
+  lighting, bloom, camera framing, jaw pose.
+- **Type** — Inter and Anton, licensed under the SIL Open Font License.
+- **Film stills, posters and marks** — property of their respective owners; used for
+  non-commercial editorial commentary.
+
+---
+
+## Disclaimer
+
+This is an **unofficial, non-commercial fan project**. It is not affiliated with, endorsed
+by, sponsored by, or connected to Allu Arjun, his family, his management, Geetha Arts,
+Sukumar Writings, Mythri Movie Makers, or any production house, studio, distributor or brand
+mentioned on these pages.
+
+Nothing here should be read as an official statement from the actor or his representatives.
+Film details, box-office figures and release dates are compiled from public reporting; where
+a figure is an estimate, it is labelled as one.
 
 ---
 
@@ -167,6 +196,6 @@ This is an **unofficial fan-made tribute** and is not affiliated with, endorsed 
 
 **Built with admiration for the Icon Star**
 
-*"Style is something each of us already has. All we need to do is find it."* — Allu Arjun
+*“Style is something each of us already has. All we need to do is find it.”* — Allu Arjun
 
 </div>
