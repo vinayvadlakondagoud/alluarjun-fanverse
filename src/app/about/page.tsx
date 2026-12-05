@@ -444,7 +444,7 @@ export default function AboutPage() {
                   <h4 className="font-heading text-sm md:text-[15px] tracking-wide text-ivory uppercase group-hover:text-gold transition-colors">
                     {ach.title}
                   </h4>
-                  <p className="font-body text-[11px] md:text-xs text-smoke/60 mt-2 leading-relaxed">
+                  <p className="font-body text-[11px] md:text-xs text-smoke/85 mt-2 leading-relaxed">
                     {ach.desc}
                   </p>
                 </motion.div>
@@ -472,7 +472,7 @@ export default function AboutPage() {
                 <span className="w-6 h-px bg-gold/50" />
                 Remember the Name
               </h4>
-              <p className="font-body text-smoke/50 text-sm md:text-base max-w-lg leading-relaxed">
+              <p className="font-body text-smoke/75 text-sm md:text-base max-w-lg leading-relaxed">
                 Allu Arjun — the Icon Star. {FILM_COUNT} films. {AWARD_COUNT} awards. One legacy.
                 The story continues.
               </p>

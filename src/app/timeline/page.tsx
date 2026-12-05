@@ -101,7 +101,7 @@ function MilestoneCard({
             className={`inline-block mt-3 text-xs font-mono ${era.color}`}
           >
             {era.label}
-            <span className="block text-[10px] text-smoke/50 mt-0.5">
+            <span className="block text-[10px] text-smoke/75 mt-0.5">
               {ERA_META[milestone.era].range}
             </span>
           </span>

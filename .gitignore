@@ -46,3 +46,8 @@ lh-*.txt
 lh-report.cjs
 lint.txt
 
+# local dev shims + server logs (PowerShell cannot pipe through npx here)
+.tsc.cmd
+.lh.cmd
+*.log
+

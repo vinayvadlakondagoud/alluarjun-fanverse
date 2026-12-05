@@ -1,32 +1,25 @@
-"use client";
-
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
-import Link from "next/link";
-import { Heart } from "lucide-react";
-import { InstagramIcon, XIcon, YoutubeIcon } from "./icons/SocialIcons";
+﻿import Link from "next/link";
+import { HeartIcon } from "./icons/UiIcons";
+import { SOCIAL_ICON_BY_PLATFORM } from "./icons/SocialIcons";
 import { FILM_COUNT, AWARD_COUNT } from "@/lib/site";
+import { SOCIAL_PROFILES } from "@/lib/social";
 import { PRIMARY_NAV, SECONDARY_NAV } from "@/lib/nav";
 
+/**
+ * The footer is static content. It used to be a client component because a
+ * framer-motion `useInView` faded it in; that cost a hydration pass and a
+ * framer-motion chunk on every route to animate something the visitor only
+ * sees after scrolling to the bottom (by which time the animation had already
+ * finished). It is a server component now, with a CSS entrance.
+ */
 export default function Footer() {
-  const footerRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(footerRef, { once: true, margin: "-50px" });
-
   return (
-    <footer
-      ref={footerRef}
-      className="relative bg-obsidian border-t border-charcoal overflow-hidden"
-      style={{ perspective: "1200px" }}
-    >
+    <footer className="relative bg-obsidian border-t border-charcoal overflow-hidden">
       {/* Top 3D divider */}
       <div className="divider-3d" />
 
       <div className="max-w-7xl mx-auto px-6 lg:px-10 py-16 md:py-20">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-        >
+        <div className="aa-fade-up">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8 mb-16">
             <div>
               <div className="flex items-center gap-3 mb-4">
@@ -52,15 +45,15 @@ export default function Footer() {
             </div>
 
             <div className="md:col-span-1">
-              <h4 className="font-heading text-sm tracking-[0.2em] text-ivory/70 uppercase mb-4">
+              <h2 className="font-heading text-sm tracking-[0.2em] text-ivory/70 uppercase mb-4">
                 Quick Links
-              </h4>
+              </h2>
               <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5">
                 {[...PRIMARY_NAV, ...SECONDARY_NAV].map(({ label, href }) => (
                   <li key={href}>
                     <Link
                       href={href}
-                      className="text-sm text-smoke/90 hover:text-gold transition-colors duration-300 font-body"
+                      className="inline-flex min-h-11 items-center -my-3 text-sm text-smoke/90 hover:text-gold transition-colors duration-300 font-body"
                     >
                       {label}
                     </Link>
@@ -70,26 +63,25 @@ export default function Footer() {
             </div>
 
             <div>
-              <h4 className="font-heading text-sm tracking-[0.2em] text-ivory/70 uppercase mb-4">
+              <h2 className="font-heading text-sm tracking-[0.2em] text-ivory/70 uppercase mb-4">
                 Follow the Star
-              </h4>
+              </h2>
               <div className="flex gap-3">
-                {[
-                  { icon: InstagramIcon, href: "https://www.instagram.com/alluarjun", label: "Instagram" },
-                  { icon: XIcon, href: "https://x.com/AlluArjun", label: "X / Twitter" },
-                  { icon: YoutubeIcon, href: "https://www.youtube.com/@alluarjun", label: "YouTube" },
-                ].map(({ icon: Icon, href, label }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-10 h-10 border border-charcoal flex items-center justify-center text-smoke/70 hover:border-gold/30 hover:text-gold hover:glow-gold transition-all duration-300 border-3d"
-                    aria-label={label}
-                  >
-                    <Icon size={16} />
-                  </a>
-                ))}
+                {SOCIAL_PROFILES.map((profile) => {
+                  const Icon = SOCIAL_ICON_BY_PLATFORM[profile.platform];
+                  return (
+                    <a
+                      key={profile.platform}
+                      href={profile.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-11 h-11 border border-charcoal flex items-center justify-center text-smoke/70 hover:border-gold/30 hover:text-gold hover:glow-gold transition-all duration-300 border-3d"
+                      aria-label={`${profile.platform} — ${profile.handle}`}
+                    >
+                      <Icon size={16} />
+                    </a>
+                  );
+                })}
               </div>
               <p className="text-[10px] text-smoke/90 mt-4 font-mono leading-relaxed">
                 <span className="text-gold/80 uppercase tracking-wider text-[8px] block mb-1">Disclaimer</span>
@@ -111,10 +103,10 @@ export default function Footer() {
               &copy; 2026 — Fan Tribute to Allu Arjun.
             </p>
             <p className="text-[11px] text-smoke/90 font-mono tracking-wide flex items-center gap-1.5">
-              Made with <Heart size={10} className="text-gold/40" /> for the fans
+              Made with <HeartIcon size={10} className="text-gold/40" /> for the fans
             </p>
           </div>
-        </motion.div>
+        </div>
       </div>
     </footer>
   );

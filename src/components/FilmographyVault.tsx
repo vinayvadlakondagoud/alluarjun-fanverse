@@ -283,7 +283,7 @@ function FilmDetailModal({ film, onClose }: { film: Film; onClose: () => void })
         </div>
 
         <div className="relative p-8">
-          <button onClick={onClose} className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center border border-charcoal text-smoke/40 hover:text-ivory hover:border-gold/30 transition-all rounded-[2px]">
+          <button onClick={onClose} className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center border border-charcoal text-smoke/85 hover:text-ivory hover:border-gold/30 transition-all rounded-[2px]">
             ✕
           </button>
 
@@ -299,22 +299,22 @@ function FilmDetailModal({ film, onClose }: { film: Film; onClose: () => void })
 
           <div className="grid grid-cols-2 gap-4 mb-6">
             <div>
-              <span className="text-[8px] font-mono tracking-[0.3em] uppercase text-smoke/30 block mb-1">Character</span>
+              <span className="text-[8px] font-mono tracking-[0.3em] uppercase text-smoke/75 block mb-1">Character</span>
               <p className="text-sm text-ivory/70">{film.role}</p>
             </div>
             <div>
-              <span className="text-[8px] font-mono tracking-[0.3em] uppercase text-smoke/30 block mb-1">Director</span>
+              <span className="text-[8px] font-mono tracking-[0.3em] uppercase text-smoke/75 block mb-1">Director</span>
               <p className="text-sm text-ivory/70">{film.director}</p>
             </div>
             {film.music && (
               <div>
-                <span className="text-[8px] font-mono tracking-[0.3em] uppercase text-smoke/30 block mb-1">Music</span>
+                <span className="text-[8px] font-mono tracking-[0.3em] uppercase text-smoke/75 block mb-1">Music</span>
                 <p className="text-sm text-ivory/70">{film.music}</p>
               </div>
             )}
             {film.boxOffice && (
               <div>
-                <span className="text-[8px] font-mono tracking-[0.3em] uppercase text-smoke/30 block mb-1">Box Office</span>
+                <span className="text-[8px] font-mono tracking-[0.3em] uppercase text-smoke/75 block mb-1">Box Office</span>
                 <p className="text-sm text-gold font-bold">{film.boxOffice}</p>
               </div>
             )}
@@ -322,20 +322,20 @@ function FilmDetailModal({ film, onClose }: { film: Film; onClose: () => void })
 
           {film.rating && (
             <div className="mb-6">
-              <span className="text-[8px] font-mono tracking-[0.3em] uppercase text-smoke/30 block mb-2">Fan Rating</span>
+              <span className="text-[8px] font-mono tracking-[0.3em] uppercase text-smoke/75 block mb-2">Fan Rating</span>
               <div className="flex items-center gap-3">
                 <div className="flex-1 h-2 bg-charcoal rounded-full overflow-hidden">
                   <div className="h-full bg-gradient-to-r from-gold/80 to-gold rounded-full" style={{ width: `${(film.rating / 10) * 100}%` }} />
                 </div>
                 <span className="font-mass text-lg text-gold">{film.rating}</span>
-                <span className="text-[10px] text-smoke/30">/10</span>
+                <span className="text-[10px] text-smoke/75">/10</span>
               </div>
             </div>
           )}
 
           <div className="flex gap-2">
             {film.genre.map((g) => (
-              <span key={g} className="text-[9px] font-mono tracking-wider text-smoke/40 uppercase border border-charcoal px-2 py-1 rounded-[2px]">
+              <span key={g} className="text-[9px] font-mono tracking-wider text-smoke/85 uppercase border border-charcoal px-2 py-1 rounded-[2px]">
                 {g}
               </span>
             ))}
@@ -395,7 +395,7 @@ export default function FilmographyVault() {
               key={genre}
               onClick={() => setActiveGenre(genre)}
               className={`px-4 py-2 text-[10px] font-mono tracking-[0.2em] uppercase border transition-all duration-300 rounded-[2px] ${
-                activeGenre === genre ? "border-gold bg-gold/10 text-gold glow-gold" : "border-charcoal text-smoke/40 hover:border-gold/20 hover:text-smoke"
+                activeGenre === genre ? "border-gold bg-gold/10 text-gold glow-gold" : "border-charcoal text-smoke/85 hover:border-gold/20 hover:text-smoke"
               }`}
             >
               {genre}
@@ -421,7 +421,7 @@ export default function FilmographyVault() {
           transition={{ duration: 0.6, delay: 0.6 }}
           className="mt-10 text-center"
         >
-          <span className="font-mono text-[10px] tracking-[0.3em] text-smoke/30 uppercase">
+          <span className="font-mono text-[10px] tracking-[0.3em] text-smoke/75 uppercase">
             Showing {teaserFilms.length} of {films.length} films
           </span>
           <div className="mt-3">
@@ -448,7 +448,7 @@ export default function FilmographyVault() {
               <div key={stat.label} className="relative group text-center p-5 border border-charcoal bg-onyx/30 hover:border-gold/15 transition-all duration-300 rounded-[4px]">
                 <Icon size={16} className="mx-auto mb-2 text-gold/30" />
                 <p className="font-mass text-2xl text-ivory">{stat.value}</p>
-                <p className="font-mono text-[9px] tracking-[0.2em] uppercase text-smoke/30 mt-1">{stat.label}</p>
+                <p className="font-mono text-[9px] tracking-[0.2em] uppercase text-smoke/75 mt-1">{stat.label}</p>
               </div>
             );
           })}

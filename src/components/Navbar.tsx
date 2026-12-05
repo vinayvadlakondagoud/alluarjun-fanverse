@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { InstagramIcon, XIcon, YoutubeIcon } from "./icons/SocialIcons";
+import { SOCIAL_ICON_BY_PLATFORM } from "./icons/SocialIcons";
+import { SOCIAL_PROFILES } from "@/lib/social";
 import { PRIMARY_NAV } from "@/lib/nav";
 
 /** The logo already links home, so the bar carries the eight chapters only. */
@@ -22,11 +22,8 @@ export default function Navbar() {
   }, []);
 
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+    <nav
+      className={`aa-nav-in fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         scrolled
           ? "bg-obsidian/95 backdrop-blur-xl border-b border-gold/10"
           : "bg-transparent"
@@ -65,7 +62,7 @@ export default function Navbar() {
                   href={link.href}
                   aria-current={isActive ? "page" : undefined}
                   className={`px-3 py-2 text-[11px] font-mono tracking-[0.1em] uppercase relative group transition-colors duration-300 ${
-                    isActive ? "text-gold" : "text-smoke/50 hover:text-gold"
+                    isActive ? "text-gold" : "text-smoke/75 hover:text-gold"
                   }`}
                 >
                   {link.label}
@@ -79,27 +76,27 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* Desktop social links */}
+          {/* Desktop social links — URLs come from src/lib/social.ts, the one
+              place the verified handles live. */}
           <div className="hidden lg:flex items-center gap-3">
-            {[
-              { Icon: InstagramIcon, href: "https://www.instagram.com/alluarjun", label: "Instagram" },
-              { Icon: XIcon, href: "https://x.com/AlluArjun", label: "X / Twitter" },
-              { Icon: YoutubeIcon, href: "https://www.youtube.com/@alluarjun", label: "YouTube" },
-            ].map(({ Icon, href, label }) => (
-              <a
-                key={href}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                className="w-8 h-8 flex items-center justify-center text-smoke/40 hover:text-gold transition-colors duration-300"
-              >
-                <Icon size={14} />
-              </a>
-            ))}
+            {SOCIAL_PROFILES.map((profile) => {
+              const Icon = SOCIAL_ICON_BY_PLATFORM[profile.platform];
+              return (
+                <a
+                  key={profile.platform}
+                  href={profile.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${profile.platform} — ${profile.handle}`}
+                  className="w-8 h-8 flex items-center justify-center text-smoke/85 hover:text-gold transition-colors duration-300"
+                >
+                  <Icon size={14} />
+                </a>
+              );
+            })}
           </div>
         </div>
       </div>
-    </motion.nav>
+    </nav>
   );
 }

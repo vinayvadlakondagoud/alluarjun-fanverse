@@ -279,7 +279,7 @@ function ProgressBar({ current, total }: { current: number; total: number }) {
   return (
     <div className="w-full">
       <div className="flex items-center justify-between mb-2">
-        <span className="font-mono text-[10px] tracking-[0.3em] text-smoke/40 uppercase">
+        <span className="font-mono text-[10px] tracking-[0.3em] text-smoke/85 uppercase">
           Question {current} of {total}
         </span>
         <span className="font-mono text-[10px] tracking-[0.2em] text-gold/60">
@@ -384,7 +384,7 @@ function ShareCard({
             </span>
           </div>
 
-          <p className="font-mono text-[9px] tracking-[0.4em] text-smoke/40 uppercase mb-2">
+          <p className="font-mono text-[9px] tracking-[0.4em] text-smoke/85 uppercase mb-2">
             You got
           </p>
           <h3
@@ -393,7 +393,7 @@ function ShareCard({
           >
             {character.name}
           </h3>
-          <p className="font-mono text-[10px] tracking-[0.2em] text-smoke/50 mt-1">
+          <p className="font-mono text-[10px] tracking-[0.2em] text-smoke/75 mt-1">
             {character.film}
           </p>
 
@@ -417,7 +417,7 @@ function ShareCard({
           {/* Divider */}
           <div className="my-6 h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
-          <p className="font-mono text-[9px] tracking-[0.3em] text-smoke/30 uppercase mb-4">
+          <p className="font-mono text-[9px] tracking-[0.3em] text-smoke/75 uppercase mb-4">
             Share your result
           </p>
 
@@ -448,7 +448,7 @@ function ShareCard({
         {/* Close */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center text-smoke/40 hover:text-ivory transition-colors text-lg"
+          className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center text-smoke/85 hover:text-ivory transition-colors text-lg"
         >
           ×
         </button>
@@ -615,7 +615,7 @@ export default function CharacterQuiz() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.7 }}
-              className="font-display italic text-sm md:text-base text-smoke/60 mt-6 max-w-md leading-relaxed"
+              className="font-display italic text-sm md:text-base text-smoke mt-6 max-w-md leading-relaxed"
             >
               Answer 10 questions and discover which iconic Allu Arjun character
               matches your personality.
@@ -652,7 +652,7 @@ export default function CharacterQuiz() {
               >
                 <div className="flex items-center gap-2 justify-center mb-4">
                   <History size={12} className="text-gold/40" />
-                  <span className="font-mono text-[9px] tracking-[0.3em] text-smoke/40 uppercase">
+                  <span className="font-mono text-[9px] tracking-[0.3em] text-smoke/85 uppercase">
                     Your Past Results
                   </span>
                 </div>
@@ -677,7 +677,7 @@ export default function CharacterQuiz() {
                             {c.name}
                           </span>
                         </div>
-                        <span className="font-mono text-[9px] text-smoke/30">
+                        <span className="font-mono text-[9px] text-smoke/75">
                           {entry.date}
                         </span>
                       </div>
@@ -778,7 +778,7 @@ export default function CharacterQuiz() {
               <h1 className="font-mass text-5xl md:text-7xl lg:text-8xl tracking-wide uppercase text-embossed leading-none">
                 {character.name}
               </h1>
-              <p className="font-mono text-[11px] tracking-[0.2em] text-smoke/50 mt-3">
+              <p className="font-mono text-[11px] tracking-[0.2em] text-smoke/75 mt-3">
                 from {character.film}
               </p>
             </motion.div>
@@ -814,7 +814,7 @@ export default function CharacterQuiz() {
                 >
                   {character.name}
                 </h2>
-                <p className="font-mono text-[10px] tracking-[0.2em] text-smoke/50 mt-1 mb-5">
+                <p className="font-mono text-[10px] tracking-[0.2em] text-smoke/75 mt-1 mb-5">
                   {character.film}
                 </p>
 
@@ -848,7 +848,7 @@ export default function CharacterQuiz() {
                 <p className="font-mono text-[9px] tracking-[0.3em] text-gold/40 uppercase mb-3">
                   Why you got {character.name}
                 </p>
-                <p className="text-xs text-smoke/50 leading-relaxed">
+                <p className="text-xs text-smoke/75 leading-relaxed">
                   Based on your answers, your personality resonates most with{" "}
                   <span className="text-ivory/80">{character.name}</span> from{" "}
                   <span className="text-ivory/80">{character.film}</span>. Your
@@ -883,9 +883,9 @@ export default function CharacterQuiz() {
               >
                 <RotateCcw
                   size={14}
-                  className="text-smoke/40 group-hover:text-gold/60 transition-colors"
+                  className="text-smoke/85 group-hover:text-gold/60 transition-colors"
                 />
-                <span className="font-mono text-[10px] tracking-[0.2em] text-smoke/50 group-hover:text-smoke/70 uppercase transition-colors">
+                <span className="font-mono text-[10px] tracking-[0.2em] text-smoke/75 group-hover:text-smoke/70 uppercase transition-colors">
                   Try Again
                 </span>
               </button>
@@ -901,7 +901,7 @@ export default function CharacterQuiz() {
               >
                 <div className="flex items-center gap-2 justify-center mb-4">
                   <History size={12} className="text-gold/40" />
-                  <span className="font-mono text-[9px] tracking-[0.3em] text-smoke/40 uppercase">
+                  <span className="font-mono text-[9px] tracking-[0.3em] text-smoke/85 uppercase">
                     Your Past Results
                   </span>
                 </div>
@@ -926,7 +926,7 @@ export default function CharacterQuiz() {
                             {c.name}
                           </span>
                         </div>
-                        <span className="font-mono text-[9px] text-smoke/30">
+                        <span className="font-mono text-[9px] text-smoke/75">
                           {entry.date}
                         </span>
                       </div>

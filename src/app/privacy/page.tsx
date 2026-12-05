@@ -84,7 +84,7 @@ export default function PrivacyPage() {
             what it does not own.
           </p>
 
-          <p className="mt-6 font-mono text-[9px] uppercase tracking-[0.25em] text-smoke/35">
+          <p className="mt-6 font-mono text-[9px] uppercase tracking-[0.25em] text-smoke/80">
             Last updated {LAST_UPDATED}
           </p>
         </div>
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
               {section.body.map((paragraph) => (
                 <p
                   key={paragraph.slice(0, 40)}
-                  className="text-[13.5px] leading-relaxed text-smoke/60 md:text-sm"
+                  className="text-[13.5px] leading-relaxed text-smoke/85 md:text-sm"
                 >
                   {paragraph}
                 </p>
@@ -120,7 +120,7 @@ export default function PrivacyPage() {
                   {section.list.map((item) => (
                     <li
                       key={item}
-                      className="font-mono text-[11.5px] leading-relaxed text-smoke/50"
+                      className="font-mono text-[11.5px] leading-relaxed text-smoke/75"
                     >
                       {item}
                     </li>
@@ -131,7 +131,7 @@ export default function PrivacyPage() {
               {section.after?.map((paragraph) => (
                 <p
                   key={paragraph.slice(0, 40)}
-                  className="text-[13.5px] leading-relaxed text-smoke/60 md:text-sm"
+                  className="text-[13.5px] leading-relaxed text-smoke/85 md:text-sm"
                 >
                   {paragraph}
                 </p>
@@ -141,7 +141,7 @@ export default function PrivacyPage() {
         ))}
 
         <div className="mt-4 border-t border-charcoal/60 pt-8">
-          <p className="text-[13px] leading-relaxed text-smoke/50">
+          <p className="text-[13px] leading-relaxed text-smoke/75">
             Still curious about the site itself? The{" "}
             <Link
               href="/explore"

@@ -95,7 +95,7 @@ export default function MilestoneJourney({ movie }: { movie: MovieData }) {
                     ) : next ? (
                       <Icon size={18} style={{ color: cs.primary }} />
                     ) : (
-                      <Lock size={15} className="text-smoke/25" />
+                      <Lock size={15} className="text-smoke/85" />
                     )}
                   </span>
                 </div>
@@ -112,7 +112,7 @@ export default function MilestoneJourney({ movie }: { movie: MovieData }) {
                     {released ? s.date ?? "Released" : next ? "Up Next" : "Awaited"}
                   </p>
                   {s.note && (
-                    <p className="text-[10px] text-smoke/45 leading-relaxed mt-2 max-w-[240px] md:mx-auto">
+                    <p className="text-[10px] text-smoke/85 leading-relaxed mt-2 max-w-[240px] md:mx-auto">
                       {s.note}
                     </p>
                   )}

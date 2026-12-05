@@ -32,7 +32,7 @@ export const SECONDARY_NAV: NavLink[] = [
   { label: "Quotes", href: "/quotes", icon: "❝", blurb: "Paraphrased interview lines on craft, dance and fame." },
   { label: "Collaborators", href: "/collaborators", icon: "✧", blurb: "The directors, composers and co-stars behind the films." },
   { label: "Pushpa Universe", href: "/pushpa", icon: "☰", blurb: "The world, the factions and the rise of Pushpa Raj." },
-  { label: "Fan Pulse", href: "/fan-pulse", icon: "◉", blurb: "What the fandom is talking about right now." },
+  { label: "Fan Pulse", href: "/fan-pulse", icon: "◉", blurb: "A dated, sourced archive of every reported update." },
   { label: "Quiz", href: "/quiz", icon: "?", blurb: "Which Allu Arjun character are you?" },
   { label: "Soundtracks", href: "/soundtrack", icon: "♫", blurb: "DSP, Thaman and Keeravani across two decades." },
   { label: "AR Poster", href: "/ar-experience", icon: "◎", blurb: "Put yourself inside an iconic poster frame." },

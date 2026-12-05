@@ -48,7 +48,7 @@ export default function CubeBlock({ faces, size = 100, label, delay = 0 }: CubeB
             backfaceVisibility: "hidden",
           }}
         >
-          <span className="font-mass text-lg text-smoke/60">{faces.right}</span>
+          <span className="font-mass text-lg text-smoke/85">{faces.right}</span>
         </div>
         {/* Back */}
         <div
@@ -60,7 +60,7 @@ export default function CubeBlock({ faces, size = 100, label, delay = 0 }: CubeB
             backfaceVisibility: "hidden",
           }}
         >
-          <span className="font-mass text-lg text-smoke/60">{faces.back}</span>
+          <span className="font-mass text-lg text-smoke/85">{faces.back}</span>
         </div>
         {/* Left */}
         <div
@@ -72,11 +72,11 @@ export default function CubeBlock({ faces, size = 100, label, delay = 0 }: CubeB
             backfaceVisibility: "hidden",
           }}
         >
-          <span className="font-mass text-lg text-smoke/60">{faces.left}</span>
+          <span className="font-mass text-lg text-smoke/85">{faces.left}</span>
         </div>
       </div>
       {label && (
-        <span className="font-mono text-[9px] tracking-[0.2em] text-smoke/30 uppercase">
+        <span className="font-mono text-[9px] tracking-[0.2em] text-smoke/75 uppercase">
           {label}
         </span>
       )}

@@ -18,7 +18,7 @@
   --font-display: var(--font-body), Georgia, serif;
   --font-heading: var(--font-mass), "Arial Narrow", sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --font-mass: "Anton", "Impact", sans-serif;
 }
 
@@ -31,9 +31,16 @@
 
   html {
     scroll-behavior: smooth;
+    /* Keeps in-page anchors clear of the 64/80px fixed navbar. */
+    scroll-padding-top: 5rem;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-gold-dim) var(--color-obsidian);
+    /* The page-level scroll indicator is the progress rule pinned to the top of
+       the homepage. A native scrollbar sat outside the layout, pushed the
+       full-bleed chapters in by 4px and read as a stray gold sliver against the
+       section rails, so it is hidden rather than restyled. Scrolling itself is
+       unchanged: wheel, trackpad, keyboard and touch all still work. */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   body {
@@ -48,10 +55,11 @@
     color: var(--color-obsidian);
   }
 
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: var(--color-obsidian); }
-  ::-webkit-scrollbar-thumb { background: var(--color-gold-dim); border-radius: 2px; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--color-gold); }
+  html::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
 }
 
 @layer utilities {
@@ -750,44 +758,17 @@ button:focus-visible {
   .film-grain::after { opacity: 0.18; }
 }
 
-/* ============ GOLD SCANLINE ANIMATION ============ */
-@keyframes scanline-sweep {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(100vh); }
-}
-
-.gold-scanline {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(212, 168, 67, 0.4), transparent);
-  z-index: 9997;
-  pointer-events: none;
-  animation: scanline-sweep 4s ease-in-out infinite;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.gold-scanline.active {
-  opacity: 1;
-}
-
-/* ============ ENHANCED SECTION TRANSITIONS ============ */
+/* ============ SECTION SHELL ============ */
+/*
+ * Chapters used to paint their own hairline with a global `section::before`
+ * (a 1px rule inset 10% from each edge). Because every chapter also draws its
+ * own ChapterKicker rule and its own top border, the page ended up with three
+ * horizontal rules at slightly different widths — the "messy alignment"
+ * problem. There is now exactly one divider primitive (`SectionDivider`), so
+ * the global rule is gone.
+ */
 section {
   position: relative;
-}
-
-section::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 10%;
-  right: 10%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(212, 168, 67, 0.08), transparent);
-  pointer-events: none;
 }
 
 /* ============ CURSOR GLOW EFFECT ============ */
@@ -839,4 +820,260 @@ section::before {
 
 .link-underline:hover::after {
   width: 100%;
+}
+
+/* ============================================================
+   CSS ENTRANCE PRIMITIVES
+   ------------------------------------------------------------
+   These replace the framer-motion animations that used to live in
+   the global shell (Navbar, Footer, MobileSidebar, PageTransition,
+   Preloader, SectionNav). framer-motion is ~120 KB gzip of the
+   initial bundle; every one of these effects is a one-shot
+   opacity/transform tween that CSS does on the compositor for
+   free. The `prefers-reduced-motion` block above neutralises all
+   of them automatically.
+   ============================================================ */
+
+@keyframes aa-fade-up {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes aa-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes aa-nav-in {
+  from { transform: translate3d(0, -100%, 0); }
+  to   { transform: none; }
+}
+
+@keyframes aa-slide-right {
+  from { opacity: 0; transform: translate3d(-20px, 0, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes aa-line-in {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes aa-letter-in {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--aa-lx, 0px), var(--aa-ly, 0px), 0)
+      rotate(var(--aa-lr, 0deg)) scale(0.3);
+  }
+  to { opacity: 1; transform: none; }
+}
+
+.aa-fade-up { animation: aa-fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.aa-fade-in { animation: aa-fade-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.aa-nav-in  { animation: aa-nav-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.aa-page-in { animation: aa-fade-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Page-enter hairline. One-shot, never loops. */
+.aa-page-scanline {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  z-index: 60;
+  pointer-events: none;
+  transform-origin: left;
+  background: linear-gradient(90deg, transparent, rgba(212, 168, 67, 0.4), transparent);
+  animation: aa-line-in 0.6s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Preloader — a one-shot CSS timeline instead of a framer-motion state machine.
+   Desktop only; the component returns null on a phone. */
+.aa-preloader-line {
+  animation: aa-line-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.aa-preloader-letter {
+  animation: aa-letter-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--aa-i, 0) * 20ms);
+}
+.aa-preloader-tagline {
+  animation: aa-fade-up 0.4s 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.aa-preloader-sweep {
+  animation: aa-sweep 0.55s 380ms cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+@keyframes aa-sweep {
+  from { transform: translate3d(-110%, 0, 0) skewX(-15deg); }
+  to   { transform: translate3d(110%, 0, 0) skewX(-15deg); }
+}
+
+/* Mobile drawer. Kept mounted so the exit transition can run; `inert`
+   removes it from the tab order while closed. */
+.aa-drawer {
+  transform: translate3d(-100%, 0, 0);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.aa-drawer[data-open="true"] { transform: none; }
+
+.aa-drawer-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.aa-drawer-backdrop[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Staggered drawer links — delay set inline with --aa-i. */
+.aa-drawer-link {
+  opacity: 0;
+  transform: translate3d(-14px, 0, 0);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--aa-i, 0) * 28ms);
+}
+.aa-drawer[data-open="true"] .aa-drawer-link {
+  opacity: 1;
+  transform: none;
+}
+
+/* Section-nav dot states (desktop only). */
+.aa-dot {
+  transition: transform 0.3s ease, background-color 0.3s ease;
+  transform: scale(0.5);
+  background-color: #161622;
+}
+.aa-dot[data-active="true"] {
+  transform: scale(1);
+  background-color: #d4a843;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aa-drawer,
+  .aa-drawer-link {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================================
+   Hero diorama + signature gesture (prototype, see DESIGN-DIRECTION-2026-11)
+   ========================================================================== */
+
+/* Dust motes lifted off the floor of the diorama. The animation is per-mote
+   (inline duration/delay); the vertical lift is shared and driven by the
+   hold gesture through --aa-whistle. */
+.aa-dust {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+@keyframes aa-dust-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  14% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(14px, -132px, 0);
+  }
+}
+
+/* ---- title sequence ------------------------------------------------------ */
+
+@keyframes aa-title-kicker {
+  from {
+    opacity: 0;
+    letter-spacing: 0.92em;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.42em;
+    transform: none;
+  }
+}
+
+@keyframes aa-title-name {
+  0% {
+    opacity: 0;
+    transform: translateY(0.16em) scale(1.07);
+    filter: blur(12px);
+  }
+  62% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes aa-title-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.05em) scale(1.015);
+    filter: blur(3px);
+  }
+}
+
+.aa-title-kicker {
+  animation: aa-title-kicker 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aa-title-name {
+  animation:
+    aa-title-name 1000ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both,
+    aa-title-out 720ms ease 2350ms forwards;
+}
+
+/* one specular pass across the wordmark */
+.aa-title-sweep {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.aa-title-sweep::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -46%;
+  width: 42%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 244, 222, 0.5),
+    transparent
+  );
+  filter: blur(7px);
+  mix-blend-mode: screen;
+  animation: aa-sweep 820ms cubic-bezier(0.4, 0, 0.2, 1) 1450ms both;
+}
+
+@keyframes aa-sweep {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(360%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aa-dust {
+    animation: none !important;
+    opacity: 0.22;
+  }
+  .aa-title-kicker,
+  .aa-title-name,
+  .aa-title-sweep::after {
+    animation: none !important;
+  }
 }

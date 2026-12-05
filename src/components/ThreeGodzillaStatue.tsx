@@ -500,7 +500,7 @@ export default function ThreeGodzillaStatue({ fallback }: ThreeGodzillaStatuePro
 
       {ready && hintVisible && (
         <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
-          <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-smoke/50 border border-smoke/15 rounded-full px-4 py-1.5 backdrop-blur-sm">
+          <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-smoke/75 border border-smoke/15 rounded-full px-4 py-1.5 backdrop-blur-sm">
             Drag to inspect
           </span>
         </div>

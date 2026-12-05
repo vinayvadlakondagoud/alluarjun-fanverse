@@ -640,7 +640,7 @@ export default function About() {
                 <p className="font-heading text-[11px] md:text-xs tracking-[0.2em] uppercase text-ivory/85 mt-2.5">
                   {m.label}
                 </p>
-                <p className="font-body text-[10px] md:text-[11px] text-smoke/55 mt-1">
+                <p className="font-body text-[10px] md:text-[11px] text-smoke/80 mt-1">
                   {m.detail}
                 </p>
                 <span
@@ -711,7 +711,7 @@ export default function About() {
                   <h4 className="font-heading text-sm md:text-[15px] tracking-wide text-ivory uppercase group-hover:text-gold transition-colors">
                     {ach.title}
                   </h4>
-                  <p className="font-body text-[11px] md:text-xs text-smoke/60 mt-2 leading-relaxed">
+                  <p className="font-body text-[11px] md:text-xs text-smoke/85 mt-2 leading-relaxed">
                     {ach.desc}
                   </p>
                 </motion.div>
@@ -748,7 +748,7 @@ export default function About() {
                 initial={{ opacity: 0, x: -10 }}
                 animate={isInView ? { opacity: 1, x: 0 } : {}}
                 transition={{ delay: 1 + i * 0.05, duration: 0.4 }}
-                className="text-xs md:text-[13px] text-smoke/60 font-body leading-relaxed flex items-start gap-3 group"
+                className="text-xs md:text-[13px] text-smoke/85 font-body leading-relaxed flex items-start gap-3 group"
               >
                 <span className="font-mono text-[9px] text-crimson/45 group-hover:text-crimson/85 transition-colors mt-[2px] shrink-0 tracking-wider">
                   {String(i + 1).padStart(2, "0")}
@@ -760,7 +760,7 @@ export default function About() {
 
           {/* signature sign-off anchoring the dossier */}
           <div className="mt-9 flex items-end justify-between gap-6">
-            <p className="font-mono text-[9px] tracking-[0.35em] text-smoke/30 uppercase">
+            <p className="font-mono text-[9px] tracking-[0.35em] text-smoke/75 uppercase">
               Remember the name.
             </p>
             <SignatureAA className="w-[130px] md:w-[170px] h-[62px] md:h-[80px] opacity-90" />

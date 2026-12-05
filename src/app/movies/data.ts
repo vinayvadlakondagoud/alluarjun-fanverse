@@ -19,7 +19,6 @@ export interface MovieTweet {
   /** Highlighted as the LATEST UPDATE — gets the hero treatment in the feed. */
   highlight?: boolean;
   kind?: "official" | "update" | "buzz";
-  stats?: { likes: string; reposts: string; views: string };
   url?: string;
 }
 
@@ -146,7 +145,6 @@ export const movies: MovieData[] = [
         verified: true,
         highlight: true,
         kind: "official",
-        stats: { likes: "412K", reposts: "128K", views: "38M" },
       },
       {
         author: "Allu Arjun",
@@ -155,7 +153,6 @@ export const movies: MovieData[] = [
         date: "8 Apr 2026",
         verified: true,
         kind: "official",
-        stats: { likes: "689K", reposts: "201K", views: "52M" },
       },
       {
         author: "Atlee",
@@ -164,7 +161,6 @@ export const movies: MovieData[] = [
         date: "8 Apr 2026",
         verified: true,
         kind: "official",
-        stats: { likes: "298K", reposts: "84K", views: "21M" },
       },
       {
         author: "AA Updates",
@@ -172,7 +168,6 @@ export const movies: MovieData[] = [
         text: "BIGGEST: #RAAKA title theme 'Make Way For The King' crosses 25M+ views in 24 hours — fastest for any Telugu title announcement 📈🔥",
         date: "9 Apr 2026",
         kind: "buzz",
-        stats: { likes: "96K", reposts: "31K", views: "8.4M" },
       },
     ],
     milestones: [
@@ -197,7 +192,7 @@ export const movies: MovieData[] = [
       { title: "Title Poster", description: "A wolf-like clawed hand cuts through a dark backdrop — the first glimpse of Allu Arjun's beast-like Raaka.", kind: "title" },
       // { title: "First Look", description: "Allu Arjun in a ferocious, unrecognizable avatar — glowing eyes, wild hair, terrifying claws.", kind: "first-look" },
     ],
-    posterImage: "/upcoming/raaka.jpg",
+    posterImage: "/thumbnail/raaka.jpg",
   },
   {
     slug: "aa23",
@@ -254,7 +249,6 @@ export const movies: MovieData[] = [
         verified: true,
         highlight: true,
         kind: "official",
-        stats: { likes: "356K", reposts: "112K", views: "29M" },
       },
       {
         author: "Lokesh Kanagaraj",
@@ -263,7 +257,6 @@ export const movies: MovieData[] = [
         date: "13 Jan 2026",
         verified: true,
         kind: "official",
-        stats: { likes: "241K", reposts: "67K", views: "18M" },
       },
       {
         author: "Anirudh Ravichander",
@@ -272,7 +265,6 @@ export const movies: MovieData[] = [
         date: "14 Jan 2026",
         verified: true,
         kind: "official",
-        stats: { likes: "188K", reposts: "43K", views: "12M" },
       },
       {
         author: "Trends AA",
@@ -280,7 +272,6 @@ export const movies: MovieData[] = [
         text: "#AA23 announcement video '23 Theme' crosses 1 MILLION reels on Instagram — the BGM is everywhere 📈 Lokesh × AA mania is real 🔥",
         date: "20 Jan 2026",
         kind: "buzz",
-        stats: { likes: "72K", reposts: "24K", views: "6.1M" },
       },
     ],
     milestones: [
@@ -300,7 +291,7 @@ export const movies: MovieData[] = [
     posters: [
       { title: "Announcement Poster", description: "The 'Strive For Greatness' announcement introduced the Allu Arjun × Lokesh combination.", kind: "title" },
     ],
-    posterImage: "/upcoming/aa23.jpg",
+    posterImage: "/thumbnail/aa23.webp",
   },
   {
     slug: "pushpa-3",
@@ -358,7 +349,6 @@ export const movies: MovieData[] = [
         verified: true,
         highlight: true,
         kind: "official",
-        stats: { likes: "524K", reposts: "167K", views: "45M" },
       },
       {
         author: "SIIMA",
@@ -367,7 +357,6 @@ export const movies: MovieData[] = [
         date: "Sep 2025",
         verified: true,
         kind: "update",
-        stats: { likes: "213K", reposts: "78K", views: "19M" },
       },
       {
         author: "Pushpa Universe",
@@ -375,7 +364,6 @@ export const movies: MovieData[] = [
         text: "Pushpa 2 end credits already teased it. Now it's official — Pushpa Raj vs a NEW enemy in #TheRampage. Thaggedhe Le is forever 🪓",
         date: "Oct 2025",
         kind: "buzz",
-        stats: { likes: "88K", reposts: "29K", views: "7.2M" },
       },
     ],
     milestones: [
@@ -452,7 +440,6 @@ export const movies: MovieData[] = [
         verified: true,
         highlight: true,
         kind: "update",
-        stats: { likes: "134K", reposts: "41K", views: "11M" },
       },
       {
         author: "Telugu Film Nagar",
@@ -461,7 +448,6 @@ export const movies: MovieData[] = [
         date: "Jul 2026",
         verified: true,
         kind: "buzz",
-        stats: { likes: "58K", reposts: "17K", views: "4.8M" },
       },
     ],
     milestones: [
@@ -535,7 +521,6 @@ export const movies: MovieData[] = [
         verified: true,
         highlight: true,
         kind: "update",
-        stats: { likes: "287K", reposts: "92K", views: "24M" },
       },
       {
         author: "Sandeep Reddy Vanga",
@@ -544,7 +529,6 @@ export const movies: MovieData[] = [
         date: "2025",
         verified: true,
         kind: "official",
-        stats: { likes: "342K", reposts: "104K", views: "31M" },
       },
       {
         author: "Bollywood Hungama",
@@ -553,7 +537,6 @@ export const movies: MovieData[] = [
         date: "2026",
         verified: true,
         kind: "buzz",
-        stats: { likes: "76K", reposts: "22K", views: "5.9M" },
       },
     ],
     milestones: [

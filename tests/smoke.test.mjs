@@ -62,6 +62,48 @@ test("sitemap lists the whole site", async () => {
     5,
     "expected 5 upcoming-project pages"
   );
+  assert.ok(
+    urls.filter((u) => u.includes("/fan-pulse/")).length >= 12,
+    "expected at least 12 archived update pages"
+  );
+});
+
+test("the update archive links to every entry it ships", async () => {
+  const { body: hub } = await get("/fan-pulse");
+  const { body: sitemap } = await get("/sitemap.xml");
+
+  const fromSitemap = [...sitemap.matchAll(/<loc>[^<]*\/fan-pulse\/([^<]+)<\/loc>/g)].map(
+    (match) => match[1]
+  );
+  assert.ok(fromSitemap.length > 0, "sitemap has no update entries");
+
+  const failures = [];
+  for (const slug of fromSitemap) {
+    if (!hub.includes(`/fan-pulse/${slug}`)) {
+      failures.push(`${slug}: not linked from /fan-pulse`);
+    }
+    const { res, body } = await get(`/fan-pulse/${slug}`);
+    if (res.status !== 200) {
+      failures.push(`${slug}: status ${res.status}`);
+      continue;
+    }
+    if (!body.includes(`/fan-pulse/${slug}`)) {
+      failures.push(`${slug}: page does not claim its own canonical path`);
+    }
+    if (!/<time dateTime="/.test(body) && !/<time datetime="/.test(body)) {
+      failures.push(`${slug}: no machine-readable <time>`);
+    }
+    if (!/application\/ld\+json/.test(body)) {
+      failures.push(`${slug}: no JSON-LD`);
+    }
+  }
+
+  assert.deepEqual(failures, [], failures.join("\n"));
+});
+
+test("an unknown update slug 404s", async () => {
+  const { res } = await get("/fan-pulse/this-update-does-not-exist");
+  assert.equal(res.status, 404);
 });
 
 test("every sitemap URL renders with metadata", async () => {
@@ -97,9 +139,37 @@ test("every sitemap URL renders with metadata", async () => {
       const mains = (body.match(/id="main-content"/g) ?? []).length;
       if (mains !== 1) failures.push(`${path}: ${mains} main landmarks`);
 
-      if (!/<h1[\s>]/.test(body)) failures.push(`${path}: no <h1>`);
+      const h1Count = (body.match(/<h1[\s>]/g) ?? []).length;
+      if (h1Count === 0) failures.push(`${path}: no <h1>`);
+      else if (h1Count > 1) failures.push(`${path}: ${h1Count} <h1> elements`);
     })
   );
+
+  assert.deepEqual(failures, [], failures.join("\n"));
+});
+
+test("movie pages point at poster files that exist", async () => {
+  const expected = {
+    raaka: "/thumbnail/raaka.jpg",
+    aa23: "/thumbnail/aa23.webp",
+    "pushpa-3": "/thumbnail/pushpa3.jpg",
+    aa24: "/thumbnail/aa24.jpg",
+    aa25: "/thumbnail/aa25.jpg",
+  };
+  const failures = [];
+
+  for (const [slug, poster] of Object.entries(expected)) {
+    const { res, body } = await get(`/movies/${slug}`);
+    if (res.status !== 200) failures.push(`/movies/${slug}: ${res.status}`);
+    if (body.includes("/upcoming/")) {
+      failures.push(`/movies/${slug}: references /upcoming/ (no such directory)`);
+    }
+    if (!body.includes(encodeURIComponent(poster))) {
+      failures.push(`/movies/${slug}: does not render ${poster}`);
+    }
+    const head = await fetch(BASE + poster, { method: "HEAD" });
+    if (head.status !== 200) failures.push(`${poster}: ${head.status}`);
+  }
 
   assert.deepEqual(failures, [], failures.join("\n"));
 });
@@ -160,4 +230,15 @@ test("robots and manifest are valid", async () => {
 test("unknown routes 404 cleanly", async () => {
   const { res } = await get("/this-route-does-not-exist");
   assert.equal(res.status, 404);
+
+  // Dynamic detail routes must 404 for unknown slugs instead of streaming a
+  // shell with a 200 status (a soft 404).
+  for (const path of [
+    "/movies/not-a-film",
+    "/filmography/not-a-film",
+    "/fan-pulse/not-an-update",
+  ]) {
+    const { res: detail } = await get(path);
+    assert.equal(detail.status, 404, `${path} should be 404, got ${detail.status}`);
+  }
 });

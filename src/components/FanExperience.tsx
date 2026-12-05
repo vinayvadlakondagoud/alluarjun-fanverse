@@ -68,7 +68,7 @@ export default function FanExperience() {
           <h2 className="font-mass text-4xl sm:text-5xl md:text-6xl tracking-tight text-ivory">
             FAN <span className="text-gold">EXPERIENCE</span>
           </h2>
-          <p className="mt-4 font-mono text-xs sm:text-sm text-smoke/50 max-w-lg mx-auto">
+          <p className="mt-4 font-mono text-xs sm:text-sm text-smoke/75 max-w-lg mx-auto">
             More than a tribute — immerse yourself in the world of Allu Arjun
           </p>
         </motion.div>
@@ -109,7 +109,7 @@ export default function FanExperience() {
                     </h3>
 
                     {/* Description */}
-                    <p className="font-body text-sm text-smoke/50 leading-relaxed mb-4">
+                    <p className="font-body text-sm text-smoke/75 leading-relaxed mb-4">
                       {feature.description}
                     </p>
 

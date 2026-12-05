@@ -1,8 +1,13 @@
-"use client";
+﻿"use client";
 
 import { useRef, useEffect, useState, useCallback, type ReactNode, type CSSProperties } from "react";
-import * as THREE from "three";
-import { buildLetter, H, LETTER_GAP } from "@/lib/glyphs";
+import type * as ThreeNS from "three";
+import { useMediaQuery, WEBGL_QUERY } from "@/lib/useMediaQuery";
+
+/* three.js and the glyph library are ~149 KB gzip. They are imported inside
+   the effect, *after* the mobile bail-out below, so a phone never requests
+   either. The module used to import both at the top, which meant every phone
+   downloaded the whole engine to render a heading it then replaced with CSS. */
 
 export interface HeadingSegment {
   text: string;
@@ -49,6 +54,11 @@ export default function ThreeHeading({
   const mouseRef = useRef({ x: 0, y: 0 });
   const cleanupRef = useRef<(() => void) | null>(null);
   const [ready, setReady] = useState(false);
+  /* Desktop only. Resolves false on the server and on the first client render,
+     so the effect's first pass is a no-op and the <canvas> is not in the DOM
+     at all on a phone — previously it mounted an empty 300×150 backing store
+     for a heading the phone would never render in WebGL. */
+  const showWebGL = useMediaQuery(WEBGL_QUERY);
   const segRef = useRef(segments);
   segRef.current = segments;
   const segKey = JSON.stringify(segments);
@@ -60,6 +70,7 @@ export default function ThreeHeading({
   }, []);
 
   useEffect(() => {
+    if (!showWebGL) return;
     const canvas = canvasRef.current;
     const mount = mountRef.current;
     if (!canvas || !mount) return;
@@ -74,9 +85,13 @@ export default function ThreeHeading({
        Four good contexts beat five plus a coin-flip. */
     if (window.matchMedia("(max-width: 767px)").matches) return;
 
-    const init = () => {
+    const init = async () => {
     try {
-      let renderer: THREE.WebGLRenderer;
+      const THREE = await import("three");
+      const { buildLetter, H, LETTER_GAP } = await import("@/lib/glyphs");
+      if (disposed) return;
+
+      let renderer: ThreeNS.WebGLRenderer;
       try {
         renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarsePointer, alpha: true, powerPreference: "high-performance" });
       } catch {
@@ -139,7 +154,7 @@ export default function ThreeHeading({
         pmrem.dispose();
         [topPanel, leftPanel, rightPanel].forEach((p) => {
           p.geometry.dispose();
-          (p.material as THREE.Material).dispose();
+          (p.material as ThreeNS.Material).dispose();
         });
       } catch { /* non-critical */ }
 
@@ -208,7 +223,7 @@ export default function ThreeHeading({
 
       // Lay out all segments on one continuous baseline.
       const wordGroup = new THREE.Group();
-      const letters: THREE.Group[] = [];
+      const letters: ThreeNS.Group[] = [];
       const segs = segRef.current;
       let x = 0;
       for (const seg of segs) {
@@ -323,7 +338,7 @@ export default function ThreeHeading({
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           gate.disconnect();
-          init();
+          void init();
         }
       },
       { rootMargin: "0px" }
@@ -337,7 +352,7 @@ export default function ThreeHeading({
       cleanupRef.current?.();
       cleanupRef.current = null;
     };
-  }, [segKey]);
+  }, [segKey, showWebGL]);
 
   return (
     <div
@@ -375,11 +390,13 @@ export default function ThreeHeading({
       />
       {/* Oversized canvas — bleeds past the layout box so tilted letters
           never get cut; pointer-events-none keeps neighbours clickable. */}
-      <canvas
-        ref={canvasRef}
-        className="absolute max-w-none pointer-events-none"
-        style={bleedStyle}
-      />
+      {showWebGL && (
+        <canvas
+          ref={canvasRef}
+          className="absolute max-w-none pointer-events-none"
+          style={bleedStyle}
+        />
+      )}
       <div
         aria-hidden={ready}
         className={`absolute inset-0 flex items-center justify-center transition-opacity duration-700 ${

@@ -107,7 +107,7 @@ export default function InterviewQuotes() {
       id="quotes"
       className="relative py-20 md:py-28 bg-onyx bg-grain overflow-hidden"
     >
-      <ChapterKicker title="The Voice" ghost="9" />
+      <ChapterKicker title="The Voice" ghost="9" width="4xl" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       {/* Ambient glow */}
@@ -126,7 +126,7 @@ export default function InterviewQuotes() {
           <h1 className="font-mass text-4xl md:text-6xl tracking-wide uppercase text-ivory text-embossed">
             IN HIS <span className="text-gradient-gold glow-gold-text">SPIRIT</span>
           </h1>
-          <p className="font-mono text-[9px] tracking-[0.25em] text-smoke/40 uppercase mt-4">
+          <p className="font-mono text-[9px] tracking-[0.25em] text-smoke/85 uppercase mt-4">
             Fan-written paraphrases of themes he has spoken about — not verbatim quotes
           </p>
         </motion.div>
@@ -180,7 +180,7 @@ export default function InterviewQuotes() {
                   key={`date-${current}`}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="font-mono text-[9px] text-smoke/30 mt-1"
+                  className="font-mono text-[9px] text-smoke/75 mt-1"
                 >
                   {q.date}
                 </motion.p>
@@ -191,17 +191,17 @@ export default function InterviewQuotes() {
                 <button
                   onClick={prev}
                   aria-label="Previous quote"
-                  className="w-10 h-10 flex items-center justify-center border border-charcoal text-smoke/40 hover:border-gold/30 hover:text-gold transition-all duration-300 touch-manipulation"
+                  className="w-10 h-10 flex items-center justify-center border border-charcoal text-smoke/85 hover:border-gold/30 hover:text-gold transition-all duration-300 touch-manipulation"
                 >
                   <ChevronLeft size={16} />
                 </button>
-                <span className="font-mono text-[9px] text-smoke/30 tabular-nums">
+                <span className="font-mono text-[9px] text-smoke/75 tabular-nums">
                   {String(current + 1).padStart(2, "0")} / {String(quotes.length).padStart(2, "0")}
                 </span>
                 <button
                   onClick={next}
                   aria-label="Next quote"
-                  className="w-10 h-10 flex items-center justify-center border border-charcoal text-smoke/40 hover:border-gold/30 hover:text-gold transition-all duration-300 touch-manipulation"
+                  className="w-10 h-10 flex items-center justify-center border border-charcoal text-smoke/85 hover:border-gold/30 hover:text-gold transition-all duration-300 touch-manipulation"
                 >
                   <ChevronRight size={16} />
                 </button>

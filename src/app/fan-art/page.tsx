@@ -24,7 +24,7 @@ export default function FanArtPage() {
           >
             <span className="inline-flex items-center gap-3 mb-6">
               <span className="w-10 h-px bg-gradient-to-r from-transparent to-gold/40" />
-              <span className="font-mono text-[10px] tracking-[0.5em] text-gold/60 uppercase inline-flex items-center gap-2">
+              <span className="font-mono text-[10px] tracking-[0.5em] text-gold/80 uppercase inline-flex items-center gap-2">
                 <Sparkles size={11} className="text-gold/50" />
                 Community
               </span>
@@ -35,13 +35,14 @@ export default function FanArtPage() {
               FAN ART
             </h1>
 
-            <p className="font-display italic text-lg md:text-xl text-smoke/70 mt-6 max-w-xl mx-auto">
-              The Icon Star, reimaginated by fans worldwide.
+            <p className="font-display italic text-lg md:text-xl text-smoke mt-6 max-w-xl mx-auto">
+              The Icon Star, reimagined by fans worldwide.
             </p>
 
             <p className="text-smoke text-sm mt-4 max-w-2xl mx-auto leading-relaxed">
-              A curated gallery of community artwork celebrating Allu Arjun — from digital paintings
-              to pencil sketches, each piece tells a story of admiration.
+              A hand-curated gallery of community artwork celebrating Allu Arjun.
+              Nothing here is seeded or borrowed — every published piece is
+              credited to the fan who made it. Submissions are open.
             </p>
 
             <div className="mt-8 mx-auto w-32 md:w-48 divider-3d" />

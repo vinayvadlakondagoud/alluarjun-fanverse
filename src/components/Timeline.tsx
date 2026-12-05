@@ -113,6 +113,7 @@ export default function Timeline() {
         chapter="08"
         title="The Journey"
         ghost={String(MILESTONE_COUNT)}
+        width="5xl"
       />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
@@ -183,7 +184,7 @@ export default function Timeline() {
                   <span className={`block font-mono text-[9px] tracking-[0.2em] uppercase ${t.accentDim}`}>
                     {t.label}
                   </span>
-                  <span className="block font-mono text-[8px] tracking-[0.15em] text-smoke/35">
+                  <span className="block font-mono text-[8px] tracking-[0.15em] text-smoke/80">
                     {t.range}
                   </span>
                 </div>
@@ -226,7 +227,7 @@ export default function Timeline() {
                           <span className="font-heading text-xs md:text-sm tracking-[0.3em] uppercase">
                             {t.label}
                           </span>
-                          <span className="block font-mono text-[8px] tracking-[0.25em] text-smoke/40 text-center mt-0.5">
+                          <span className="block font-mono text-[8px] tracking-[0.25em] text-smoke/85 text-center mt-0.5">
                             {t.range}
                           </span>
                         </div>
@@ -314,7 +315,7 @@ export default function Timeline() {
                           >
                             {m.title}
                           </h3>
-                          <p className="text-[13px] text-smoke/55 leading-relaxed mt-2 font-body">
+                          <p className="text-[13px] text-smoke/80 leading-relaxed mt-2 font-body">
                             {m.description}
                           </p>
                         </div>

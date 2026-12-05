@@ -2,6 +2,7 @@
 
 import {
   motion,
+  MotionConfig,
   useScroll,
   useTransform,
   useMotionValue,
@@ -15,13 +16,29 @@ import TitleCycler from "./TitleCycler";
 import ErrorBoundary from "./ErrorBoundary";
 import ChapterKicker from "./ChapterKicker";
 import ParallaxSection from "./ParallaxSection";
-import { InstagramIcon, XIcon, YoutubeIcon } from "./icons/SocialIcons";
 import { FILM_COUNT, AWARD_COUNT } from "@/lib/site";
+import { useMediaQuery, WEBGL_QUERY } from "@/lib/useMediaQuery";
 
 // Three.js scenes are heavy WebGL bundles — load them client-side only,
 // after hydration, so they never block the initial render and can't SSR-crash.
+// They are additionally gated behind `WEBGL_QUERY`, so a phone never fetches
+// the ~595 KB three.js chunk for a decorative heading.
 const ThreeName = dynamic(() => import("./ThreeName"), { ssr: false });
 const SignatureAA3D = dynamic(() => import("./SignatureAA3D"), { ssr: false });
+
+/** CSS rendering of the hero name — the same markup ThreeName falls back to. */
+function NameFallback() {
+  return (
+    <div className="w-full h-[180px] sm:h-[260px] md:h-[350px] lg:h-[410px] flex items-center justify-center">
+      {/* 19vw is the size at which the name fills a phone's frame. At 11vw it
+          sat as a badge in the middle of the hero with two thirds of the width
+          empty on either side. */}
+      <span className="font-mass text-[19vw] sm:text-[11vw] md:text-[8vw] lg:text-[7vw] leading-[0.85] tracking-[-0.01em] uppercase whitespace-nowrap text-gradient-ruby glow-red-text">
+        ALLU&nbsp;ARJUN
+      </span>
+    </div>
+  );
+}
 
 // Deterministic particle data (no Math.random at render time)
 const PARTICLES = Array.from({ length: 22 }).map((_, i) => ({
@@ -36,6 +53,7 @@ const PARTICLES = Array.from({ length: 22 }).map((_, i) => ({
 
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const showWebGL = useMediaQuery(WEBGL_QUERY);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -63,6 +81,12 @@ export default function Hero() {
   const gridRotZ = useTransform(smx, [-0.5, 0.5], [-2, 2]);
 
   return (
+    /* `reducedMotion="user"` makes every framer transition in the hero honour
+       the OS setting: transforms are skipped, opacity still fades. The global
+       CSS `prefers-reduced-motion` block only reaches CSS animations — these
+       are JavaScript-driven, so without this the hero kept sliding and scaling
+       for visitors who asked it not to. */
+    <MotionConfig reducedMotion="user">
     <section
       ref={containerRef}
       id="hero"
@@ -77,8 +101,22 @@ export default function Hero() {
             desktop uses the wide hero shot, mobile swaps to a dedicated
             portrait crop via <picture>, exactly like premium tribute sites */}
         <div className="absolute inset-0 overflow-hidden">
-          <ParallaxSection speed={0.3} className="absolute -inset-y-[8%] inset-x-0 scale-[1.08]">
-            <picture className="relative block h-full w-full">
+          <ParallaxSection speed={0.05} className="absolute inset-0">
+            <div className="flex h-full w-full items-center justify-center">
+            {/* Both hero files are PORTRAIT (1600 × 2387 and 900 × 1600). The old
+                layer forced them into the full viewport with `cover`, so a 16:9
+                window showed only the middle 38 % of the photo — sunglasses at
+                the top edge, chin at the bottom, the head sliced off. The frame
+                now keeps the picture's own aspect ratio: on phones it stays
+                full-bleed, from `md` up it is a centred column exactly one
+                viewport tall and 0.67× as wide. Nothing is ever cropped out of
+                the top, and the gutters either side are the stage's own
+                gradients rather than a blown-up face. */}
+            {/* `aspect` + `h-full` + `w-auto` derives the column width from the
+                section height, so the portrait keeps its own 1600:2387 ratio at
+                every desktop shape — including a short landscape window, where
+                a `vh`-based width would have mis-measured. */}
+            <picture className="relative block h-full w-full md:h-full md:w-auto md:aspect-[1600/2387]">
               {/* A raw <source> bypasses next/image, so this crop is pre-encoded
                   to WebP: 119 KB JPEG -> 35 KB, the single largest mobile win. */}
               <source media="(max-width: 767px)" srcSet="/images/hero-mobile.webp" />
@@ -86,15 +124,34 @@ export default function Hero() {
                 src="/images/hero-bg.jpg"
                 alt=""
                 fill
-                preload
-                sizes="100vw"
-                /* The portrait is the emotional anchor — it used to be buried
-                   under three opaque layers, leaving a flat gradient. It now
-                   reads through as a desaturated presence in the smoke, masked
-                   to an ellipse so the studio backdrop never becomes a grey box. */
-                className="w-full h-full object-cover object-[50%_30%] md:object-center saturate-0 contrast-[1.14] brightness-[0.72] opacity-60 [mask-image:radial-gradient(ellipse_58%_62%_at_50%_38%,black_0%,black_36%,transparent_74%)]"
+                sizes="(max-width: 767px) 100vw, 900px"
+                /* `preload` is deliberately NOT set. Next emits the preload link
+                   from the <img> srcset, ignoring the <source> above — so a phone
+                   preloaded a 640w desktop JPEG and then threw it away when the
+                   portrait crop won, wasting a request and ~14 KB. Without it the
+                   preload scanner finds whichever source matches. `loading` must
+                   stay eager: `preload` also implied `priority`, and without it
+                   the LCP image would be lazy. */
+                loading="eager"
+                fetchPriority="high"
+                /* The portrait is the emotional anchor. It used to be buried
+                   under three opaque layers at 60 % opacity and 0.72
+                   brightness, which left a flat maroon smudge where the face
+                   should be. It now reads as a proper monochrome-lit portrait —
+                   partially desaturated, not erased — with the studio backdrop
+                   melted into the stage. */
+                className="w-full h-full object-cover object-[50%_22%] md:object-center saturate-[0.45] contrast-[1.1] brightness-[0.84] opacity-[0.74] [mask-image:radial-gradient(ellipse_58%_62%_at_50%_38%,black_0%,black_36%,transparent_74%)]"
+              />
+              {/* The photo is a grey cyclorama. Even as a centred column it
+                  would end on a hard vertical edge, so its own radial mask does
+                  the dissolving and this extra bottom fade beds the shoulders
+                  into the stage. */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-1/3 md:block bg-gradient-to-t from-obsidian via-obsidian/40 to-transparent"
               />
             </picture>
+            </div>
           </ParallaxSection>
           {/* readability scrim so the WebGL letters stay punchy over the photo */}
           <div className="absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/20 to-obsidian/90" />
@@ -102,12 +159,14 @@ export default function Hero() {
 
         {/* deep crimson atmosphere — dark maroon core melting into obsidian,
             so the red letters sit in matching hot light instead of dead black.
-            Alpha (not opaque) so the portrait underneath still reads. */}
+            Alpha (not opaque) so the portrait underneath still reads.
+            Dialled back from 0.42/0.50/0.68/0.90: at full strength it flattened
+            the portrait into a single maroon field. */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 95% 75% at 50% 40%, rgba(43,13,10,0.42) 0%, rgba(28,8,6,0.5) 32%, rgba(16,5,4,0.68) 62%, rgba(6,4,5,0.9) 100%)",
+              "radial-gradient(ellipse 95% 75% at 50% 40%, rgba(43,13,10,0.30) 0%, rgba(28,8,6,0.38) 32%, rgba(16,5,4,0.58) 62%, rgba(6,4,5,0.88) 100%)",
           }}
         />
 
@@ -197,32 +256,17 @@ export default function Hero() {
       <div className="absolute top-0 left-0 w-full h-[12vh] bg-gradient-to-b from-obsidian to-transparent z-30 pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-full h-[15vh] bg-gradient-to-t from-obsidian to-transparent z-30 pointer-events-none" />
 
-      {/* Decorative lines */}
-      <div className="absolute top-[20%] left-0 w-[200px] h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent z-20" />
-      <div className="absolute top-[80%] right-0 w-[200px] h-px bg-gradient-to-l from-transparent via-gold/20 to-transparent z-20" />
+      {/* Decorative corner lines. Desktop only: at 390 px the 200 px rule at
+          top-[20%] cut straight through the chapter kicker and read as a stray
+          artefact rather than as framing. */}
+      <div className="hidden md:block absolute top-[20%] left-0 w-[200px] h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent z-20" />
+      <div className="hidden md:block absolute top-[80%] right-0 w-[200px] h-px bg-gradient-to-l from-transparent via-gold/20 to-transparent z-20" />
 
-      {/* Social icons — fixed top-right */}
-      <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-40 flex flex-col items-center gap-2 sm:gap-3">
-        {[
-          { Icon: InstagramIcon, href: "https://www.instagram.com/alluarjun" },
-          { Icon: YoutubeIcon, href: "https://www.youtube.com/@alluarjun" },
-          { Icon: XIcon, href: "https://x.com/AlluArjun" },
-        ].map(({ Icon, href }) => (
-          <motion.a
-            key={href}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 2.5, duration: 0.6 }}
-            className="w-10 h-10 flex items-center justify-center text-gold/30 hover:text-ember transition-colors duration-300 touch-manipulation"
-            aria-label={`Follow on ${href.includes("instagram") ? "Instagram" : href.includes("youtube") ? "YouTube" : "X"}`}
-          >
-            <Icon size={16} />
-          </motion.a>
-        ))}
-      </div>
+      {/* The hero used to repeat the three social links in its own top-right
+          rail. The fixed navbar already renders exactly those links ~24 px
+          above it, so the rail read as a second, half-hidden icon stack
+          clipped by the header. Removed: the header is the single place for
+          outbound social links. */}
 
       {/* ===== MAIN CONTENT ===== */}
       <motion.div
@@ -230,7 +274,7 @@ export default function Hero() {
         className="relative z-40 h-full flex flex-col items-center justify-center text-center px-4"
       >
         {/* Chapter kicker — narrative marker */}
-        <ChapterKicker chapter="01" title="The Arrival" />
+        <ChapterKicker chapter="01" title="The Arrival" inline />
 
         {/* Kinetic eyebrow */}
         <KineticText
@@ -246,32 +290,31 @@ export default function Hero() {
           Allu Arjun — The Icon Star
         </h1>
         <div className="w-screen relative">
-          <ErrorBoundary
-            label="ThreeName"
-            fallback={
-              <div className="w-full h-[220px] sm:h-[260px] md:h-[350px] lg:h-[410px] flex items-center justify-center">
-                <span className="font-mass text-[11vw] md:text-[8vw] lg:text-[7vw] leading-[0.85] tracking-[-0.01em] uppercase whitespace-nowrap text-gradient-ruby glow-red-text">
-                  ALLU&nbsp;ARJUN
-                </span>
-              </div>
-            }
-          >
-            <ThreeName className="w-full h-[220px] sm:h-[260px] md:h-[350px] lg:h-[410px]" />
-          </ErrorBoundary>
+          {showWebGL ? (
+            <ErrorBoundary label="ThreeName" fallback={<NameFallback />}>
+              <ThreeName className="w-full h-[clamp(180px,32vmin,410px)]" />
+            </ErrorBoundary>
+          ) : (
+            <NameFallback />
+          )}
 
           {/* AA monogram autograph — real WebGL 3D molten-gold ink,
-              signed over the lower-right of the name */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 2.1, duration: 0.4 }}
-            className="absolute -bottom-3 right-2 sm:-bottom-8 sm:right-[6%] md:-bottom-14 md:right-[10%] lg:right-[13%] w-[124px] sm:w-[190px] md:w-[270px] lg:w-[320px] h-[68px] sm:h-[110px] md:h-[150px] lg:h-[175px] pointer-events-none"
-            style={{ transform: "rotate(-6deg)" }}
-          >
-            <ErrorBoundary label="SignatureAA3D">
-              <SignatureAA3D delay={2.2} className="w-full h-full" />
-            </ErrorBoundary>
-          </motion.div>
+              signed over the lower-right of the name. Desktop only: the
+              wrapper is `hidden sm:block`, so on a phone it was an invisible
+              canvas burning a second WebGL context. */}
+          {showWebGL && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 2.1, duration: 0.4 }}
+              className="hidden sm:block absolute -bottom-3 right-2 sm:-bottom-8 sm:right-[6%] md:-bottom-14 md:right-[10%] lg:right-[13%] w-[190px] sm:w-[190px] md:w-[270px] lg:w-[320px] h-[110px] sm:h-[110px] md:h-[150px] lg:h-[175px] pointer-events-none"
+              style={{ transform: "rotate(-6deg)" }}
+            >
+              <ErrorBoundary label="SignatureAA3D">
+                <SignatureAA3D delay={2.2} className="w-full h-full" />
+              </ErrorBoundary>
+            </motion.div>
+          )}
         </div>
 
         {/* Rotating screen names — each with its own colour grade */}
@@ -298,7 +341,7 @@ export default function Hero() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 2.0 + i * 0.1 }}
-                className="text-[10px] md:text-xs font-mono tracking-[0.2em] text-smoke/40 uppercase flex items-center gap-2"
+                className="text-[10px] md:text-xs font-mono tracking-[0.2em] text-smoke/85 uppercase flex items-center gap-2"
               >
                 <span className="w-1 h-1 bg-gold/30 rounded-full" />
                 {tag}
@@ -314,7 +357,7 @@ export default function Hero() {
           transition={{ delay: 2.5, duration: 1 }}
           className="mt-10 md:mt-14"
         >
-          <p className="font-mono text-[8px] tracking-[0.4em] text-smoke/20 uppercase mb-3">
+          <p className="font-mono text-[10px] tracking-[0.4em] text-smoke/75 uppercase mb-3">
             Scroll to explore
           </p>
         </motion.div>
@@ -349,5 +392,6 @@ export default function Hero() {
         </motion.div>
       </motion.div>
     </section>
+    </MotionConfig>
   );
 }

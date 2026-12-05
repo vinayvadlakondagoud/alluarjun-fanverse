@@ -19,7 +19,7 @@ export default function ExploreCta({
 }) {
   return (
     <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10">
-      <div className="border-t border-gold/10 pt-6 pb-14 flex flex-wrap items-center justify-between gap-4">
+      <div className="border-t border-gold/10 pt-5 pb-10 flex flex-wrap items-center justify-between gap-4">
         {/* 9px at smoke/35 measured 1.64:1 against obsidian. Gold at 75% keeps
             the muted, archival tone at 5.4:1 and is large enough to read. */}
         <p className="font-mono text-[10px] md:text-[11px] tracking-[0.3em] text-gold/75 uppercase">

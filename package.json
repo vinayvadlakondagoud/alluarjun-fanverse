@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:smoke": "node --test tests/smoke.test.mjs",
+    "check:js": "node scripts/check-js-budget.mjs",
     "check:lighthouse": "node scripts/check-lighthouse.mjs"
   },
   "dependencies": {

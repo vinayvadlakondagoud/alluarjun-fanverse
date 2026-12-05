@@ -1,6 +1,7 @@
 # Allu Arjun Fan Site — Deep Audit & “Smooth + Professional” Roadmap
 
 **Audited:** 25 Oct 2026 · **Build:** Next.js 16.2.10, React 19.2.4, Tailwind v4, Framer Motion 12, Three.js 0.185
+**Updated:** 2 Nov 2026 — Sprints 1–2 and Phase M1 are recorded in §10 with measured results.
 **Method:** full source review, production build + `next start`, live desktop audit at 912×670, mobile audit at 390×844 (iframe viewport), Lighthouse, DOM/measurement probes, scroll-performance trace.
 
 ---
@@ -261,6 +262,51 @@ Every phase below was implemented and measured against a production build (`next
 - Lighthouse budgets: `lighthouse-budget.json` (resource sizes) + `npm run check:lighthouse` (`scripts/check-lighthouse.mjs`, no dependencies). Gates a11y/BP/SEO at 100, CLS ≤ 0.05, DOM ≤ 3,000, total ≤ 1,000 KB; reports the 250 KB JS target as a warning.
 - `/privacy` — unofficial-project disclaimer, data handling (three local-storage keys, no accounts/cookies), image/trademark credits, takedown route. Linked from the footer and included in the sitemap.
 
+**Sprint 1 — trust bugs, accessibility, budget**
+
+*Trust (things that were simply wrong)*
+- `/movies/raaka` and `/movies/aa23` pointed their hero poster at `/upcoming/…`, a directory that has never existed. Both now resolve to `/thumbnail/raaka.jpg` and `/thumbnail/aa23.webp`, and the smoke suite fails if any movie page renders a poster URL that 404s.
+- Sixteen engagement blocks (`likes` / `reposts` / `views`) were attached to announcement posts as if they were measured. The numbers were invented, so the `stats` field is gone from `MovieTweet` and the component; the feed now says plainly that post text summarises public announcements and that counts are omitted because they cannot be verified. Ribbon renamed "Latest Announcement", and "Follow the live conversation on X" (which promised a feed that does not exist) became "Open the conversation on X".
+- The countdown hard-coded `2027-12-31` for Raaka — a date no one announced — and rendered a live day/hour/minute ticker against it. Both releases now carry `releaseDate: null` plus an explicit `releaseWindow` ("Expected 2027", "Date TBA"). The ring shows the year and the word *Expected*, or *TBA*, and the panel states that no official date has been announced.
+- The fan-art gallery seeded twelve artworks with invented artists, cities and like counts, and every image URL 404'd — the cards were gradients pretending to be art. All twelve are deleted along with the dead `url` and `likes` fields. The gallery now ships genuinely empty with a "The wall is open" state that says so, and the form builds a **local-only card preview** (no upload, no URL input, no like button) labelled "Nothing is uploaded — this stays in your browser".
+- `/fan-pulse` was styled as a live news desk. It is now labelled "Update Archive", carries "Last checked 9 Jul 2026 · Live feed coming next", uses "Top story" instead of "Breaking", and "Visit source" instead of "Read More".
+
+*Accessibility*
+- Movie pages rendered **three `<h1>` elements** (the WebGL title plus both error-boundary fallbacks). Both fallbacks are now `aria-hidden` `<div>`s, and the smoke suite asserts exactly one `<h1>` on every sitemap URL.
+- The movie fact sheet nested `dt`/`dd` two levels inside `<dl>`, which axe reports as `definition-list` + `dlitem`. Rebuilt as a two-column grid so `dt` and `dd` are direct children of a `div` that is itself a direct child of `<dl>`.
+- Heading order fixed where a level was skipped: `/fan-pulse` (h3→h2), `/fan-wall` (h4→h3 names, h3→h2 form), `/gallery` (h3→h2 card and lightbox titles), footer (h4→h2). Fixed structurally rather than by adding sr-only headings, so the outline now matches what is visible.
+- Contrast: 224 `text-smoke/*` opacity steps raised site-wide (20–25→60, 30→75, 35→80, 40–45→85, 50→75, 55→80, 60–65→85). `text-smoke/70` on `#09090f` measured 3.35:1; the smallest labels needed `/85`–`/90`.
+- Tap targets: Upcoming's "Key Details" toggle, the countdown project tabs and every footer link are now ≥44 px tall.
+- `scroll-padding-top: 5rem` so in-page anchors stop landing under the fixed navbar.
+- JetBrains Mono dropped entirely. Sub-10 px mono was the worst contrast offender on the site, and it cost 56 KB; `--font-mono` now resolves to a system mono stack with zero download.
+
+*Budget*
+- Eight images re-encoded with sharp (mozjpeg/WebP, width capped): **2,348 KB → 969 KB** (−59%).
+- Font transfer **220 → 164 KB**; total transfer **888 → 801 KB**; initial JS **453 → 436 KB**; DOM 2,727 → 2,850 nodes (the extra nodes are the honest empty state and provenance copy).
+- Lighthouse accessibility is **100 on all seven routes tested** (home, `/movies/raaka`, `/fan-art`, `/fan-pulse`, `/fan-wall`, `/gallery`, `/quiz`); home is 100 / 100 / 100 for a11y, best practices and SEO, and `npm run check:lighthouse` passes.
+- Smoke suite grew from 6 to 7 tests (poster assets exist; exactly one `<h1>` per URL).
+
+**Sprint 2 — the updates hub**
+
+*From one hard-coded component to a real archive*
+- `/fan-pulse` was a 487-line client component with the twelve entries inlined in JSX, a hand-maintained `dateSort: 20260709` integer beside every human date, and a `visibleCount` that hid records behind a "load more". It is now three pieces: `src/data/updates.ts` (the records and the date/grouping helpers), `src/components/UpdatesHub.tsx` (search, filters, year groups) and a statically generated article route at `/fan-pulse/[slug]`.
+- Dates are ISO (`YYYY-MM-DD`) with an explicit `precision: "day" | "month"`. Two entries only ever had a month, so the UI prints "Nov 2025" instead of inventing the 20th. `<time dateTime>` and sorting both read the same field, so they cannot drift.
+- The hub is a server component with `CollectionPage` + `ItemList` JSON-LD; every entry page is prerendered with `NewsArticle` + `citation`, `dynamicParams = false`, its own canonical and `publishedTime`. Twelve new URLs, each with `lastModified` set to the entry's own date so a rebuild never tells a crawler that old reporting changed.
+- Search matches title, summary, tag and outlet. Category chips carry `aria-pressed` plus counts, a pressed chip toggles back to all, the result count is an `aria-live` region, and the empty state offers "Clear filters". The lead card is only pinned on the unfiltered view — while someone is searching, a fixed "latest" is just one more result in the way.
+- **Motion removed on purpose.** No scroll-reveal on the archive; only hover states transition. Content that fades in on scroll is content a visitor can miss, and an archive is the last place to hide a record behind an animation.
+- Every entry names the outlet that reported it. Where the recorded link is the outlet's front page rather than the article, the page says so in a sentence instead of implying a precise citation. One `UPDATES_LAST_VERIFIED` date ("last checked 9 Jul 2026") replaces any per-entry "verified" claim.
+- `context` paragraphs only restate what is already published elsewhere on this site (film pages, filmography, awards). They are never new reporting.
+
+*One source for the official accounts*
+- Instagram was three different values: the footer linked `instagram.com/alluarjun`, the archive displayed `@alluarjunonline`, and the person JSON-LD pointed at `instagram.com/alluarjunofficial`. Only `@alluarjunonline` is the verified account. `src/lib/social.ts` now defines the three profiles once, and the footer, the archive and `sameAs` all read from it. Facebook was dropped rather than guessed.
+- The archive's "official handles" cards were static `div`s, not links; the footer's social buttons were 40 px. Both are real 44 px links now, and their `aria-label` carries the handle.
+
+*Bugs found while wiring it up*
+- `/movies/[slug]` and `/filmography/[slug]` answered **200** for unknown slugs. `notFound()` ran after the route shell had already streamed, so the status line was sent before the page decided it did not exist — a soft 404 that search engines will index. Both now set `dynamicParams = false` and return a real 404; the smoke suite asserts it.
+- The root `loading.tsx` put an 80vh Suspense fallback in the initial HTML and swapped the real page in after paint. Measured CLS was 0.0 on some loads and 0.2–0.4 on others (home, `/movies/raaka` and `/fan-pulse` all hit it). Every route here is prerendered, so the fallback had no slow route to cover; it is removed and CLS measured **0.0 across twelve loads**. A genuinely dynamic segment added later should get its own `loading.tsx` inside that segment.
+- The entry page's previous/next footer left half the grid empty for the newest entry; the older card now spans the row.
+- `aria-controls` added to the mobile menu button, pointing at the drawer's new `id`.
+
 ### Measured result
 
 | Metric | Before | After |
@@ -277,6 +323,91 @@ Every phase below was implemented and measured against a production build (`next
 
 Lighthouse performance (31–42) and TBT (4–8 s) are not meaningful here: headless Chrome renders every WebGL heading with SwiftShader. Layout stability is 0.002 and the transfer/a11y numbers are real. The last manual pass also confirmed zero console errors/warnings, no horizontal overflow, and the footer contrast fix (`text-smoke/40` at 1.8:1 → `text-smoke/90`).
 
+### Sprint 1 measured
+
+| Metric | Before Sprint 1 | After Sprint 1 |
+|---|---|---|
+| Lighthouse a11y — `/movies/raaka` | 89 | **100** |
+| Lighthouse a11y — 7 routes | 89–96 | **100 × 7** |
+| `<h1>` elements on a movie page | 3 | **1** |
+| Heaviest 8 images | 2,348 KB | **969 KB** |
+| Font transfer | 220 KB | **164 KB** |
+| Total transfer (homepage) | 888 KB | **801 KB** |
+| Initial JS | 453 KB | **436 KB** |
+| Fan-art cards | 12 invented, 12 broken images | **0, honest empty state** |
+| Fabricated engagement blocks | 16 | **0** |
+| Countdown dates | 1 hard-coded guess | **0 — windows only** |
+| Smoke tests | 6 | **7** |
+
+Everything above was verified against a production build (`next build && next start`): `tsc --noEmit` clean, `npm run test:smoke` 7/7, `npm run check:lighthouse` passing, and ESLint unchanged at the 14 intentional `react-hooks` / ref-during-render errors in the WebGL components.
+
+### Sprint 2 measured
+
+| Metric | Before Sprint 2 | After Sprint 2 |
+|---|---|---|
+| `/fan-pulse` source | 12 entries inlined in a 487-line client component | 12 records in `src/data/updates.ts` + one client component for filtering |
+| Update URLs | 1 (`/fan-pulse`) | **13** (hub + 12 entry pages) |
+| Sitemap URLs | 45 | **57** |
+| Entry-page client JS | — | **0 KB of page-specific JS** (server component; only the shared layout hydrates) |
+| Lighthouse a11y — hub / entry page | — | **100 / 100** |
+| Soft-404 dynamic route families | 2 | **0** |
+| CLS with `loading.tsx` present | 0.0–0.4, intermittently | **0.0** (12 measured loads) |
+| Instagram URLs in the codebase | 3 different values | **1** |
+| Smoke tests | 7 | **9** |
+
+`tsc --noEmit` clean, `npm run build` prerenders 65 pages (57 sitemap URLs + API routes + manifest/robots/OG), `npm run test:smoke` 9/9, `npm run check:lighthouse` passing (a11y 100 · bp 100 · seo 100 · CLS 0.000 · DOM 2,849 · 801 KB total), ESLint unchanged at 14 errors / 29 problems.
+
+### Phase M1 measured — mobile shell, WebGL and budget
+
+Detailed working is in `MOBILE-STRATEGY-2026-11.md` §13. Summary:
+
+| Metric | Before M1 | After M1 |
+|---|---:|---:|
+| `/privacy` initial JS (gz) | 245 KB | **159 KB** |
+| `/` initial JS, HTML-parse (gz) | 306 KB | **265 KB** |
+| `/` JS transferred at 390 px (gz) | 423 KB | **272 KB** |
+| `/` total transfer at 390 px | 526 KB | **362 KB** |
+| Homepage height at 390 px | 29.9 screens | **22.9 screens** |
+| `<canvas>` elements at 390 px | 2 | **0** |
+| three.js chunk requested on mobile | yes (149 KB gz) | **no** |
+| Font transfer | 164 KB | **60 KB** |
+| Lighthouse total transfer / scripts | 845 KiB / — | **740 KiB / 33** |
+| Route templates over JS budget | — | **0 / 24** |
+
+*Shell de-framed.* `Navbar`, `Footer` (now a server component), `MobileSidebar`,
+`SectionNav`, `PageTransition`, `Preloader`, `CustomCursor` and `not-found.tsx` no longer
+import `framer-motion`; the CSS primitives live in `globals.css`. `MotionProvider` is deleted.
+`DesktopChrome` lazy-loads `CustomCursor`, `CursorGlow`, `GoldScanline` and `SectionNav` behind
+`matchMedia("(pointer: fine)")`, so phones never request them. `lucide-react` is out of the
+shell entirely — five inline glyphs in `icons/UiIcons.tsx` replace it.
+
+The single largest contributor was **`not-found.tsx`**: Next bundles the root not-found
+boundary into every route's client graph, so one framer-based 404 page was costing the whole
+site. De-framing it alone dropped `/privacy` 245 → 197 KB gz.
+
+*WebGL off mobile.* `ThreeHeading` and `ThreeMovieTitle` now bail before touching `three` and
+load it with `await import()` inside the effect, and their `<canvas>` is gated on
+`useMediaQuery(WEBGL_QUERY)`. A 390 px phone requests no three.js chunk at all.
+
+*Three real bugs found by measuring:*
+- The hero portrait rendered into a **zero-height box on every viewport**: `ParallaxSection`'s
+  inner `motion.div` had no `h-full w-full`. This is the "height value of 0" warning in §3.4 —
+  the `<picture>` nesting was never the cause.
+- Removing the hero `<picture>`'s `preload` silently made the LCP image **lazy**
+  (`next/image`'s default). Restored with explicit `loading="eager"` + `fetchPriority="high"`.
+- `next/font/google` with `subsets: ["latin", "latin-ext"]` fetched **106 KB gz of unused glyph
+  blocks** because one `₹` (U+20B9) sits in latin-ext. Migrated to `next/font/local` with
+  latin-only variable fonts: 10 woff2 files → 2, 12 font faces → 3, font transfer 164 → 60 KB.
+
+*Budgets are now measured, not aspirational.* `npm run check:js`
+(`scripts/check-js-budget.mjs`) parses every prerendered route and fails over its ceiling — all
+24 templates pass. `npm run check:lighthouse` now reads `lighthouse-budget.json` as its single
+source of truth and enforces every size and count entry; the budgets were rewritten from a
+measured cold load.
+
+`tsc --noEmit` clean, `npm run build` prerenders 65 pages, `npm run test:smoke` 9/9,
+Lighthouse 100/100/100 with CLS 0.000.
+
 ### Deliberate deviations
 
 - **Playwright replaced by `node:test`.** A crawl-level suite catches the failures that matter (5xx, missing metadata, duplicated landmarks, dead nav) without a browser download in CI. Screenshot diffs remain a possible later addition.
@@ -285,4 +416,15 @@ Lighthouse performance (31–42) and TBT (4–8 s) are not meaningful here: head
 - **Awards and timeline are now single-sourced.** `src/data/awards.ts` (5 categories, 27 listings) and `src/data/timeline.ts` (29 milestones, 14 turning points) feed both the homepage teasers and the full routes, so counts, dates and the National Award credit can no longer drift; the homepage renders the three most prestigious cabinets and the 14 highlights, while `/awards` and `/timeline` render everything.
 - **Homepage is 28.5 k px, not the 15 k budget.** Getting there means cutting About, Upcoming or Box Office in half; all three are now teasers, and further cuts would remove content rather than chrome.
 - **Initial JS is 453 KB, not 250 KB.** three.js accounts for the gap; replacing the WebGL headings with CSS 3D is the only way under that line and would change the site's signature look.
+- **The countdown shows a window, not a date.** A live ticker needs a real release date, and none has been announced for either film. Shipping a guessed date would have produced a countdown that silently expired or reset; the ring now reads "Expected 2027" / "TBA" and says so in words.
+- **The fan-art wall launches empty.** Twelve invented artworks were worse than no artworks: they looked like a working community and every image 404'd. The wall now states that nothing is seeded, and the form previews a card locally instead of pretending to publish. A real wall needs a backend and a moderation policy — the same product decision as the fan wall, not a polish task.
+- **The updates hub is a dated log, not a live feed.** Every entry records what a named outlet reported on a known date, and the page shows one "last checked" date rather than a per-entry verification stamp. A live feed needs a news API, a quota and a cache; without one, the honest artefact is an archive that says what it is.
+- **No follower counts or engagement numbers anywhere.** They change daily, and a stale number reads as a claim. The social cards show the handle and link out.
+- **Update entry pages ship no page-specific client JavaScript.** They are server components; search and filtering live only on the hub. An article should read instantly, and the only interactive things on it are links.
+- **The root `loading.tsx` is gone.** It was added in Sprint 1 and measured 0.2–0.4 CLS on several routes, because the streamed fallback was swapped for the real page after paint. Every route is prerendered, so it covered nothing. Restore it inside a segment only if that segment becomes genuinely dynamic.
+- **M1's JS targets were wrong, and the docs now say so.** `/privacy` ≤ 100 KB gz and `/` ≤ 150 KB gz were written before a build existed to measure. Summing the chunks every App Router route must download gives a **~145 KB gzip floor** (react-dom 71, RSC flight 36, router 13, shims 18) before any site code runs. `/privacy` is now 159 KB — 91 % framework. The targets in `MOBILE-STRATEGY-2026-11.md` §6.6 and §11 are annotated with what was actually measured rather than quietly left standing.
+- **`framer-motion` is still on the homepage.** The shell is framer-free, but ~40 page-level components in the nine chapters still use `whileInView`. That is ~79 KB gz on a phone (`44iq6j42d2h4k.js` 39 KB runtime plus part of the 40 KB page chunk). It is deferred to **M1b** rather than half-done: converting some chapters and not others would ship two animation systems to the same page.
+- **Mobile grids are still one column.** `MovieTweetFeed`, `SocialFeed`, `Upcoming`, `FanWall`, `FanExperience`, `CollaboratorsNetwork`, `Awards`, `FanArtGallery` and `/gallery` are unchanged at 390 px. This is the main reason the mobile homepage only fell from 29.9 to 22.9 screens instead of to ~16 — after M1 the length is dominated by card density, not by chrome. It is Phase M2.
+- **AVIF pre-encoding and blur placeholders were skipped.** `next/image` with correct `sizes` already serves 13 KB where a 251 KB JPEG was being sent, so the manual pipeline would have duplicated work the optimizer does. `sizes` was added to the four `<Image>` calls that were missing it.
+- **Lighthouse performance stays at ~38 and is not a gate.** Headless Chrome rasterises the remaining WebGL headings through SwiftShader. The gates that are enforced are a11y/BP/SEO 100, CLS 0.000, and the resource budgets, all of which are real.
 

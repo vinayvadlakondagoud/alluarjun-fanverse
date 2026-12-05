@@ -255,7 +255,7 @@ function FeaturedVideo({ video, isInView }: { video: Video; isInView: boolean })
         <div className="p-6 md:p-8">
           <div className="flex items-center gap-3 mb-3">
             <YoutubeIcon size={14} />
-            <span className="font-mono text-[9px] tracking-[0.2em] text-smoke/40 uppercase">YouTube</span>
+            <span className="font-mono text-[9px] tracking-[0.2em] text-smoke/85 uppercase">YouTube</span>
             <span className="w-px h-3 bg-smoke/10" />
             <span className="font-mono text-[9px] tracking-[0.15em] text-gold/50">{video.year}</span>
             <span className="w-px h-3 bg-smoke/10" />
@@ -264,7 +264,7 @@ function FeaturedVideo({ video, isInView }: { video: Video; isInView: boolean })
           <h3 className="font-heading text-xl md:text-2xl tracking-wide uppercase text-ivory leading-tight">
             {video.title}
           </h3>
-          <p className="text-sm text-smoke/40 mt-2 font-body leading-relaxed max-w-2xl">
+          <p className="text-sm text-smoke/85 mt-2 font-body leading-relaxed max-w-2xl">
             {video.description}
           </p>
         </div>
@@ -371,12 +371,12 @@ function VideoCard({ video, index, isInView }: { video: Video; index: number; is
         {/* Info */}
         <div className="p-4">
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="font-mono text-[8px] tracking-[0.15em] text-smoke/30">{video.year}</span>
+            <span className="font-mono text-[8px] tracking-[0.15em] text-smoke/75">{video.year}</span>
           </div>
           <h3 className="font-heading text-sm tracking-wide uppercase text-ivory group-hover:text-gold transition-colors duration-300 leading-tight line-clamp-2">
             {video.title}
           </h3>
-          <p className="text-[10px] text-smoke/30 mt-1.5 font-body leading-relaxed line-clamp-2">
+          <p className="text-[10px] text-smoke/75 mt-1.5 font-body leading-relaxed line-clamp-2">
             {video.description}
           </p>
         </div>
@@ -453,7 +453,7 @@ export default function SocialFeed() {
                 className={`flex items-center gap-2 px-5 py-2.5 text-[10px] font-mono tracking-[0.15em] uppercase border transition-all duration-300 ${
                   activeCategory === cat
                     ? "border-gold bg-gold/10 text-gold glow-gold"
-                    : "border-charcoal text-smoke/40 hover:border-gold/20 hover:text-smoke"
+                    : "border-charcoal text-smoke/85 hover:border-gold/20 hover:text-smoke"
                 }`}
               >
                 <CatIcon size={12} />
@@ -506,7 +506,7 @@ export default function SocialFeed() {
             href="https://www.youtube.com/@alluarjunonline"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-3 px-6 py-3 border border-smoke/10 text-smoke/40 font-mono text-[11px] tracking-[0.2em] uppercase hover:border-red-500/30 hover:text-red-400 transition-all duration-500 group"
+            className="inline-flex items-center gap-3 px-6 py-3 border border-smoke/10 text-smoke/85 font-mono text-[11px] tracking-[0.2em] uppercase hover:border-red-500/30 hover:text-red-400 transition-all duration-500 group"
           >
             <YoutubeIcon size={14} />
             YouTube Channel

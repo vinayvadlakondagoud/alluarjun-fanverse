@@ -51,7 +51,7 @@ export default function CounterBlock({
           <div className="w-full h-full rounded-full bg-gold/5 blur-xl" />
         </div>
       </div>
-      <span className="font-mono text-[9px] md:text-[10px] tracking-[0.25em] text-smoke/40 uppercase mt-2 block">
+      <span className="font-mono text-[9px] md:text-[10px] tracking-[0.25em] text-smoke/85 uppercase mt-2 block">
         {label}
       </span>
     </motion.div>

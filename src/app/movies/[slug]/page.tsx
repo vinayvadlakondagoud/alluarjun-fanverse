@@ -4,6 +4,13 @@ import { getMovieBySlug, movies, type MovieData } from "../data";
 import MoviePageClient from "./MoviePageClient";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 
+/**
+ * Only slugs built at build time exist. Without this, an unknown slug still
+ * rendered (and streamed) a shell before `notFound()` ran, so the server
+ * answered 200 with a "not found" body — a soft 404 that search engines index.
+ */
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return movies.map((m) => ({ slug: m.slug }));
 }
@@ -62,7 +69,7 @@ export default async function MoviePage({ params }: { params: Promise<{ slug: st
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildMovieJsonLd(movie, slug)) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildMovieJsonLd(movie, slug)).replace(/</g, "\\u003c") }}
       />
       <main id="main-content">
         <h1 className="sr-only">

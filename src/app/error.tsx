@@ -37,13 +37,13 @@ export default function ErrorBoundaryPage({
           Something <span className="text-gradient-gold">Broke</span>
         </h1>
 
-        <p className="font-body text-sm text-smoke/55 leading-relaxed mb-3">
+        <p className="font-body text-sm text-smoke/80 leading-relaxed mb-3">
           This section hit an error and stopped rendering. The rest of the site is
           still fine — you can retry, or head back home.
         </p>
 
         {error.digest && (
-          <p className="font-mono text-[10px] tracking-wider text-smoke/30 mb-8">
+          <p className="font-mono text-[10px] tracking-wider text-smoke/75 mb-8">
             ref: {error.digest}
           </p>
         )}
@@ -58,7 +58,7 @@ export default function ErrorBoundaryPage({
           </button>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 border border-charcoal text-smoke/50 font-mono text-[11px] tracking-[0.2em] uppercase hover:border-gold/20 hover:text-smoke transition-all duration-300"
+            className="inline-flex items-center gap-2 px-6 py-3 border border-charcoal text-smoke/75 font-mono text-[11px] tracking-[0.2em] uppercase hover:border-gold/20 hover:text-smoke transition-all duration-300"
           >
             <Home size={14} />
             Go Home

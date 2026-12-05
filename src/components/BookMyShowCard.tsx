@@ -80,13 +80,13 @@ export default function BookMyShowCard({
       >
         <div className="flex items-center gap-2.5 mb-3">
           <Ticket size={14} style={{ color: `${cs.primary}88` }} />
-          <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-smoke/50">BookMyShow</span>
+          <span className="font-mono text-[9px] tracking-[0.3em] uppercase text-smoke/75">BookMyShow</span>
         </div>
         <p className="font-heading text-sm tracking-wider uppercase text-ivory/70 flex items-center gap-2">
           <Clock size={13} style={{ color: `${cs.primary}aa` }} />
           Not Listed Yet
         </p>
-        <p className="text-[11px] text-smoke/45 leading-relaxed mt-2">
+        <p className="text-[11px] text-smoke/85 leading-relaxed mt-2">
           {data.note ?? "This film hasn't opened its BookMyShow page yet — it usually goes live closer to release."}
         </p>
       </div>
@@ -119,7 +119,7 @@ export default function BookMyShowCard({
             </span>
             <div>
               <p className="font-mono text-[9px] tracking-[0.3em] uppercase text-ivory/80">BookMyShow</p>
-              <p className="font-mono text-[7px] tracking-[0.2em] uppercase text-smoke/35">
+              <p className="font-mono text-[7px] tracking-[0.2em] uppercase text-smoke/80">
                 {data?.source === "live" ? "Live from BookMyShow" : "Modelled estimate"}
               </p>
             </div>
@@ -154,7 +154,7 @@ export default function BookMyShowCard({
             style={{ color: cs.primary, textShadow: `0 0 34px ${cs.primary}44` }}
           >
             {display === null ? (
-              <span className="inline-flex items-center gap-2 text-xl text-smoke/40">
+              <span className="inline-flex items-center gap-2 text-xl text-smoke/85">
                 <RefreshCw size={16} className="animate-spin" /> syncing…
               </span>
             ) : (
@@ -171,13 +171,13 @@ export default function BookMyShowCard({
             </motion.span>
           )}
         </div>
-        <p className="font-mono text-[8px] tracking-[0.25em] uppercase text-smoke/40 mt-2">
+        <p className="font-mono text-[8px] tracking-[0.25em] uppercase text-smoke/85 mt-2">
           {data?.source === "live" ? "fans marked interested" : "estimated interest"}
         </p>
 
         {data?.source === "projected" && (
           <p
-            className="text-[10px] text-smoke/45 leading-relaxed mt-3 border-t pt-3"
+            className="text-[10px] text-smoke/85 leading-relaxed mt-3 border-t pt-3"
             style={{ borderColor: `${cs.primary}14` }}
           >
             Modelled from the last observed count. BookMyShow was not reached for
@@ -186,7 +186,7 @@ export default function BookMyShowCard({
         )}
 
         {data?.note && !compact && (
-          <p className="text-[10px] text-smoke/45 leading-relaxed mt-3 border-t pt-3" style={{ borderColor: `${cs.primary}14` }}>
+          <p className="text-[10px] text-smoke/85 leading-relaxed mt-3 border-t pt-3" style={{ borderColor: `${cs.primary}14` }}>
             {data.note}
           </p>
         )}

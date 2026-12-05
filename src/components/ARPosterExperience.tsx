@@ -446,7 +446,7 @@ export default function ARPosterExperience() {
                             <p className="font-mono text-xs text-gold/60 tracking-wider mb-1">
                               YOUR ICON STAR MOMENT
                             </p>
-                            <p className="font-body text-sm text-smoke/50">
+                            <p className="font-body text-sm text-smoke/75">
                               Grant camera access to try on looks
                             </p>
                           </div>
@@ -469,10 +469,10 @@ export default function ARPosterExperience() {
                               <Sparkles className="h-5 w-5 text-gold/50" />
                             </motion.div>
                           </motion.div>
-                          <p className="font-mono text-xs text-smoke/60 tracking-wider uppercase mb-1">
+                          <p className="font-mono text-xs text-smoke/85 tracking-wider uppercase mb-1">
                             Position yourself in the center
                           </p>
-                          <p className="font-body text-sm text-smoke/40">
+                          <p className="font-body text-sm text-smoke/85">
                             Tap to capture your Icon Star moment
                           </p>
                         </>
@@ -541,7 +541,7 @@ export default function ARPosterExperience() {
                 transition={{ duration: 0.6, delay: 0.3 }}
                 className="mt-8"
               >
-                <p className="text-center font-mono text-[10px] uppercase tracking-[0.3em] text-smoke/50 mb-4">
+                <p className="text-center font-mono text-[10px] uppercase tracking-[0.3em] text-smoke/75 mb-4">
                   Choose Your Look
                 </p>
                 <div className="flex gap-3 overflow-x-auto pb-4 px-2 no-scrollbar justify-center">

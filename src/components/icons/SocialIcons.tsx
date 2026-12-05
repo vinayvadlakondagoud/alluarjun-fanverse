@@ -63,3 +63,14 @@ export const FacebookIcon = ({ size = 16 }: IconProps) => (
     <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
   </svg>
 );
+
+/**
+ * Platform → icon. Components that render `SOCIAL_PROFILES` use this instead
+ * of re-deriving the icon with `profile.platform === "Instagram" ? ... : ...`,
+ * which is how the three copies drifted apart in the first place.
+ */
+export const SOCIAL_ICON_BY_PLATFORM = {
+  Instagram: InstagramIcon,
+  X: XIcon,
+  YouTube: YoutubeIcon,
+} as const;

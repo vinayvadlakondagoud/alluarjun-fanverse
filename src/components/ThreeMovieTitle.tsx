@@ -1,8 +1,11 @@
 "use client";
 
 import { useRef, useEffect, useState, useCallback, type ReactNode, type CSSProperties } from "react";
-import * as THREE from "three";
-import { buildLetter, H, LETTER_GAP } from "@/lib/glyphs";
+import type * as ThreeNS from "three";
+import { useMediaQuery, WEBGL_QUERY } from "@/lib/useMediaQuery";
+
+/* three.js (~149 KB gzip) and the glyph library are imported inside the effect,
+   after the mobile bail-out, so a phone never downloads them. */
 
 interface ThreeMovieTitleProps {
   /** Title text — supports A–Z glyph set + digits + spaces. */
@@ -15,15 +18,6 @@ interface ThreeMovieTitleProps {
   fallback: ReactNode;
   className?: string;
   heightClass?: string;
-}
-
-/** Shift a hex color's lightness — positive lightens, negative darkens. */
-function shade(hex: string, amt: number): string {
-  const c = new THREE.Color(hex);
-  const hsl = { h: 0, s: 0, l: 0 };
-  c.getHSL(hsl);
-  c.setHSL(hsl.h, Math.min(1, hsl.s * (amt > 0 ? 0.9 : 1.05)), Math.max(0.04, Math.min(0.92, hsl.l + amt)));
-  return `#${c.getHexString()}`;
 }
 
 /* Canvas bleed — the WebGL stage extends beyond the layout box so parallax-
@@ -59,6 +53,8 @@ export default function ThreeMovieTitle({
   const mouseRef = useRef({ x: 0, y: 0 });
   const cleanupRef = useRef<(() => void) | null>(null);
   const [ready, setReady] = useState(false);
+  /* Desktop only — see the note in ThreeHeading. */
+  const showWebGL = useMediaQuery(WEBGL_QUERY);
 
   const handleMouse = useCallback((e: React.MouseEvent) => {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -67,6 +63,7 @@ export default function ThreeMovieTitle({
   }, []);
 
   useEffect(() => {
+    if (!showWebGL) return;
     const canvas = canvasRef.current;
     const mount = mountRef.current;
     if (!canvas || !mount) return;
@@ -74,8 +71,26 @@ export default function ThreeMovieTitle({
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let disposed = false;
 
+    /* Phones get the CSS title. Same reasoning as ThreeHeading: the extrusion
+       is illegible at this size and iOS Safari caps live WebGL contexts. */
+    if (window.matchMedia("(max-width: 767px)").matches) return;
+
+    void (async () => {
     try {
-      let renderer: THREE.WebGLRenderer;
+      const THREE = await import("three");
+      const { buildLetter, H, LETTER_GAP } = await import("@/lib/glyphs");
+      if (disposed) return;
+
+      /** Shift a hex color's lightness — positive lightens, negative darkens. */
+      const shade = (hex: string, amt: number): string => {
+        const c = new THREE.Color(hex);
+        const hsl = { h: 0, s: 0, l: 0 };
+        c.getHSL(hsl);
+        c.setHSL(hsl.h, Math.min(1, hsl.s * (amt > 0 ? 0.9 : 1.05)), Math.max(0.04, Math.min(0.92, hsl.l + amt)));
+        return `#${c.getHexString()}`;
+      };
+
+      let renderer: ThreeNS.WebGLRenderer;
       try {
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
       } catch {
@@ -149,7 +164,7 @@ export default function ThreeMovieTitle({
 
       // Build the word.
       const wordGroup = new THREE.Group();
-      const letters: { g: THREE.Group; baseX: number }[] = [];
+      const letters: { g: ThreeNS.Group; baseX: number }[] = [];
       let x = 0;
       for (const ch of text.toUpperCase()) {
         if (ch === " ") { x += 1.0; continue; }
@@ -312,6 +327,7 @@ export default function ThreeMovieTitle({
       console.warn("ThreeMovieTitle WebGL init failed:", err);
       setReady(false);
     }
+    })();
 
     return () => {
       disposed = true;
@@ -319,7 +335,7 @@ export default function ThreeMovieTitle({
       cleanupRef.current?.();
       cleanupRef.current = null;
     };
-  }, [text, primary, secondary]);
+  }, [text, primary, secondary, showWebGL]);
 
   return (
     <div
@@ -334,11 +350,13 @@ export default function ThreeMovieTitle({
     >
       {/* Oversized canvas — bleeds past the layout box so tilted letters
           never clip; pointer-events-none keeps surrounding UI clickable. */}
-      <canvas
-        ref={canvasRef}
-        className="absolute max-w-none pointer-events-none"
-        style={bleedStyle}
-      />
+      {showWebGL && (
+        <canvas
+          ref={canvasRef}
+          className="absolute max-w-none pointer-events-none"
+          style={bleedStyle}
+        />
+      )}
       <div
         aria-hidden={ready}
         className={`absolute inset-0 flex items-center justify-center transition-opacity duration-700 ${

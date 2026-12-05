@@ -68,7 +68,7 @@ function GalleryCard({
           <span className="mb-1 inline-block rounded-full bg-gold/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-gold border border-gold/30">
             {image.category}
           </span>
-          <h3 className="font-mass text-lg text-ivory">{image.title}</h3>
+          <h2 className="font-mass text-lg text-ivory">{image.title}</h2>
           <p className="font-mono text-xs text-smoke">{image.caption} — {image.year}</p>
         </div>
 
@@ -246,6 +246,7 @@ export default function GalleryPage() {
                 alt={selectedImage.title}
                 width={1200}
                 height={800}
+                sizes="(min-width: 1024px) 60vw, 92vw"
                 className="max-h-[75vh] w-full rounded-lg object-contain"
               />
 
@@ -253,7 +254,7 @@ export default function GalleryPage() {
                 <span className="mb-2 inline-block rounded-full bg-gold/20 px-3 py-1 font-mono text-xs uppercase tracking-widest text-gold border border-gold/30">
                   {selectedImage.category}
                 </span>
-                <h3 className="font-mass text-2xl text-ivory">{selectedImage.title}</h3>
+                <h2 className="font-mass text-2xl text-ivory">{selectedImage.title}</h2>
                 <p className="mt-1 font-mono text-sm text-smoke">
                   {selectedImage.caption} — {selectedImage.year}
                 </p>

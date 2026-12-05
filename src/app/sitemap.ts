@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 import { STATIC_ROUTES } from "@/lib/nav";
 import { films } from "@/data/films";
+import { updates } from "@/data/updates";
 import { movies } from "@/app/movies/data";
 
 /**
@@ -67,5 +68,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [home, ...staticPages, ...projectPages, ...filmPages];
+  /**
+   * One URL per archived update. `lastModified` is the update's own date, not
+   * the build date — a rebuild should not tell crawlers that old reporting
+   * changed.
+   */
+  const updatePages = updates.map((update) => ({
+    url: `${SITE_URL}/fan-pulse/${update.slug}`,
+    lastModified: new Date(`${update.date}T00:00:00Z`),
+    changeFrequency: "yearly" as const,
+    priority: 0.6,
+  }));
+
+  return [home, ...staticPages, ...projectPages, ...filmPages, ...updatePages];
 }

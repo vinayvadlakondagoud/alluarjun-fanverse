@@ -116,10 +116,10 @@ function FanCard({
           <div className="flex-1 min-w-0">
             {/* Name + Timestamp */}
             <div className="flex items-center justify-between gap-2 mb-1">
-              <h4 className="font-heading text-sm tracking-wider text-ivory truncate">
+              <h3 className="font-heading text-sm tracking-wider text-ivory truncate">
                 {tribute.name}
-              </h4>
-              <span className="shrink-0 font-mono text-[8px] tracking-wider text-smoke/30 uppercase">
+              </h3>
+              <span className="shrink-0 font-mono text-[8px] tracking-wider text-smoke/75 uppercase">
                 {timeAgo(tribute.timestamp)}
               </span>
             </div>
@@ -127,7 +127,7 @@ function FanCard({
             {/* City — country is not collected, so it is not displayed */}
             <div className="flex items-center gap-1.5 mb-2.5">
               <MapPin size={9} className="text-gold/40 shrink-0" />
-              <span className="font-mono text-[9px] text-smoke/40">
+              <span className="font-mono text-[9px] text-smoke/85">
                 {tribute.city}
               </span>
             </div>
@@ -277,7 +277,7 @@ export default function FanWall() {
           <h1 className="font-mass text-4xl md:text-6xl lg:text-7xl tracking-wide uppercase text-ivory text-embossed">
             THE <span className="text-gradient-gold glow-gold-text">FAN</span> WALL
           </h1>
-          <p className="font-mono text-[9px] tracking-[0.25em] text-smoke/40 uppercase mt-4">
+          <p className="font-mono text-[9px] tracking-[0.25em] text-smoke/85 uppercase mt-4">
             Tributes saved on this device
           </p>
         </motion.div>
@@ -292,7 +292,7 @@ export default function FanWall() {
           >
             <div className="flex items-center gap-2 px-4 py-2 border border-gold/15 bg-charcoal/20">
               <Globe size={12} className="text-gold/50" />
-              <span className="font-mono text-[10px] tracking-wider text-smoke/50">
+              <span className="font-mono text-[10px] tracking-wider text-smoke/75">
                 <span className="text-gold font-bold">{stats.total}</span>{" "}
                 {stats.total === 1 ? "tribute" : "tributes"} saved in this browser
               </span>
@@ -314,10 +314,10 @@ export default function FanWall() {
             <div className="absolute -bottom-px -left-px w-5 h-5 border-b border-l border-gold/25" />
             <div className="absolute -bottom-px -right-px w-5 h-5 border-b border-r border-gold/25" />
 
-            <h3 className="font-heading text-lg tracking-[0.2em] text-ivory uppercase mb-1">
+            <h2 className="font-heading text-lg tracking-[0.2em] text-ivory uppercase mb-1">
               Drop Your Tribute
-            </h3>
-            <p className="font-mono text-[8px] tracking-[0.2em] text-smoke/30 uppercase mb-6">
+            </h2>
+            <p className="font-mono text-[8px] tracking-[0.2em] text-smoke/75 uppercase mb-6">
               Saved on this device only — nothing is uploaded
             </p>
 
@@ -325,7 +325,7 @@ export default function FanWall() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Name */}
                 <div>
-                  <label className="font-mono text-[9px] tracking-[0.15em] text-smoke/40 uppercase mb-1.5 block">
+                  <label className="font-mono text-[9px] tracking-[0.15em] text-smoke/85 uppercase mb-1.5 block">
                     Your Name
                   </label>
                   <input
@@ -333,14 +333,14 @@ export default function FanWall() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Your name"
-                    className="w-full bg-obsidian/60 border border-charcoal/80 px-3 py-2.5 text-sm text-ivory/80 font-body placeholder:text-smoke/20 focus:outline-none focus:border-gold/40 transition-colors duration-300"
+                    className="w-full bg-obsidian/60 border border-charcoal/80 px-3 py-2.5 text-sm text-ivory/80 font-body placeholder:text-smoke/85 focus:outline-none focus:border-gold/40 transition-colors duration-300"
                     maxLength={50}
                     required
                   />
                 </div>
                 {/* City */}
                 <div>
-                  <label className="font-mono text-[9px] tracking-[0.15em] text-smoke/40 uppercase mb-1.5 block">
+                  <label className="font-mono text-[9px] tracking-[0.15em] text-smoke/85 uppercase mb-1.5 block">
                     Your City
                   </label>
                   <input
@@ -348,7 +348,7 @@ export default function FanWall() {
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="e.g. Hyderabad"
-                    className="w-full bg-obsidian/60 border border-charcoal/80 px-3 py-2.5 text-sm text-ivory/80 font-body placeholder:text-smoke/20 focus:outline-none focus:border-gold/40 transition-colors duration-300"
+                    className="w-full bg-obsidian/60 border border-charcoal/80 px-3 py-2.5 text-sm text-ivory/80 font-body placeholder:text-smoke/85 focus:outline-none focus:border-gold/40 transition-colors duration-300"
                     maxLength={40}
                     required
                   />
@@ -357,7 +357,7 @@ export default function FanWall() {
 
               {/* Message */}
               <div>
-                <label className="font-mono text-[9px] tracking-[0.15em] text-smoke/40 uppercase mb-1.5 block">
+                <label className="font-mono text-[9px] tracking-[0.15em] text-smoke/85 uppercase mb-1.5 block">
                   Your Message
                 </label>
                 <textarea
@@ -365,7 +365,7 @@ export default function FanWall() {
                   onChange={(e) => setMessage(e.target.value.slice(0, 280))}
                   placeholder="Write your tribute to the Icon Star..."
                   rows={3}
-                  className="w-full bg-obsidian/60 border border-charcoal/80 px-3 py-2.5 text-sm text-ivory/80 font-body placeholder:text-smoke/20 focus:outline-none focus:border-gold/40 transition-colors duration-300 resize-none"
+                  className="w-full bg-obsidian/60 border border-charcoal/80 px-3 py-2.5 text-sm text-ivory/80 font-body placeholder:text-smoke/85 focus:outline-none focus:border-gold/40 transition-colors duration-300 resize-none"
                   required
                 />
                 <div className="flex justify-end mt-1">
@@ -375,7 +375,7 @@ export default function FanWall() {
                         ? "text-ember"
                         : message.length > 200
                         ? "text-gold/60"
-                        : "text-smoke/25"
+                        : "text-smoke/85"
                     }`}
                   >
                     {message.length}/280
@@ -386,7 +386,7 @@ export default function FanWall() {
               {/* Language + Submit */}
               <div className="flex items-end gap-4">
                 <div className="relative flex-1 sm:flex-initial">
-                  <label className="font-mono text-[9px] tracking-[0.15em] text-smoke/40 uppercase mb-1.5 block">
+                  <label className="font-mono text-[9px] tracking-[0.15em] text-smoke/85 uppercase mb-1.5 block">
                     Language
                   </label>
                   <button
@@ -397,7 +397,7 @@ export default function FanWall() {
                     <span>{language}</span>
                     <ChevronDown
                       size={12}
-                      className={`text-smoke/40 transition-transform duration-200 ${
+                      className={`text-smoke/85 transition-transform duration-200 ${
                         langDropdownOpen ? "rotate-180" : ""
                       }`}
                     />
@@ -422,7 +422,7 @@ export default function FanWall() {
                             className={`w-full text-left px-3 py-2 text-sm font-body transition-colors duration-150 ${
                               lang === language
                                 ? "text-gold bg-gold/10"
-                                : "text-smoke/50 hover:text-ivory hover:bg-charcoal/30"
+                                : "text-smoke/75 hover:text-ivory hover:bg-charcoal/30"
                             }`}
                           >
                             {lang}
@@ -456,19 +456,19 @@ export default function FanWall() {
           <div className="relative flex-1">
             <Search
               size={13}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-smoke/30"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-smoke/75"
             />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by name or city..."
-              className="w-full bg-charcoal/20 border border-charcoal/60 pl-9 pr-3 py-2.5 text-sm text-ivory/70 font-body placeholder:text-smoke/25 focus:outline-none focus:border-gold/30 transition-colors duration-300"
+              className="w-full bg-charcoal/20 border border-charcoal/60 pl-9 pr-3 py-2.5 text-sm text-ivory/70 font-body placeholder:text-smoke/85 focus:outline-none focus:border-gold/30 transition-colors duration-300"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-smoke/30 hover:text-gold transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-smoke/75 hover:text-gold transition-colors"
               >
                 <X size={12} />
               </button>
@@ -484,7 +484,7 @@ export default function FanWall() {
                 className={`shrink-0 px-3 py-1.5 font-mono text-[9px] tracking-wider uppercase border transition-all duration-300 ${
                   filterLanguage === lang
                     ? "bg-gold/15 border-gold/40 text-gold"
-                    : "bg-transparent border-charcoal/50 text-smoke/35 hover:border-gold/20 hover:text-smoke/60"
+                    : "bg-transparent border-charcoal/50 text-smoke/80 hover:border-gold/20 hover:text-smoke/85"
                 }`}
               >
                 {lang}
@@ -519,7 +519,7 @@ export default function FanWall() {
             <p className="font-heading text-base tracking-[0.15em] text-ivory/80 uppercase">
               {tributes.length === 0 ? "The wall is empty" : "No matching tributes"}
             </p>
-            <p className="font-body text-[13px] text-smoke/50 leading-relaxed max-w-sm mx-auto mt-3">
+            <p className="font-body text-[13px] text-smoke/75 leading-relaxed max-w-sm mx-auto mt-3">
               {tributes.length === 0
                 ? "Be the first to leave one. Your tribute is stored in this browser only — nothing is uploaded or shared."
                 : "Try a different name, city or language filter."}

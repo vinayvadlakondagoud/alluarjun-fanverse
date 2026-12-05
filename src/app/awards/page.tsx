@@ -82,7 +82,7 @@ export default function AwardsPage() {
                 <span className="font-mass text-4xl md:text-5xl text-gradient-gold glow-gold-text leading-none block">
                   {stat.value}
                 </span>
-                <span className="font-mono text-[9px] tracking-[0.3em] text-smoke/40 uppercase mt-3 block">
+                <span className="font-mono text-[9px] tracking-[0.3em] text-smoke/85 uppercase mt-3 block">
                   {stat.label}
                 </span>
               </motion.div>
@@ -141,7 +141,7 @@ export default function AwardsPage() {
                     <span className="text-ivory/80">{NATIONAL_AWARD.film}</span>
                     <span className="font-mono text-[10px] text-gold/50 ml-2">({NATIONAL_AWARD.year})</span>
                   </p>
-                  <p className="mt-2 font-body text-xs text-smoke/50 leading-relaxed max-w-md">
+                  <p className="mt-2 font-body text-xs text-smoke/75 leading-relaxed max-w-md">
                     {NATIONAL_AWARD.detail}
                   </p>
                 </div>
@@ -151,7 +151,7 @@ export default function AwardsPage() {
                   <span className="font-mass text-6xl md:text-7xl text-gradient-gold glow-gold-text leading-none block">
                     01
                   </span>
-                  <span className="font-mono text-[9px] tracking-[0.3em] text-smoke/40 uppercase mt-2 block">
+                  <span className="font-mono text-[9px] tracking-[0.3em] text-smoke/85 uppercase mt-2 block">
                     Historic Win
                   </span>
                 </div>
@@ -208,7 +208,7 @@ export default function AwardsPage() {
                             <h3 className="font-heading text-base md:text-lg tracking-wide uppercase text-ivory group-hover:text-gold transition-colors leading-tight">
                               {item.category}
                             </h3>
-                            <span className="font-mono text-[8px] tracking-[0.25em] text-smoke/35 uppercase mt-1 block">
+                            <span className="font-mono text-[8px] tracking-[0.25em] text-smoke/80 uppercase mt-1 block">
                               {item.tier}
                             </span>
                           </div>
@@ -234,7 +234,7 @@ export default function AwardsPage() {
                             />
                             <span className="text-[11px] text-ivory/75 leading-relaxed">
                               {award.title}
-                              <span className="text-smoke/45">
+                              <span className="text-smoke/85">
                                 {" — "}{award.detail}
                               </span>
                             </span>
@@ -268,7 +268,7 @@ export default function AwardsPage() {
             <p className="font-mass text-4xl text-gradient-gold glow-gold-text leading-none">
               50+
             </p>
-            <p className="font-mono text-[9px] tracking-[0.3em] text-smoke/40 uppercase mt-3">
+            <p className="font-mono text-[9px] tracking-[0.3em] text-smoke/85 uppercase mt-3">
               Awards &amp; counting
             </p>
             <p className="font-display italic text-xs text-gold/45 mt-3 max-w-[200px]">

@@ -164,7 +164,7 @@ const statusConfig: Record<string, { icon: typeof Clock; color: string; bg: stri
   "Confirmed": { icon: CheckCircle2, color: "text-emerald-400", bg: "bg-emerald-400/10 border-emerald-400/30", label: "Confirmed" },
   "In Production": { icon: Clock, color: "text-gold", bg: "bg-gold/10 border-gold/30", label: "In Production" },
   "Announced": { icon: AlertCircle, color: "text-sky-400", bg: "bg-sky-400/10 border-sky-400/30", label: "Announced" },
-  "Rumored": { icon: HelpCircle, color: "text-smoke/50", bg: "bg-smoke/5 border-smoke/20", label: "Rumored" },
+  "Rumored": { icon: HelpCircle, color: "text-smoke/75", bg: "bg-smoke/5 border-smoke/20", label: "Rumored" },
 };
 
 /* ── Live update ticker — newest drops across all projects ─────────────── */
@@ -199,7 +199,7 @@ function LiveTicker() {
             <span className="font-mass text-[10px] tracking-[0.15em] px-2 py-0.5" style={{ color: it.accent, border: `1px solid ${it.accent}44`, background: `${it.accent}0d` }}>
               {it.tag}
             </span>
-            <span className="font-mono text-[10px] text-smoke/60 tracking-wide">{it.text}</span>
+            <span className="font-mono text-[10px] text-smoke/85 tracking-wide">{it.text}</span>
             <span className="text-gold/20">◆</span>
           </span>
         ))}
@@ -255,7 +255,7 @@ function BmsChip({ slug, active }: { slug: string; active: boolean }) {
 
   if (!state.listed || state.interested === null) {
     return (
-      <span className="flex items-center gap-1.5 font-mono text-[8px] tracking-[0.2em] uppercase text-smoke/35">
+      <span className="flex items-center gap-1.5 font-mono text-[8px] tracking-[0.2em] uppercase text-smoke/80">
         <Clock size={9} />
         BMS listing awaited
       </span>
@@ -278,7 +278,7 @@ function BmsChip({ slug, active }: { slug: string; active: boolean }) {
       >
         {state.interested.toLocaleString("en-IN")}
       </motion.span>
-      <span className="font-mono text-[7px] tracking-[0.2em] uppercase text-smoke/35">
+      <span className="font-mono text-[7px] tracking-[0.2em] uppercase text-smoke/80">
         {state.source === "live" ? "interested · BMS" : "est. interest · BMS"}
       </span>
     </span>
@@ -306,7 +306,7 @@ function JourneyDots({ movie }: { movie: MovieData | undefined }) {
           />
         </span>
       ))}
-      <span className="font-mono text-[7px] tracking-[0.2em] uppercase text-smoke/30 ml-1.5">
+      <span className="font-mono text-[7px] tracking-[0.2em] uppercase text-smoke/75 ml-1.5">
         {movie.milestones.filter((m) => m.status === "released").length}/{movie.milestones.length} revealed
       </span>
     </div>
@@ -482,7 +482,7 @@ export default function Upcoming() {
                           <StatusIcon size={10} className={cfg.color} />
                           <span className={cfg.color}>{cfg.label}</span>
                         </span>
-                        <span className="font-mono text-[8px] text-smoke/25 tracking-wider">
+                        <span className="font-mono text-[8px] text-smoke/85 tracking-wider">
                           Verified: {p.lastVerified}
                         </span>
                       </div>
@@ -507,7 +507,7 @@ export default function Upcoming() {
                     )}
 
                     {/* Director + budget */}
-                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-smoke/40 font-mono mb-3">
+                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-smoke/85 font-mono mb-3">
                       <span>Dir: <span className="text-ivory/60">{p.director}</span></span>
                       {/* <span className="text-gold/40">{p.budget}</span> */}
                     </div>
@@ -526,11 +526,11 @@ export default function Upcoming() {
                     <button
                       onClick={() => setExpanded(isExpanded ? null : i)}
                       aria-expanded={isExpanded}
-                      className="flex items-center gap-1 text-[9px] font-mono tracking-wider text-smoke/30 hover:text-gold/50 transition-colors uppercase mb-2"
+                      className="inline-flex min-h-11 items-center gap-1.5 text-[11px] font-mono tracking-wider text-smoke/75 hover:text-gold transition-colors uppercase mb-1"
                     >
                       <span>{isExpanded ? "Hide Details" : "Key Details"}</span>
                       <motion.span animate={{ rotate: isExpanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                        <ChevronDown size={10} />
+                        <ChevronDown size={12} />
                       </motion.span>
                     </button>
 
@@ -544,7 +544,7 @@ export default function Upcoming() {
                           className="overflow-hidden mb-3"
                         >
                           {p.keyDetails.map((d) => (
-                            <li key={d} className="text-[10px] text-smoke/40 font-mono pl-3 relative before:content-['—'] before:absolute before:left-0 before:text-gold/20 py-0.5">
+                            <li key={d} className="text-[10px] text-smoke/85 font-mono pl-3 relative before:content-['—'] before:absolute before:left-0 before:text-gold/20 py-0.5">
                               {d}
                             </li>
                           ))}
@@ -553,7 +553,7 @@ export default function Upcoming() {
                     </AnimatePresence>
 
                     {/* Full note */}
-                    <p className="text-sm text-smoke/50 leading-relaxed font-body border-t border-charcoal pt-5 mt-4 mb-5">
+                    <p className="text-sm text-smoke/75 leading-relaxed font-body border-t border-charcoal pt-5 mt-4 mb-5">
                       {p.note}
                     </p>
 

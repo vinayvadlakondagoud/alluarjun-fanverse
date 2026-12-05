@@ -1,8 +1,7 @@
-"use client";
+﻿"use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
-import { ArrowLeft, Home } from "lucide-react";
+import { ArrowLeftIcon, HomeIcon } from "@/components/icons/UiIcons";
 
 export default function NotFound() {
   return (
@@ -16,12 +15,7 @@ export default function NotFound() {
         <span className="font-mass text-[25vw] text-ivory/[0.02] leading-none">404</span>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 text-center px-6 max-w-lg"
-      >
+      <div className="aa-fade-up relative z-10 text-center px-6 max-w-lg">
         {/* Gold accent line */}
         <div className="w-16 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent mx-auto mb-8" />
 
@@ -37,7 +31,7 @@ export default function NotFound() {
           Page Not Found
         </p>
 
-        <p className="font-body text-smoke/50 text-sm leading-relaxed mb-10">
+        <p className="font-body text-smoke/75 text-sm leading-relaxed mb-10">
           The page you&apos;re looking for doesn&apos;t exist or has been moved.
           <br />
           Let&apos;s get you back to the Icon Star&apos;s world.
@@ -48,14 +42,14 @@ export default function NotFound() {
             href="/"
             className="inline-flex items-center gap-2 px-6 py-3 border border-gold/30 text-gold/80 font-mono text-[11px] tracking-[0.2em] uppercase hover:border-gold/50 hover:text-gold hover:bg-gold/5 transition-all duration-300"
           >
-            <Home size={14} />
+            <HomeIcon size={14} />
             Go Home
           </Link>
           <button
             onClick={() => window.history.back()}
-            className="inline-flex items-center gap-2 px-6 py-3 border border-charcoal text-smoke/50 font-mono text-[11px] tracking-[0.2em] uppercase hover:border-gold/20 hover:text-smoke transition-all duration-300"
+            className="inline-flex items-center gap-2 px-6 py-3 border border-charcoal text-smoke/75 font-mono text-[11px] tracking-[0.2em] uppercase hover:border-gold/20 hover:text-smoke transition-all duration-300"
           >
-            <ArrowLeft size={14} />
+            <ArrowLeftIcon size={14} />
             Go Back
           </button>
         </div>
@@ -63,7 +57,7 @@ export default function NotFound() {
         {/* Decorative corners */}
         <div className="absolute -top-4 -left-4 w-8 h-8 border-t border-l border-gold/15" />
         <div className="absolute -bottom-4 -right-4 w-8 h-8 border-b border-r border-gold/15" />
-      </motion.div>
+      </div>
     </div>
   );
 }

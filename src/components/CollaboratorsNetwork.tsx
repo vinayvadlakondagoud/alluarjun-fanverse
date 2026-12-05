@@ -203,7 +203,7 @@ export default function CollaboratorsNetwork() {
               </h2>
             }
           />
-          <p className="font-mono text-[9px] tracking-[0.25em] text-smoke/40 uppercase mt-4">
+          <p className="font-mono text-[9px] tracking-[0.25em] text-smoke/85 uppercase mt-4">
             Every hand that shaped the legend — directors to composers, co-stars to craft
           </p>
         </motion.div>
@@ -250,11 +250,11 @@ export default function CollaboratorsNetwork() {
                     {person.films.length} {person.films.length === 1 ? "film" : "films"} together
                   </p>
                   {person.note && (
-                    <p className="text-[11px] leading-relaxed text-smoke/60 italic mb-3">{person.note}</p>
+                    <p className="text-[11px] leading-relaxed text-smoke/85 italic mb-3">{person.note}</p>
                   )}
                   <div className="flex flex-wrap gap-1.5">
                     {person.films.map((film) => (
-                      <span key={film} className="font-mono text-[8px] text-smoke/50 bg-charcoal/60 border border-charcoal px-2 py-0.5 rounded-sm">
+                      <span key={film} className="font-mono text-[8px] text-smoke/75 bg-charcoal/60 border border-charcoal px-2 py-0.5 rounded-sm">
                         {film}
                       </span>
                     ))}
@@ -302,7 +302,7 @@ export default function CollaboratorsNetwork() {
           ].map((s) => (
             <div key={s.label} className="text-center">
               <span className="font-mass text-2xl text-gradient-gold">{s.n}</span>
-              <span className="block font-mono text-[8px] tracking-[0.25em] text-smoke/40 uppercase mt-1">{s.label}</span>
+              <span className="block font-mono text-[8px] tracking-[0.25em] text-smoke/85 uppercase mt-1">{s.label}</span>
             </div>
           ))}
         </motion.div>
@@ -337,13 +337,13 @@ function CollaboratorGroup({
         {group.icon}
         <h3 className="font-heading text-sm tracking-[0.25em] text-ivory/70 uppercase">{group.title}</h3>
         <span className="flex-1 h-px bg-charcoal" />
-        <span className="font-mono text-[9px] text-smoke/30">{String(sorted.length).padStart(2, "0")}</span>
+        <span className="font-mono text-[9px] text-smoke/75">{String(sorted.length).padStart(2, "0")}</span>
         <ChevronDown
           size={14}
-          className={`text-smoke/30 transition-transform duration-300 md:hidden ${expanded ? "rotate-180" : ""}`}
+          className={`text-smoke/75 transition-transform duration-300 md:hidden ${expanded ? "rotate-180" : ""}`}
         />
       </button>
-      <p className="font-mono text-[8px] tracking-[0.2em] text-smoke/30 uppercase mb-6 ml-7">{group.sub}</p>
+      <p className="font-mono text-[8px] tracking-[0.2em] text-smoke/75 uppercase mb-6 ml-7">{group.sub}</p>
 
       <AnimatePresence initial={false}>
         {showGrid && (
@@ -380,14 +380,14 @@ function CollaboratorGroup({
                     </div>
 
                     {person.note && (
-                      <p className="text-[10px] leading-relaxed text-smoke/50 italic mb-2">{person.note}</p>
+                      <p className="text-[10px] leading-relaxed text-smoke/75 italic mb-2">{person.note}</p>
                     )}
 
                     <div className="flex flex-wrap gap-1.5">
                       {person.films.map((film) => (
                         <span
                           key={film}
-                          className="font-mono text-[8px] text-smoke/40 bg-charcoal/50 px-2 py-0.5 rounded-sm"
+                          className="font-mono text-[8px] text-smoke/85 bg-charcoal/50 px-2 py-0.5 rounded-sm"
                         >
                           {film}
                         </span>

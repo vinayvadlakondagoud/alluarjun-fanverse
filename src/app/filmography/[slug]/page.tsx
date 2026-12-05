@@ -4,6 +4,13 @@ import type { Metadata } from "next";
 import FilmDetailClient from "./FilmDetailClient";
 import { SITE_NAME } from "@/lib/site";
 
+/**
+ * Only slugs built at build time exist. Without this, an unknown slug still
+ * rendered (and streamed) a shell before `notFound()` ran, so the server
+ * answered 200 with a "not found" body — a soft 404 that search engines index.
+ */
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return films.map((film) => ({
     slug: film.slug,

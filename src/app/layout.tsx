@@ -1,15 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Anton } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import CustomCursor from "@/components/CustomCursor";
-import CursorGlow from "@/components/CursorGlow";
-import GoldScanline from "@/components/GoldScanline";
 import Preloader from "@/components/Preloader";
 import MobileSidebar from "@/components/MobileSidebar";
-import SectionNav from "@/components/SectionNav";
-import MotionProvider from "@/components/MotionProvider";
+import DesktopChrome from "@/components/DesktopChrome";
 import PageTransition from "@/components/PageTransition";
 import WebVitals from "@/components/WebVitals";
 import {
@@ -19,24 +15,35 @@ import {
   SITE_DESCRIPTION,
   SITE_DESCRIPTION_SHORT,
 } from "@/lib/site";
+import { SOCIAL_URLS } from "@/lib/social";
 
-const inter = Inter({
+/**
+ * Self-hosted latin subsets, not `next/font/google`.
+ *
+ * `next/font/google` emits a `@font-face` for every unicode-range subset the
+ * family ships — seven for Inter, three for Anton. Only the latin ones are
+ * preloaded, but the rest are still available to the font matcher, and the
+ * rupee sign (`₹`, U+20B9) sits in latin-ext's `U+20AD–20C0` block. Six `₹`
+ * glyphs rendered in Inter or Anton therefore pulled 106 KB gzip of
+ * Cyrillic/Greek/Vietnamese/Latin-Extended glyphs the site never uses.
+ *
+ * These two files are the latin subsets themselves (~60 KB total). With no
+ * `unicode-range` declared, `₹` resolves inside the family, finds no glyph,
+ * and falls through to `system-ui` in the stack below — which is exactly what
+ * the other 58 rupee signs on the site already do, so nothing changes visually.
+ */
+const inter = localFont({
+  src: "../fonts/inter-latin-var.woff2",
   variable: "--font-body",
-  subsets: ["latin"],
   display: "swap",
+  weight: "100 900",
 });
 
-const anton = Anton({
+const anton = localFont({
+  src: "../fonts/anton-latin-400.woff2",
   variable: "--font-mass",
-  subsets: ["latin"],
   display: "swap",
   weight: "400",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -106,7 +113,7 @@ const jsonLd = {
     "Filmfare Award for Best Actor – Telugu",
   ],
   url: SITE_URL,
-  sameAs: ["https://www.instagram.com/alluarjunofficial/"],
+  sameAs: SOCIAL_URLS,
 };
 
 export default function RootLayout({
@@ -118,12 +125,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${anton.variable} ${jetbrainsMono.variable} antialiased`}
+      className={`${inter.variable} ${anton.variable} antialiased`}
     >
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       </head>
       <body className="min-h-screen bg-obsidian text-ivory film-grain">
@@ -134,13 +141,10 @@ export default function RootLayout({
           Skip to content
         </a>
         <Preloader />
-        <CustomCursor />
-        <CursorGlow />
-        <GoldScanline />
+        <DesktopChrome />
         <MobileSidebar />
-        <SectionNav />
         <Navbar />
-        <MotionProvider><PageTransition>{children}</PageTransition></MotionProvider>
+        <PageTransition>{children}</PageTransition>
         <Footer />
         <WebVitals />
       </body>

@@ -14,28 +14,64 @@ interface ChapterKickerProps {
   ghost?: string;
   /** Tone of the kicker accent — gold (default) or crimson (Pushpa) */
   tone?: "gold" | "crimson";
+  /**
+   * Width of the section's own content column. The kicker is a margin note in
+   * the chapter's grid, so it has to sit on the same left edge as the heading
+   * underneath it. Getting this wrong was the source of the page's most
+   * visible misalignment (a 16px kicker over a 24px container).
+   */
+  width?: "wide" | "7xl" | "6xl" | "5xl" | "4xl";
+  /** Render in the document flow instead of pinned to the section's top edge. */
+  inline?: boolean;
 }
+
+const WIDTHS: Record<NonNullable<ChapterKickerProps["width"]>, string> = {
+  wide: "max-w-[1400px]",
+  "7xl": "max-w-7xl",
+  "6xl": "max-w-6xl",
+  "5xl": "max-w-5xl",
+  "4xl": "max-w-4xl",
+};
 
 /**
  * Chapter-based narrative marker — the cinematic "Chapter 01 — The Arrival"
  * kicker from premium tribute sites, paired with a giant ghost numeral
- * bleeding off the section edge. Rendered absolutely; parents must be
- * `relative` and (ideally) `overflow-hidden`.
+ * bleeding off the section edge.
+ *
+ * Pinned absolutely by default, inside a container that matches the section's
+ * content width, so the kicker, the heading and the body copy all share one
+ * left edge at every breakpoint. `inline` drops it into normal flow for the
+ * hero, where it belongs to the centred title stack rather than the section
+ * chrome.
  */
 export default function ChapterKicker({
   chapter,
   title,
   ghost,
   tone = "gold",
+  width = "7xl",
+  inline = false,
 }: ChapterKickerProps) {
-  const accent =
-    tone === "crimson" ? "text-crimson/60" : "text-gold/55";
-  const bar =
-    tone === "crimson" ? "bg-crimson/40" : "bg-gold/30";
+  const accent = tone === "crimson" ? "text-crimson/60" : "text-gold/55";
+  const bar = tone === "crimson" ? "bg-crimson/40" : "bg-gold/30";
   const stroke =
     tone === "crimson"
       ? "[-webkit-text-stroke:1px_rgba(220,20,60,0.09)]"
       : "[-webkit-text-stroke:1px_rgba(212,168,67,0.08)]";
+
+  const row = (
+    <div className={`flex items-center gap-3 ${inline ? "justify-center" : ""}`}>
+      <span
+        className={`font-mono text-[8px] md:text-[10px] tracking-[0.4em] uppercase ${accent}`}
+      >
+        {chapter ? `Chapter ${chapter}` : "More"}
+      </span>
+      <span className={`w-6 md:w-10 h-px ${bar}`} />
+      <span className="font-display italic text-[11px] md:text-sm text-ivory/35">
+        {title}
+      </span>
+    </div>
+  );
 
   return (
     <>
@@ -57,25 +93,31 @@ export default function ChapterKicker({
         </motion.div>
       )}
 
-      {/* Kicker — top-left, above the section's own header */}
-      <motion.div
-        aria-hidden="true"
-        initial={{ opacity: 0, y: -8 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-none absolute top-[76px] left-4 lg:top-9 lg:left-10 z-20 flex items-center gap-3"
-      >
-        <span
-          className={`font-mono text-[8px] md:text-[10px] tracking-[0.4em] uppercase ${accent}`}
+      {inline ? (
+        <motion.div
+          aria-hidden="true"
+          initial={{ opacity: 0, y: -8 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-20 mb-5 md:mb-7"
         >
-          {chapter ? `Chapter ${chapter}` : "More"}
-        </span>
-        <span className={`w-6 md:w-10 h-px ${bar}`} />
-        <span className="font-display italic text-[11px] md:text-sm text-ivory/35">
-          {title}
-        </span>
-      </motion.div>
+          {row}
+        </motion.div>
+      ) : (
+        <motion.div
+          aria-hidden="true"
+          initial={{ opacity: 0, y: -8 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="pointer-events-none absolute inset-x-0 top-5 md:top-7 z-20"
+        >
+          <div className={`mx-auto ${WIDTHS[width]} px-6 lg:px-10`}>
+            {row}
+          </div>
+        </motion.div>
+      )}
     </>
   );
 }

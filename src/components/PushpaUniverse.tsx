@@ -85,7 +85,7 @@ export default function PushpaUniverse() {
           "linear-gradient(180deg, #0A0A0C 0%, #1a0a05 30%, #2a0f08 60%, #0A0A0C 100%)",
       }}
     >
-      <ChapterKicker title="The Universe" ghost="2" tone="crimson" />
+      <ChapterKicker title="The Universe" ghost="2" tone="crimson" width="6xl" />
       {/* Ember particles overlay */}
       <div className="absolute inset-0 pointer-events-none">
         {particles.map((p, i) => (
@@ -216,7 +216,7 @@ export default function PushpaUniverse() {
                         {item.subtitle}
                       </p>
 
-                      <p className="text-smoke/55 text-sm leading-relaxed mb-4">
+                      <p className="text-smoke/80 text-sm leading-relaxed mb-4">
                         {item.description}
                       </p>
 
@@ -232,7 +232,7 @@ export default function PushpaUniverse() {
                         <span
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[9px] font-mono tracking-wider uppercase border ${
                             isUpcoming
-                              ? "border-smoke/20 bg-smoke/5 text-smoke/50"
+                              ? "border-smoke/20 bg-smoke/5 text-smoke/75"
                               : "border-red-500/30 bg-red-500/10 text-red-300/80"
                           }`}
                         >

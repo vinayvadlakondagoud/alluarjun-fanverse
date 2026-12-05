@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
+import Image from "next/image";
 import { Play } from "lucide-react";
 
 /**
@@ -56,11 +57,17 @@ export default function InlineYouTube({
             aria-label={`Play ${title}`}
           >
             {imgOk ? (
-              <img
+              /* Routed through next/image: YouTube's maxresdefault is a
+                 1280×720 JPEG that weighs ~250 KB. As a raw <img> a phone
+                 downloaded all of it for a 330px-wide facade. The optimizer
+                 serves a right-sized AVIF/WebP instead (~25 KB at 390px). */
+              <Image
                 src={`https://img.youtube.com/vi/${youtubeId}/maxresdefault.jpg`}
                 alt={title}
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 onError={() => setImgOk(false)}
-                className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-[1.04] transition-all duration-700"
+                className="object-cover opacity-80 group-hover:opacity-100 group-hover:scale-[1.04] transition-all duration-700"
               />
             ) : (
               <div

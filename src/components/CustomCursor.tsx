@@ -1,92 +1,77 @@
 "use client";
 
-import { motion, useMotionValue, useSpring } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+/**
+ * Desktop-only cursor. Loaded through `DesktopChrome`, so it is never part of
+ * the initial bundle and never downloaded by a phone.
+ *
+ * Previously driven by four framer-motion springs. Two transforms per
+ * `mousemove` plus a CSS transition on the trail do the same job without a
+ * per-frame JS loop or the framer runtime.
+ */
 export default function CustomCursor() {
-  const [isVisible, setIsVisible] = useState(false);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const trailRef = useRef<HTMLDivElement>(null);
   const [isHovering, setIsHovering] = useState(false);
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
-  const [prefersReduced, setPrefersReduced] = useState(false);
-  const cursorX = useMotionValue(0);
-  const cursorY = useMotionValue(0);
-  const springX = useSpring(cursorX, { stiffness: 500, damping: 30 });
-  const springY = useSpring(cursorY, { stiffness: 500, damping: 30 });
-  const trailX = useSpring(cursorX, { stiffness: 150, damping: 20 });
-  const trailY = useSpring(cursorY, { stiffness: 150, damping: 20 });
+  const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const checkTouch = () => {
-      setIsTouchDevice(
-        "ontouchstart" in window ||
-        navigator.maxTouchPoints > 0 ||
-        window.matchMedia("(pointer: coarse)").matches
-      );
-    };
-    checkTouch();
-    window.addEventListener("resize", checkTouch);
-    return () => window.removeEventListener("resize", checkTouch);
-  }, []);
+    const fine = window.matchMedia("(pointer: fine)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fine || reduced) return;
 
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReduced(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setPrefersReduced(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-
-  useEffect(() => {
-    const moveCursor = (e: MouseEvent) => {
-      cursorX.set(e.clientX);
-      cursorY.set(e.clientY);
+    const move = (e: MouseEvent) => {
+      const x = e.clientX;
+      const y = e.clientY;
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      }
+      if (trailRef.current) {
+        trailRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      }
       setIsVisible(true);
     };
 
-    const handleMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      if (
+    const over = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      setIsHovering(
         target.tagName === "A" ||
-        target.tagName === "BUTTON" ||
-        target.closest("a") ||
-        target.closest("button") ||
-        target.classList.contains("cursor-pointer")
-      ) {
-        setIsHovering(true);
-      } else {
-        setIsHovering(false);
-      }
+          target.tagName === "BUTTON" ||
+          Boolean(target.closest("a")) ||
+          Boolean(target.closest("button")) ||
+          target.classList.contains("cursor-pointer")
+      );
     };
 
-    const handleMouseLeave = () => setIsVisible(false);
-    const handleMouseEnter = () => setIsVisible(true);
+    const hide = () => setIsVisible(false);
+    const show = () => setIsVisible(true);
 
-    window.addEventListener("mousemove", moveCursor);
-    window.addEventListener("mouseover", handleMouseOver);
-    document.addEventListener("mouseleave", handleMouseLeave);
-    document.addEventListener("mouseenter", handleMouseEnter);
+    window.addEventListener("mousemove", move, { passive: true });
+    window.addEventListener("mouseover", over, { passive: true });
+    document.addEventListener("mouseleave", hide);
+    document.addEventListener("mouseenter", show);
 
     return () => {
-      window.removeEventListener("mousemove", moveCursor);
-      window.removeEventListener("mouseover", handleMouseOver);
-      document.removeEventListener("mouseleave", handleMouseLeave);
-      document.removeEventListener("mouseenter", handleMouseEnter);
+      window.removeEventListener("mousemove", move);
+      window.removeEventListener("mouseover", over);
+      document.removeEventListener("mouseleave", hide);
+      document.removeEventListener("mouseenter", show);
     };
-  }, [cursorX, cursorY]);
-
-  if (isTouchDevice || prefersReduced || !isVisible) return null;
+  }, []);
 
   return (
-    <>
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none transition-opacity duration-200 ${
+        isVisible ? "opacity-100" : "opacity-0"
+      }`}
+    >
       {/* Trail cursor */}
-      <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[99998] mix-blend-difference"
-        style={{
-          x: trailX,
-          y: trailY,
-          translateX: "-50%",
-          translateY: "-50%",
-        }}
+      <div
+        ref={trailRef}
+        className="fixed top-0 left-0 pointer-events-none z-[99998] mix-blend-difference transition-transform duration-150 ease-out"
       >
         <div
           className={`rounded-full border transition-all duration-300 ${
@@ -95,42 +80,39 @@ export default function CustomCursor() {
               : "w-8 h-8 border-gold/20 bg-transparent"
           }`}
         />
-      </motion.div>
+      </div>
 
-      {/* Main cursor dot */}
-      <motion.div
+      {/* Main cursor dot + crosshair */}
+      <div
+        ref={dotRef}
         className="fixed top-0 left-0 pointer-events-none z-[99999]"
-        style={{
-          x: springX,
-          y: springY,
-          translateX: "-50%",
-          translateY: "-50%",
-        }}
       >
         <div
           className={`rounded-full transition-all duration-200 ${
-            isHovering
-              ? "w-2 h-2 bg-gold"
-              : "w-1.5 h-1.5 bg-gold/70"
+            isHovering ? "w-2 h-2 bg-gold" : "w-1.5 h-1.5 bg-gold/70"
           }`}
         />
-      </motion.div>
-
-      {/* Crosshair lines */}
-      <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[99997]"
-        style={{
-          x: springX,
-          y: springY,
-          translateX: "-50%",
-          translateY: "-50%",
-        }}
-      >
-        <div className={`absolute top-0 left-1/2 -translate-x-1/2 -translate-y-4 w-px bg-gold/10 transition-all duration-300 ${isHovering ? "h-3" : "h-2"}`} />
-        <div className={`absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-4 w-px bg-gold/10 transition-all duration-300 ${isHovering ? "h-3" : "h-2"}`} />
-        <div className={`absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 h-px bg-gold/10 transition-all duration-300 ${isHovering ? "w-3" : "w-2"}`} />
-        <div className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 h-px bg-gold/10 transition-all duration-300 ${isHovering ? "w-3" : "w-2"}`} />
-      </motion.div>
-    </>
+        <div
+          className={`absolute top-0 left-1/2 -translate-x-1/2 -translate-y-4 w-px bg-gold/10 transition-all duration-300 ${
+            isHovering ? "h-3" : "h-2"
+          }`}
+        />
+        <div
+          className={`absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-4 w-px bg-gold/10 transition-all duration-300 ${
+            isHovering ? "h-3" : "h-2"
+          }`}
+        />
+        <div
+          className={`absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 h-px bg-gold/10 transition-all duration-300 ${
+            isHovering ? "w-3" : "w-2"
+          }`}
+        />
+        <div
+          className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 h-px bg-gold/10 transition-all duration-300 ${
+            isHovering ? "w-3" : "w-2"
+          }`}
+        />
+      </div>
+    </div>
   );
 }

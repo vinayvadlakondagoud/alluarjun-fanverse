@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Heart, Repeat2, BarChart3, BadgeCheck, Sparkles, ExternalLink } from "lucide-react";
+import { BadgeCheck, Sparkles, ExternalLink } from "lucide-react";
 import type { MovieData, MovieTweet } from "@/app/movies/data";
 
 /**
@@ -41,25 +41,6 @@ const kindLabel: Record<NonNullable<MovieTweet["kind"]>, string> = {
   buzz: "Fan Buzz",
 };
 
-function StatRow({ tweet, accent }: { tweet: MovieTweet; accent: string }) {
-  if (!tweet.stats) return null;
-  const items = [
-    { icon: Heart, v: tweet.stats.likes, tint: "#e84c3d" },
-    { icon: Repeat2, v: tweet.stats.reposts, tint: "#2ecc71" },
-    { icon: BarChart3, v: tweet.stats.views, tint: accent },
-  ];
-  return (
-    <div className="flex items-center gap-5 mt-4 pt-3 border-t border-white/5">
-      {items.map(({ icon: Icon, v, tint }, i) => (
-        <span key={i} className="flex items-center gap-1.5 font-mono text-[10px] text-smoke/50">
-          <Icon size={12} style={{ color: `${tint}aa` }} />
-          {v}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 function HighlightTweet({ tweet, cs }: { tweet: MovieTweet; cs: MovieData["colorScheme"] }) {
   return (
     <motion.article
@@ -88,13 +69,13 @@ function HighlightTweet({ tweet, cs }: { tweet: MovieTweet; cs: MovieData["color
         {/* NEW UPDATE ribbon */}
         <div className="flex items-center justify-between mb-5">
           <span
-            className="flex items-center gap-2 px-3 py-1.5 text-[8px] font-mono tracking-[0.3em] uppercase font-bold"
+            className="flex items-center gap-2 px-3 py-1.5 text-[10px] font-mono tracking-[0.25em] uppercase font-bold"
             style={{ background: `${cs.primary}1f`, color: cs.primary, border: `1px solid ${cs.primary}55` }}
           >
             <motion.span animate={{ rotate: [0, 18, -12, 0] }} transition={{ duration: 2, repeat: Infinity, repeatDelay: 1.5 }}>
               <Sparkles size={11} />
             </motion.span>
-            Latest Update
+            Latest Announcement
           </span>
           <XLogo size={16} color={`${cs.primary}77`} />
         </div>
@@ -105,14 +86,13 @@ function HighlightTweet({ tweet, cs }: { tweet: MovieTweet; cs: MovieData["color
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="font-heading text-sm tracking-wide text-ivory">{tweet.author}</span>
               {tweet.verified && <BadgeCheck size={14} fill="#1d9bf0" className="text-obsidian shrink-0" />}
-              <span className="font-mono text-[10px] text-smoke/40">{tweet.handle}</span>
-              <span className="text-smoke/25 text-[10px]">·</span>
-              <span className="font-mono text-[10px] text-smoke/40">{tweet.date}</span>
+              <span className="font-mono text-[10px] text-smoke/70">{tweet.handle}</span>
+              <span className="text-smoke/85 text-[10px]">·</span>
+              <span className="font-mono text-[10px] text-smoke/70">{tweet.date}</span>
             </div>
             <p className="text-[15px] md:text-base text-ivory/85 leading-relaxed mt-3 font-body">
               {tweet.text}
             </p>
-            <StatRow tweet={tweet} accent={cs.primary} />
           </div>
         </div>
       </div>
@@ -138,7 +118,7 @@ function TweetCard({ tweet, cs, i }: { tweet: MovieTweet; cs: MovieData["colorSc
       <div className="flex items-center justify-between mb-3">
         {tweet.kind && (
           <span
-            className="px-2 py-0.5 text-[7px] font-mono tracking-[0.25em] uppercase"
+            className="px-2 py-0.5 text-[9px] font-mono tracking-[0.25em] uppercase"
             style={
               tweet.kind === "buzz"
                 ? { color: "rgba(138,138,152,0.7)", border: "1px solid rgba(138,138,152,0.2)" }
@@ -156,13 +136,10 @@ function TweetCard({ tweet, cs, i }: { tweet: MovieTweet; cs: MovieData["colorSc
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="font-heading text-[13px] tracking-wide text-ivory/90">{tweet.author}</span>
             {tweet.verified && <BadgeCheck size={13} fill="#1d9bf0" className="text-obsidian shrink-0" />}
-            <span className="font-mono text-[9px] text-smoke/35">{tweet.handle}</span>
+            <span className="font-mono text-[9px] text-smoke/85">{tweet.handle}</span>
           </div>
           <p className="text-[13px] text-smoke/75 leading-relaxed mt-2">{tweet.text}</p>
-          <div className="flex items-center justify-between">
-            <StatRow tweet={tweet} accent={cs.primary} />
-          </div>
-          <p className="font-mono text-[8px] text-smoke/30 mt-2 tracking-wider">{tweet.date}</p>
+          <p className="font-mono text-[9px] text-smoke/85 mt-3 tracking-wider">{tweet.date}</p>
         </div>
       </div>
     </motion.article>
@@ -182,7 +159,7 @@ export default function MovieTweetFeed({ movie }: { movie: MovieData }) {
       >
         <XLogo size={20} color={`${cs.primary}66`} />
         <p className="font-heading text-sm tracking-wider uppercase text-ivory/60 mt-4">No official posts yet</p>
-        <p className="text-[11px] text-smoke/40 mt-2">The moment the makers post, it lands here.</p>
+        <p className="text-[11px] text-smoke/70 mt-2">The moment the makers post, it lands here.</p>
       </div>
     );
   }
@@ -197,16 +174,22 @@ export default function MovieTweetFeed({ movie }: { movie: MovieData }) {
           ))}
         </div>
       )}
-      <a
-        href={`https://x.com/search?q=${encodeURIComponent(movie.title + " Allu Arjun")}&f=live`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 text-[9px] font-mono tracking-[0.25em] uppercase text-smoke/40 hover:text-ivory/70 transition-colors"
-      >
-        <XLogo size={11} />
-        Follow the live conversation on X
-        <ExternalLink size={10} />
-      </a>
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <p className="text-[11px] text-smoke/90 leading-relaxed max-w-xl">
+          Post text summarises public announcements. Engagement counts are
+          omitted — they change constantly and cannot be verified here.
+        </p>
+        <a
+          href={`https://x.com/search?q=${encodeURIComponent(movie.title + " Allu Arjun")}&f=live`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-2 py-2 text-[11px] font-mono tracking-[0.2em] uppercase text-smoke/90 hover:text-ivory transition-colors"
+        >
+          <XLogo size={11} />
+          Open the conversation on X
+          <ExternalLink size={10} />
+        </a>
+      </div>
     </div>
   );
 }

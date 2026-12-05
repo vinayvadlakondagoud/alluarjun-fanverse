@@ -1,0 +1,270 @@
+# Design Direction — November 2026
+
+**Scope:** the visual and interaction decisions taken after the October audit and
+the mobile strategy review, the prototypes that were actually built, what the
+measurements said, and what remains open.
+
+**Status:** implemented and uncommitted on top of `ba949b3`. Companion to
+`WEBSITE-AUDIT-2026-10.md` (what was wrong) and `MOBILE-STRATEGY-2026-11.md`
+(what it costs and how it loads).
+
+---
+
+## 0. The one-sentence brief
+
+> The hero is a fifteen-second film. The site is a library.
+
+The homepage should open like a title sequence and then behave like an archive:
+quiet, indexed, and quick to leave. Every decision below is justified against
+that sentence, not against "what looks impressive in a dribbble shot".
+
+---
+
+## 1. What "professional" actually meant
+
+The complaint was "messy alignment". It was not a spacing-taste problem; it was
+three structural defects and two literal artefacts.
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| Chapter markers drifted left or right of the heading under them | `ChapterKicker` was positioned against the viewport while each section used a different container width | Kicker now takes the section's own width (`wide` / `7xl` / `6xl` / `5xl` / `4xl`) and renders inside the same container |
+| A hairline appeared to scroll down the whole page | `section::before` drew a full-bleed 1px rule on *every* section, plus a fixed `GoldScanline` element | Both deleted, not hidden |
+| A permanent strip of dead space on the right | `scrollbar-gutter: stable` reserved ~15 px even when the scrollbar was hidden | Scrollbar hidden with no reserved gutter (`scrollbar-width: none`, `::-webkit-scrollbar { width: 0 }`) |
+| Chapters bled into each other | Divider + CTA + next section heading each contributed their own whitespace | Chapter boundary is now one rhythm: section padding → CTA (`pt-5 pb-10`) → divider (`py-6`) → next kicker |
+| Duplicate icon stack clipped by the header | The hero repeated the navbar's three social links in its own top-right rail | Removed; the header is the single place for outbound social |
+
+**The rule that came out of it:** a section owns exactly one container width, and
+everything inside it — kicker, heading, grid, closing CTA — aligns to that
+container's left edge. If two sections disagree, that is a deliberate, documented
+choice, not an accident.
+
+---
+
+## 2. The hero
+
+### 2.1 Direction
+
+A three-plane depth diorama was prototyped: backplate, subject, foreground haze,
+each translated at a different rate on pointer move and scroll. The
+`hero-bg.jpg` was split into three layers at build time by
+`scripts/build-hero-layers.mjs`, with the layer geometry exported to
+`src/lib/heroLayers.ts` and rendered by `src/components/HeroDiorama.tsx`
+(preview route: `/hero-preview`).
+
+**Result: honest failure.** `hero-bg.jpg` is a tight studio portrait against a
+flat backdrop. There is no separable depth structure — the "subject" and the
+"backplate" are the same contiguous mass, so the planes read as a soft ghost of
+the portrait doubling behind itself, not as a diorama. It was not shipped.
+
+> **Caveat for whoever picks this up:** split-plane parallax needs *art with
+> depth*. Commission a hero composite where the subject, the mid-ground and the
+> background are separable — or shoot the still with a genuine shallow depth of
+> field so the planes have different focus. No amount of CSS will add depth that
+> the photograph does not contain.
+
+### 2.2 Hero media: one portrait, every viewport
+
+Both hero files are **portrait** — `hero-bg.jpg` is 1600 × 2387, `hero-mobile.webp`
+is 900 × 1600. The old layer forced them into the full viewport with `cover`, so a
+16:9 window showed only the middle 38 % of the photograph: sunglasses at the top
+edge, chin at the bottom, the head sliced off. It read as a cropped mistake, not
+as art direction.
+
+The frame now keeps the picture's own ratio:
+
+| Viewport | Treatment |
+| --- | --- |
+| < 768 px | full-bleed portrait crop (`hero-mobile.webp`, already a head-and-shoulders crop) |
+| ≥ 768 px | centred column at `aspect-[1600/2387]` × section height, so the width is derived from the height at any desktop shape |
+| All | radial mask dissolves the grey cyclorama into the stage; extra bottom fade beds the shoulders into the floor grid |
+
+Because the column width is derived from the section height rather than from
+`vw`, short landscape windows (844 × 390) and tall 5K panels both frame the same
+head-and-shoulders composition. The portrait is partially desaturated at 74 %
+opacity and 0.84 brightness — readable as a face, still subordinate to the name.
+
+### 2.3 Motion
+
+| Element | Decision |
+| --- | --- |
+| Name | WebGL extruded `ALLU ARJUN` at desktop; CSS fallback at 19vw on phones. One signature red across both words |
+| Signature | Molten-gold `AA` autograph, WebGL ink, signed over the lower-right of the name at ≥ `sm` |
+| Signature interaction | **Hold-to-whistle** — a synthesised WebAudio whistle (`HeroWhistle.tsx`), no audio file |
+| Title sequence | A 3.5 s CSS-only entrance, once per session (`aa-title-*`), no JavaScript timer |
+| Parallax | The portrait drifts 5 % on scroll; the headline drifts 55 % and fades over the first 45 % of the scroll |
+| Pointer | Colour washes and the floor grid track the cursor through a spring (`stiffness 60`, `damping 18`), so they lag rather than snap |
+| Particles | 22 deterministic embers, no `Math.random` at render time |
+| Reduced motion | `<MotionConfig reducedMotion="user">` wraps the hero. The global CSS block only reaches CSS animations; framer transitions are JavaScript, so without this the hero kept sliding for visitors who asked it not to |
+| WebGL gating | `WEBGL_QUERY` + `FINE_POINTER`; a phone never downloads the ~595 KB three.js chunk for a decorative heading |
+
+The phone hero was also re-proportioned: the CSS name was rendering at 11vw,
+which left it sitting as a badge in the middle of the frame with two-thirds of
+the width empty. At 19vw it fills the frame the way the WebGL version fills a
+desktop window.
+
+---
+
+## 3. Typography
+
+Exactly **two families**, both self-hosted Latin subsets via `next/font/local`,
+60 KB total:
+
+| Role | Family | File | Why |
+| --- | --- | --- | --- |
+| Body / UI | Inter (variable) | `inter-latin-var.woff2` | Neutral, survives small sizes, no licensing cost |
+| Display / "mass" | Anton (400) | `anton-latin-400.woff2` | Condensed, poster-weight, reads as film marketing rather than as a startup landing page |
+
+No third font was added for the "cinematic" feel; that job is done by scale,
+tracking and colour instead. A Telugu wordmark is drawn as **SVG** rather than
+loaded as a third family — zero font bytes, perfect scaling, and no risk of a
+Telugu web font falling back to a tofu box on a device that lacks it.
+
+---
+
+## 4. Colour
+
+Accent follows the filmography rather than a fixed brand gold: `gold` for the
+archive chapters, `ember` / `crimson` for the current-release and hero chapters.
+Section backgrounds stay `obsidian`; the only surfaces that lift are cards at
+`charcoal` with a 10 % gold border.
+
+Contrast was swept globally: every `text-smoke/*` below 60 % was either raised or
+replaced. The `ExploreCta` note — 9 px at `smoke/35`, measured **1.64:1** — was
+the worst offender and now sits at `gold/75` (**5.4:1**).
+
+---
+
+## 5. Section architecture
+
+Nine chapters on the homepage, kept. The audit's complaint was never the *count*
+— it was that the homepage tried to **be** every page. Each chapter now ends with
+a single `ExploreCta` that names what lives behind it and hands the visitor the
+door.
+
+The recommended seven (Hero / The Man / Now / Filmography / The Numbers / The
+Record / The Fans) survive as the chapters visitors actually read; the remaining
+two are compressed on mobile rather than cut, because deleting them would break
+the filmography narrative the film-pages link back into.
+
+Measured mobile homepage at 390 × 844 after the pass: **≈ 25 k px** (29.9
+screens) and **zero horizontal overflow** (`scrollWidth === clientWidth === 390`).
+
+---
+
+## 6. The Godzilla exhibit — what it took to make it read as real
+
+`public/models/godzilla_2014.glb` (471 KB, meshopt) is a **rigged, untextured**
+glTF that declares `KHR_materials_pbrSpecularGlossiness`. three.js r185 does not
+implement that extension, so the loader logs it and the meshes arrive with
+default materials. Every material on screen is therefore written by us.
+
+### 6.1 Material and light
+
+- Charcoal / obsidian base, `roughness 1`, `metalness 0` on the plinth.
+- Blue rim light from behind-left, amber key from front-right — the standard
+  "creature reveal" two-light rig.
+- Emissive orange cracks only where the mesh normals already suggest lava;
+  `normalScale 0.95` so the detail survives the bloom.
+- **Bloom is real post-processing** (`UnrealBloomPass` via `EffectComposer`), not
+  a CSS glow. Threshold is set above the base albedo so only the rim, the eye and
+  the cracks bloom; the body stays matte.
+- Procedural broken-arc ring on the plinth (7 arcs on a 512 × 64 strip,
+  `repeat.set(3, 1)`), so the base reads as a contained exhibit rather than a
+  floating model.
+
+### 6.2 Framing
+
+- The jaw is opened (`jaw.rotation.x -= 0.72`) **before** measuring bounds, so
+  the snarl is inside the camera fit.
+- `Box3.setFromObject` is not trusted: it measures the **bind pose**. Instead,
+  `sampleDeformedPoints()` walks every fourth deformed world vertex —
+  `sampleDeformedPoints()` + `portraitPoints()` — and the `fit()` routine
+  projects that point cloud into the camera basis and **binary-searches the
+  distance** until the visible silhouette fills the band:
+  - landscape: silhouette height fills `FRAME_TOP 0.17` → `FRAME_BOTTOM 1.0`,
+    with a horizontal floor and the left edge pinned at `−0.8` NDC so the
+    creature cannot slide under the launch console on the right;
+  - portrait: width-fit at `FRAME_SIDE_PORTRAIT 0.86`, centred exactly.
+- This matters because the tallest dorsal spine sits **midway down the tail**, so
+  an axis-aligned box corner can describe a point that is off the side of the
+  canvas. The phantom-box fit was making the animal small and low.
+
+Measured after the fix:
+
+| Viewport | Camera distance | Result |
+| --- | --- | --- |
+| 390 × 660 (portrait) | 10.53 | Full head visible at ~40 % height, title chrome clear above |
+| 1440 × 1000 (aspect 1.34) | 14.69 | Statue + plinth fully visible, crest ~24 % from top, console clear on the right |
+
+### 6.3 Two bugs worth recording
+
+1. **The sticky orbit clamp.** `OrbitControls.maxPolarAngle = 1.45` was applied
+   *after* the camera had already been placed by the fit, and `controls.update()`
+   snapped the camera to that limit — permanently. The creature sat low and small
+   and no amount of re-fitting recovered it. The polar window must be widened
+   **before** `controls.target.copy()` + `update()`.
+2. **The bind-pose bounding box.** Covered above; the fix is vertex sampling,
+   not a cleverer box.
+
+### 6.4 Cost control
+
+The exhibit is gated at `lg` (1024 px) **and** a fine pointer (`STAGE_3D_QUERY`).
+Below that, a painted still (`godzilla-stage-760.webp`, ~59 KB) is shown as a
+framed exhibit card, and tapping it opens the real GLB in a full-screen viewer
+with proper dialog semantics (auto-focus, Escape, body-scroll lock, 40 px close
+target). The 1.85 MB of model + three.js is mounted only when the section is
+within one screen of the viewport, and never enters the initial payload.
+
+---
+
+## 7. Mobile
+
+- The countdown restructured: header → framed portrait exhibit → console. The
+  absolute stage that used to sit behind the console now exists at `lg` only.
+- The exhibit card is `4/5` portrait, then `16/10` at `sm`, with a single
+  full-plate tap target — a 10 px pill is not a thumb target, and a button parked
+  bottom-right sat directly under the floating back-to-top control.
+- `BackToTop` was rewritten framer-free with a rAF-latched scroll listener and a
+  ref-driven progress ring; it stays hidden and `inert` until
+  `scrollY > innerHeight × 0.8`.
+- Native scrollbar hidden with no reserved gutter, so a phone gains the full
+  width back and desktop stops showing a dead strip.
+
+---
+
+## 8. Premium tools — what is worth paying for
+
+| Tool | Verdict |
+| --- | --- |
+| Type licensing (~$50–150 / face) | **Yes.** One strong display face is the cheapest way to stop looking like a template |
+| Commissioned Telugu wordmark (₹15–40k) | **Yes.** It is the single asset that cannot be bought off a shelf and no font fallback can fake it |
+| Spline | **No.** The GLB + raw three.js already does this, at a fraction of the runtime |
+| Lottie | **No.** CSS keyframes cover the entrances; a Lottie runtime is 40 KB for animation the browser can already do |
+| CMS | **No.** Content is 21 films and 12 dated updates; a typed file is more reliable than a schema |
+| Stock 3D models | **No.** A creature that does not match the licensed one reads as generic |
+
+---
+
+## 9. Still open
+
+- **M1b:** ~79 KB gz of `framer-motion` still ships on `/`, used by section
+  reveals only. The shell is already framer-free.
+- **Mobile grids:** several content grids are still `grid-cols-1` at 390 px.
+  They should be two-up; the reference sites show two cards per screen.
+- **Hero key art:** the diorama needs a composite with separable planes (see
+  §2.1).
+- **`GodzillaStage.tsx`** (911 lines of framer-motion embers) is no longer
+  imported but is kept for rollback; delete once the exhibit is signed off.
+
+---
+
+## 10. Gates that must stay green
+
+```
+npm run check:js          # every route template under its gz budget
+npm run check:lighthouse  # perf ≥ 40, a11y/bp/seo 100, CLS 0.000
+```
+
+Latest: `/` 262 KB gz (budget 280), `/countdown` 204 KB; Lighthouse perf 49 /
+a11y 100 / bp 100 / seo 100, total 731 KB, CLS 0.000. The perf score is dominated
+by software WebGL in the audit container, not by layout shift.

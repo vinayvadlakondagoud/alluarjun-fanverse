@@ -6,7 +6,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  Heart,
+  ChevronDown,
   Eye,
   Send,
   Palette,
@@ -36,11 +36,10 @@ interface FanArtEntry {
   artist: string;
   city: string;
   medium: Medium;
-  url: string;
-  likes: number;
-  liked: boolean;
   aspectRatio: string;
   gradient: string;
+  /** True for a piece typed into this browser — never published to anyone else. */
+  local?: boolean;
 }
 
 const aspectRatios = [
@@ -73,20 +72,11 @@ const gradients = [
   "from-gold/25 via-charcoal to-[#1a2a2e]/30",
 ];
 
-const initialFanArt: FanArtEntry[] = [
-  { id: 1, title: "Pushpa Raj Portrait", artist: "Rahul Art", city: "Hyderabad", medium: "Digital Art", url: "/fan-art/pushpa-portrait.jpg", likes: 234, liked: false, aspectRatio: aspectRatios[0], gradient: gradients[0] },
-  { id: 2, title: "Icon Star Sketch", artist: "Priya Draws", city: "Mumbai", medium: "Pencil Sketch", url: "/fan-art/icon-star-sketch.jpg", likes: 189, liked: false, aspectRatio: aspectRatios[1], gradient: gradients[1] },
-  { id: 3, title: "Pushpa 2 Poster Art", artist: "Arjun Creative", city: "Bangalore", medium: "Digital Painting", url: "/fan-art/pushpa2-poster.jpg", likes: 312, liked: false, aspectRatio: aspectRatios[2], gradient: gradients[2] },
-  { id: 4, title: "AA Dance Pose", artist: "Kavya Art", city: "Chennai", medium: "Watercolor", url: "/fan-art/aa-dance.jpg", likes: 156, liked: false, aspectRatio: aspectRatios[3], gradient: gradients[3] },
-  { id: 5, title: "Thaggedhe Le Moment", artist: "Vikram Design", city: "Delhi", medium: "Digital Art", url: "/fan-art/thaggedhe.jpg", likes: 278, liked: false, aspectRatio: aspectRatios[4], gradient: gradients[4] },
-  { id: 6, title: "Bunny Classic", artist: "Meera Palette", city: "Kolkata", medium: "Oil Painting", url: "/fan-art/bunny-classic.jpg", likes: 145, liked: false, aspectRatio: aspectRatios[5], gradient: gradients[5] },
-  { id: 7, title: "Pushpa Raj Rage", artist: "Suresh Art", city: "Pune", medium: "Charcoal", url: "/fan-art/pushpa-rage.jpg", likes: 203, liked: false, aspectRatio: aspectRatios[6], gradient: gradients[6] },
-  { id: 8, title: "Icon Star Triptych", artist: "Lakshmi Studio", city: "Vijayawada", medium: "Mixed Media", url: "/fan-art/triptych.jpg", likes: 167, liked: false, aspectRatio: aspectRatios[7], gradient: gradients[7] },
-  { id: 9, title: "Pushpa Universe Mural", artist: "Ravi Murals", city: "Visakhapatnam", medium: "Digital Mural", url: "/fan-art/pushpa-mural.jpg", likes: 298, liked: false, aspectRatio: aspectRatios[8], gradient: gradients[8] },
-  { id: 10, title: "AA Style Study", artist: "Ananya Sketch", city: "Singapore", medium: "Ink Drawing", url: "/fan-art/aa-style.jpg", likes: 134, liked: false, aspectRatio: aspectRatios[9], gradient: gradients[9] },
-  { id: 11, title: "Sriram Fan Art", artist: "Kiran Art", city: "Dubai", medium: "Digital Art", url: "/fan-art/sriram.jpg", likes: 189, liked: false, aspectRatio: aspectRatios[10], gradient: gradients[10] },
-  { id: 12, title: "Allu Arjun Collage", artist: "Deepa Creative", city: "London", medium: "Photo Manipulation", url: "/fan-art/collage.jpg", likes: 256, liked: false, aspectRatio: aspectRatios[11], gradient: gradients[11] },
-];
+// The gallery ships empty on purpose. It used to list twelve invented
+// artworks with invented artists, cities and like counts, and every image
+// URL 404'd — the cards were pure gradients pretending to be fan art.
+// Nothing is seeded now: the wall only shows what a visitor adds locally.
+const initialFanArt: FanArtEntry[] = [];
 
 const mediumFilters: Medium[] = [
   "All",
@@ -112,12 +102,10 @@ const mediumOptions = [
 function ArtCard({
   art,
   index,
-  onLike,
   onView,
 }: {
   art: FanArtEntry;
   index: number;
-  onLike: (id: number) => void;
   onView: (id: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -132,10 +120,11 @@ function ArtCard({
       className="break-inside-avoid mb-4 group"
     >
       <div className="relative overflow-hidden rounded-sm border border-gold/10 bg-charcoal/40 hover:border-gold/30 transition-all duration-500 hover:shadow-[0_12px_40px_rgba(0,0,0,0.5)]">
-        {/* Image placeholder */}
-        <div
-          className={`relative ${art.aspectRatio} bg-gradient-to-br ${art.gradient} overflow-hidden cursor-pointer`}
+        <button
+          type="button"
           onClick={() => onView(art.id)}
+          aria-label={`View ${art.title} by ${art.artist}`}
+          className={`relative block w-full text-left ${art.aspectRatio} bg-gradient-to-br ${art.gradient} overflow-hidden cursor-pointer`}
         >
           {/* Decorative art pattern */}
           <div className="absolute inset-0 opacity-20">
@@ -151,63 +140,51 @@ function ArtCard({
 
           {/* Center icon */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <Palette className="w-8 h-8 text-gold/25 group-hover:text-gold/40 transition-colors duration-500" />
+            <Palette className="w-8 h-8 text-gold/40" />
           </div>
 
-          {/* Hover overlay */}
-          <div className="absolute inset-0 bg-obsidian/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col items-center justify-center p-4">
-            <span className="font-mono text-[9px] tracking-[0.3em] text-gold/60 uppercase mb-2">
+          {/* Caption — always visible on touch, revealed on hover for pointer devices */}
+          <div className="absolute inset-0 bg-obsidian/85 backdrop-blur-sm opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all duration-500 flex flex-col items-center justify-center p-4">
+            <span className="font-mono text-[10px] tracking-[0.3em] text-gold/80 uppercase mb-2">
               {art.medium}
             </span>
             <h3 className="font-mass text-lg text-ivory text-center leading-tight">
               {art.title}
             </h3>
             <div className="flex items-center gap-1.5 mt-2">
-              <User className="w-3 h-3 text-gold/50" />
-              <span className="font-mono text-[10px] text-smoke/70">{art.artist}</span>
+              <User className="w-3 h-3 text-gold/60" />
+              <span className="font-mono text-[11px] text-smoke/85">{art.artist}</span>
             </div>
             <div className="flex items-center gap-1.5 mt-1">
-              <MapPin className="w-3 h-3 text-gold/40" />
-              <span className="font-mono text-[10px] text-smoke/50">{art.city}</span>
+              <MapPin className="w-3 h-3 text-gold/60" />
+              <span className="font-mono text-[11px] text-smoke/75">{art.city}</span>
             </div>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onView(art.id);
-              }}
-              className="mt-3 px-4 py-1.5 border border-gold/40 text-gold font-mono text-[10px] tracking-[0.2em] uppercase hover:bg-gold/10 transition-all duration-300"
-            >
+            <span className="mt-3 px-4 py-2 border border-gold/40 text-gold font-mono text-[10px] tracking-[0.2em] uppercase">
               <Eye className="w-3 h-3 inline mr-1.5 -mt-0.5" />
               View
-            </button>
+            </span>
           </div>
 
           {/* Medium badge */}
-          <span className="absolute top-2 right-2 px-2 py-0.5 bg-obsidian/70 backdrop-blur-sm border border-gold/20 font-mono text-[8px] tracking-[0.15em] text-gold/70 uppercase opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <span className="absolute top-2 right-2 px-2 py-0.5 bg-obsidian/80 backdrop-blur-sm border border-gold/25 font-mono text-[9px] tracking-[0.15em] text-gold/85 uppercase">
             {art.medium}
           </span>
-        </div>
+        </button>
 
         {/* Card footer */}
-        <div className="p-3 flex items-center justify-between">
-          <div className="min-w-0">
-            <p className="font-mono text-[10px] text-smoke/50 truncate">{art.artist}</p>
-          </div>
-          <button
-            onClick={() => onLike(art.id)}
-            className={`flex items-center gap-1.5 px-2 py-1 transition-all duration-300 ${
-              art.liked
-                ? "text-ember"
-                : "text-smoke/40 hover:text-ember/80"
-            }`}
-          >
-            <Heart
-              className={`w-3.5 h-3.5 transition-all duration-300 ${
-                art.liked ? "fill-ember" : ""
-              }`}
-            />
-            <span className="font-mono text-[10px] tabular-nums">{art.likes}</span>
-          </button>
+        <div className="p-3 flex items-center justify-between gap-2">
+          <p className="font-mono text-[11px] text-smoke/75 truncate min-w-0">
+            {art.artist}
+          </p>
+          {art.local ? (
+            <span className="shrink-0 font-mono text-[9px] tracking-[0.15em] uppercase text-gold/75 border border-gold/25 px-1.5 py-0.5">
+              Local preview
+            </span>
+          ) : (
+            <span className="shrink-0 font-mono text-[9px] tracking-[0.15em] uppercase text-smoke/85">
+              {art.city}
+            </span>
+          )}
         </div>
       </div>
     </motion.div>
@@ -221,14 +198,12 @@ function Lightbox({
   onClose,
   onPrev,
   onNext,
-  onLike,
 }: {
   art: FanArtEntry;
   allArt: FanArtEntry[];
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
-  onLike: (id: number) => void;
 }) {
   const touchStartX = useRef<number | null>(null);
 
@@ -272,21 +247,22 @@ function Lightbox({
     >
       {/* Top bar */}
       <div className="absolute top-0 inset-x-0 z-[99991] flex items-center justify-between px-5 md:px-8 py-4 bg-gradient-to-b from-black/70 to-transparent">
-        <span className="font-mono text-[9px] tracking-[0.3em] text-gold/50 uppercase inline-flex items-center gap-2">
+        <span className="font-mono text-[10px] tracking-[0.3em] text-gold/80 uppercase inline-flex items-center gap-2">
           <Sparkles size={11} />
           {art.medium}
         </span>
         <div className="flex items-center gap-3">
-          <span className="font-mono text-[10px] tracking-[0.25em] text-smoke/50">
+          <span className="font-mono text-[11px] tracking-[0.25em] text-smoke/75">
             {allArt.findIndex((a) => a.id === art.id) + 1}
-            <span className="text-smoke/25"> / {allArt.length}</span>
+            <span className="text-smoke/75"> / {allArt.length}</span>
           </span>
           <button
             onClick={(e) => {
               e.stopPropagation();
               onClose();
             }}
-            className="w-10 h-10 flex items-center justify-center text-smoke/60 hover:text-gold transition-colors border border-ivory/10 hover:border-gold/40 bg-charcoal/50"
+            aria-label="Close preview"
+            className="w-11 h-11 flex items-center justify-center text-smoke/80 hover:text-gold transition-colors border border-ivory/10 hover:border-gold/40 bg-charcoal/50"
           >
             <X size={16} />
           </button>
@@ -299,7 +275,8 @@ function Lightbox({
           e.stopPropagation();
           onPrev();
         }}
-        className="absolute left-2 sm:left-4 md:left-8 top-1/2 -translate-y-1/2 z-[99991] w-11 h-11 md:w-12 md:h-12 flex items-center justify-center text-smoke/60 hover:text-gold transition-all border border-ivory/10 hover:border-gold/40 bg-charcoal/50 hover:bg-charcoal/80"
+        aria-label="Previous artwork"
+        className="absolute left-2 sm:left-4 md:left-8 top-1/2 -translate-y-1/2 z-[99991] w-11 h-11 md:w-12 md:h-12 flex items-center justify-center text-smoke/80 hover:text-gold transition-all border border-ivory/10 hover:border-gold/40 bg-charcoal/50 hover:bg-charcoal/80"
       >
         <ChevronLeft size={18} />
       </button>
@@ -308,7 +285,8 @@ function Lightbox({
           e.stopPropagation();
           onNext();
         }}
-        className="absolute right-2 sm:right-4 md:right-8 top-1/2 -translate-y-1/2 z-[99991] w-11 h-11 md:w-12 md:h-12 flex items-center justify-center text-smoke/60 hover:text-gold transition-all border border-ivory/10 hover:border-gold/40 bg-charcoal/50 hover:bg-charcoal/80"
+        aria-label="Next artwork"
+        className="absolute right-2 sm:right-4 md:right-8 top-1/2 -translate-y-1/2 z-[99991] w-11 h-11 md:w-12 md:h-12 flex items-center justify-center text-smoke/80 hover:text-gold transition-all border border-ivory/10 hover:border-gold/40 bg-charcoal/50 hover:bg-charcoal/80"
       >
         <ChevronRight size={18} />
       </button>
@@ -355,21 +333,15 @@ function Lightbox({
             <span className="w-1 h-1 rounded-full bg-gold/30" />
             <div className="flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-gold/40" />
-              <span className="font-mono text-[11px] text-smoke/50">{art.city}</span>
+              <span className="font-mono text-[11px] text-smoke/75">{art.city}</span>
             </div>
           </div>
           <div className="mt-3 mx-auto w-16 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent" />
-          <button
-            onClick={() => onLike(art.id)}
-            className={`mt-4 inline-flex items-center gap-2 px-4 py-2 border transition-all duration-300 font-mono text-[10px] tracking-[0.2em] uppercase ${
-              art.liked
-                ? "border-ember/50 bg-ember/10 text-ember"
-                : "border-gold/20 text-smoke/60 hover:border-gold/40 hover:text-gold"
-            }`}
-          >
-            <Heart className={`w-4 h-4 ${art.liked ? "fill-ember" : ""}`} />
-            {art.likes} Likes
-          </button>
+          <p className="mt-4 text-[12px] text-smoke/75 leading-relaxed max-w-sm mx-auto">
+            {art.local
+              ? "Local preview only — this card lives in your browser and is not published."
+              : "Community artwork."}
+          </p>
         </div>
       </motion.div>
     </motion.div>
@@ -380,26 +352,24 @@ function Lightbox({
 function SubmitArtForm({
   onSubmit,
 }: {
-  onSubmit: (entry: Omit<FanArtEntry, "id" | "likes" | "liked" | "aspectRatio" | "gradient">) => void;
+  onSubmit: (entry: Omit<FanArtEntry, "id" | "aspectRatio" | "gradient">) => void;
 }) {
   const [name, setName] = useState("");
   const [title, setTitle] = useState("");
   const [city, setCity] = useState("");
   const [medium, setMedium] = useState<Medium>("Digital Art");
-  const [imageUrl, setImageUrl] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !title.trim() || !city.trim()) return;
-    onSubmit({ artist: name, title, city, medium, url: imageUrl || "/fan-art/custom.jpg" });
+    onSubmit({ artist: name.trim(), title: title.trim(), city: city.trim(), medium, local: true });
     setName("");
     setTitle("");
     setCity("");
     setMedium("Digital Art");
-    setImageUrl("");
     setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 3000);
+    setTimeout(() => setSubmitted(false), 4000);
   };
 
   return (
@@ -422,10 +392,10 @@ function SubmitArtForm({
           </span>
           <div>
             <h3 className="font-mass text-lg tracking-wide uppercase text-ivory">
-              Share Your Art
+              Preview Your Card
             </h3>
-            <p className="font-mono text-[9px] tracking-[0.25em] text-smoke/40 uppercase mt-0.5">
-              Submit to the community gallery
+            <p className="font-mono text-[10px] tracking-[0.2em] text-smoke/70 uppercase mt-1">
+              Nothing is uploaded — this stays in your browser
             </p>
           </div>
         </div>
@@ -433,49 +403,53 @@ function SubmitArtForm({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block font-mono text-[9px] tracking-[0.25em] text-gold/50 uppercase mb-1.5">
+              <label htmlFor="fan-art-name" className="block font-mono text-[10px] tracking-[0.2em] text-gold/80 uppercase mb-1.5">
                 Artist Name
               </label>
               <input
+                id="fan-art-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
-                className="w-full px-3 py-2.5 bg-obsidian/60 border border-gold/15 text-ivory text-sm font-mono placeholder:text-smoke/30 focus:border-gold/40 focus:outline-none transition-colors"
+                className="w-full px-3 py-2.5 bg-obsidian/60 border border-gold/20 text-ivory text-sm font-mono placeholder:text-smoke/85 focus:border-gold/50 focus:outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="block font-mono text-[9px] tracking-[0.25em] text-gold/50 uppercase mb-1.5">
+              <label htmlFor="fan-art-title" className="block font-mono text-[10px] tracking-[0.2em] text-gold/80 uppercase mb-1.5">
                 Artwork Title
               </label>
               <input
+                id="fan-art-title"
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Title of your artwork"
-                className="w-full px-3 py-2.5 bg-obsidian/60 border border-gold/15 text-ivory text-sm font-mono placeholder:text-smoke/30 focus:border-gold/40 focus:outline-none transition-colors"
+                className="w-full px-3 py-2.5 bg-obsidian/60 border border-gold/20 text-ivory text-sm font-mono placeholder:text-smoke/85 focus:border-gold/50 focus:outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="block font-mono text-[9px] tracking-[0.25em] text-gold/50 uppercase mb-1.5">
+              <label htmlFor="fan-art-city" className="block font-mono text-[10px] tracking-[0.2em] text-gold/80 uppercase mb-1.5">
                 City
               </label>
               <input
+                id="fan-art-city"
                 type="text"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder="Your city"
-                className="w-full px-3 py-2.5 bg-obsidian/60 border border-gold/15 text-ivory text-sm font-mono placeholder:text-smoke/30 focus:border-gold/40 focus:outline-none transition-colors"
+                className="w-full px-3 py-2.5 bg-obsidian/60 border border-gold/20 text-ivory text-sm font-mono placeholder:text-smoke/85 focus:border-gold/50 focus:outline-none transition-colors"
               />
             </div>
             <div>
-              <label className="block font-mono text-[9px] tracking-[0.25em] text-gold/50 uppercase mb-1.5">
+              <label htmlFor="fan-art-medium" className="block font-mono text-[10px] tracking-[0.2em] text-gold/80 uppercase mb-1.5">
                 Medium
               </label>
               <select
+                id="fan-art-medium"
                 value={medium}
                 onChange={(e) => setMedium(e.target.value as Medium)}
-                className="w-full px-3 py-2.5 bg-obsidian/60 border border-gold/15 text-ivory text-sm font-mono focus:border-gold/40 focus:outline-none transition-colors appearance-none cursor-pointer"
+                className="w-full px-3 py-2.5 bg-obsidian/60 border border-gold/20 text-ivory text-sm font-mono focus:border-gold/50 focus:outline-none transition-colors appearance-none cursor-pointer"
               >
                 {mediumOptions.map((m) => (
                   <option key={m} value={m} className="bg-obsidian text-ivory">
@@ -486,54 +460,28 @@ function SubmitArtForm({
             </div>
           </div>
 
-          <div>
-            <label className="block font-mono text-[9px] tracking-[0.25em] text-gold/50 uppercase mb-1.5">
-              Image URL
-            </label>
-            <input
-              type="url"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              placeholder="https://example.com/your-art.jpg"
-              className="w-full px-3 py-2.5 bg-obsidian/60 border border-gold/15 text-ivory text-sm font-mono placeholder:text-smoke/30 focus:border-gold/40 focus:outline-none transition-colors"
-            />
-          </div>
+          <p className="text-[12px] text-smoke/70 leading-relaxed border-l border-gold/25 pl-3">
+            This adds a card to your own view of the page. No image is uploaded,
+            nothing is published, and nothing is shared with other visitors.
+          </p>
 
-          {/* Preview */}
-          {imageUrl && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              className="overflow-hidden"
-            >
-              <p className="font-mono text-[9px] tracking-[0.2em] text-gold/40 uppercase mb-2">
-                Preview
-              </p>
-              <div className="relative aspect-video max-w-xs overflow-hidden border border-gold/15 bg-charcoal/40">
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <ImageIcon className="w-8 h-8 text-gold/20" />
-                </div>
-              </div>
-            </motion.div>
-          )}
-
-          <div className="flex items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <button
               type="submit"
               disabled={!name.trim() || !title.trim() || !city.trim()}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-gold/10 border border-gold/40 text-gold font-mono text-[10px] tracking-[0.25em] uppercase hover:bg-gold/20 hover:border-gold/60 transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed"
+              className="inline-flex min-h-11 items-center gap-2 px-6 py-2.5 bg-gold/10 border border-gold/40 text-gold font-mono text-[11px] tracking-[0.2em] uppercase hover:bg-gold/20 hover:border-gold/60 transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Send className="w-3.5 h-3.5" />
-              Submit Art
+              Add Local Preview
             </button>
             {submitted && (
               <motion.span
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0 }}
-                className="font-mono text-[10px] text-emerald-accent tracking-wide"
+                className="font-mono text-[11px] text-emerald-accent tracking-wide"
               >
-                Artwork submitted!
+                Added below — saved in this browser only.
               </motion.span>
             )}
           </div>
@@ -559,16 +507,6 @@ export default function FanArtGallery() {
 
   const selectedArt = selectedId !== null ? arts.find((a) => a.id === selectedId) ?? null : null;
 
-  const handleLike = useCallback((id: number) => {
-    setArts((prev) =>
-      prev.map((a) =>
-        a.id === id
-          ? { ...a, liked: !a.liked, likes: a.liked ? a.likes - 1 : a.likes + 1 }
-          : a
-      )
-    );
-  }, []);
-
   const handleView = useCallback((id: number) => {
     setSelectedId(id);
   }, []);
@@ -588,15 +526,13 @@ export default function FanArtGallery() {
   }, [selectedId, filteredArts]);
 
   const handleSubmit = useCallback(
-    (entry: Omit<FanArtEntry, "id" | "likes" | "liked" | "aspectRatio" | "gradient">) => {
-      const newId = Math.max(...arts.map((a) => a.id)) + 1;
+    (entry: Omit<FanArtEntry, "id" | "aspectRatio" | "gradient" | "local">) => {
+      const newId = Math.max(0, ...arts.map((a) => a.id)) + 1;
       const idx = newId % aspectRatios.length;
       setArts((prev) => [
         {
           ...entry,
           id: newId,
-          likes: 0,
-          liked: false,
           aspectRatio: aspectRatios[idx],
           gradient: gradients[idx],
         },
@@ -617,6 +553,8 @@ export default function FanArtGallery() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {arts.length > 0 && (
+          <>
         {/* Stats */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -630,7 +568,7 @@ export default function FanArtGallery() {
             </span>
             <span className="w-px h-6 bg-gold/20" />
             <div className="text-left">
-              <p className="font-mono text-[9px] tracking-[0.2em] text-smoke/50 uppercase">
+              <p className="font-mono text-[10px] tracking-[0.2em] text-smoke/70 uppercase">
                 artworks from
               </p>
               <p className="font-mono text-[10px] text-ivory/70">
@@ -661,13 +599,13 @@ export default function FanArtGallery() {
                 className={`relative px-4 py-2 font-mono text-[10px] tracking-[0.15em] uppercase border transition-all duration-300 ${
                   active
                     ? "border-gold/60 bg-gold/10 text-gold glow-gold"
-                    : "border-gold/10 bg-charcoal/30 text-smoke/50 hover:border-gold/30 hover:text-smoke/80"
+                    : "border-gold/15 bg-charcoal/30 text-smoke/70 hover:border-gold/30 hover:text-smoke"
                 }`}
               >
                 {medium}
                 <span
-                  className={`ml-1.5 text-[8px] ${
-                    active ? "text-gold/50" : "text-smoke/25"
+                  className={`ml-1.5 text-[9px] ${
+                    active ? "text-gold/70" : "text-smoke/85"
                   }`}
                 >
                   {count}
@@ -682,34 +620,68 @@ export default function FanArtGallery() {
             );
           })}
         </motion.div>
+          </>
+        )}
+
+        {/* Honest empty state — nothing is seeded, so say so */}
+        {arts.length === 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="relative border border-gold/15 bg-charcoal/25 px-6 py-14 md:py-16 text-center overflow-hidden"
+          >
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
+            <Palette className="w-12 h-12 text-gold/40 mx-auto mb-5" />
+            <h2 className="font-mass text-2xl md:text-3xl tracking-wide uppercase text-ivory">
+              The wall is open
+            </h2>
+            <p className="mt-3 text-[13px] md:text-sm text-smoke/90 leading-relaxed max-w-xl mx-auto">
+              No fan artwork has been published yet. The gallery is not seeded
+              with stock images or invented artists — every piece here will be a
+              real submission, credited to its creator.
+            </p>
+            <p className="mt-4 font-mono text-[11px] tracking-[0.2em] text-gold/80 uppercase">
+              Submissions open
+            </p>
+            <a
+              href="#submit-art"
+              className="mt-6 inline-flex min-h-11 items-center gap-2 px-5 py-2.5 border border-gold/40 text-gold font-mono text-[11px] tracking-[0.2em] uppercase hover:bg-gold/10 transition-colors"
+            >
+              Preview your card
+              <ChevronDown size={13} />
+            </a>
+          </motion.div>
+        )}
 
         {/* Masonry grid */}
-        <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4">
-          <AnimatePresence mode="popLayout">
-            {filteredArts.map((art, index) => (
-              <motion.div
-                key={art.id}
-                layout
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.4 }}
-              >
-                <ArtCard
-                  art={art}
-                  index={index}
-                  onLike={handleLike}
-                  onView={handleView}
-                />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
+        {filteredArts.length > 0 && (
+          <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4">
+            <AnimatePresence mode="popLayout">
+              {filteredArts.map((art, index) => (
+                <motion.div
+                  key={art.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.4 }}
+                >
+                  <ArtCard
+                    art={art}
+                    index={index}
+                    onView={handleView}
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </div>
+        )}
 
-        {filteredArts.length === 0 && (
+        {arts.length > 0 && filteredArts.length === 0 && (
           <div className="text-center py-20">
-            <Palette className="w-12 h-12 text-gold/20 mx-auto mb-4" />
-            <p className="font-mono text-sm text-smoke/40">
+            <Palette className="w-12 h-12 text-gold/40 mx-auto mb-4" />
+            <p className="font-mono text-sm text-smoke/70">
               No artworks in this category yet.
             </p>
           </div>
@@ -717,11 +689,12 @@ export default function FanArtGallery() {
 
         {/* Submit Art section */}
         <motion.div
+          id="submit-art"
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.7 }}
-          className="mt-16"
+          className="mt-16 scroll-mt-24"
         >
           <SubmitArtForm onSubmit={handleSubmit} />
         </motion.div>
@@ -736,7 +709,6 @@ export default function FanArtGallery() {
             onClose={closeLightbox}
             onPrev={goPrev}
             onNext={goNext}
-            onLike={handleLike}
           />
         )}
       </AnimatePresence>

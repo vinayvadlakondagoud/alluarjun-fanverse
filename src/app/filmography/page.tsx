@@ -137,6 +137,7 @@ function FilmCard({ film, index, inView }: { film: Film; index: number; inView: 
               src={film.poster}
               alt={film.title}
               fill
+              sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
               loading="lazy"
               className="object-cover transition-transform duration-500 group-hover:scale-105"
             />

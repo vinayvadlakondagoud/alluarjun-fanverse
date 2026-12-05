@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 
@@ -22,10 +21,16 @@ const sections: SectionDot[] = [
   { id: "countdown", label: "Mass Entry" },
 ];
 
+/**
+ * Desktop-only chapter rail.
+ *
+ * Mounted through `DesktopChrome`, so phones never download it — and the
+ * `hidden lg:flex` class means tablets never paint it either. The tooltip and
+ * dot states are pure CSS now (`group-hover` / `data-active`).
+ */
 export default function SectionNav() {
   const pathname = usePathname();
   const [active, setActive] = useState("hero");
-  const [hovered, setHovered] = useState<string | null>(null);
 
   useEffect(() => {
     if (pathname !== "/") return;
@@ -57,52 +62,28 @@ export default function SectionNav() {
     >
       {sections.map(({ id, label }) => {
         const isActive = active === id;
-        const isHovered = hovered === id;
 
         return (
-          <div key={id} className="relative flex items-center">
+          <a
+            key={id}
+            href={`#${id}`}
+            className="relative w-3 h-3 flex items-center justify-center group focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold/70 focus-visible:outline-offset-4 rounded-full"
+            aria-label={`Go to ${label}`}
+            aria-current={isActive ? "true" : undefined}
+          >
             {/* Label tooltip — shown on hover and keyboard focus */}
-            <motion.span
-              initial={false}
-              animate={{
-                opacity: isHovered ? 1 : 0,
-                x: isHovered ? 0 : 8,
-              }}
-              transition={{ duration: 0.2 }}
-              className="absolute right-6 whitespace-nowrap font-mono text-[9px] tracking-[0.15em] text-gold/60 uppercase pointer-events-none"
-            >
+            <span className="absolute right-6 whitespace-nowrap font-mono text-[9px] tracking-[0.15em] text-gold/60 uppercase pointer-events-none opacity-0 translate-x-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0">
               {label}
-            </motion.span>
+            </span>
 
-            {/* Dot */}
-            <a
-              href={`#${id}`}
-              onMouseEnter={() => setHovered(id)}
-              onMouseLeave={() => setHovered(null)}
-              onFocus={() => setHovered(id)}
-              onBlur={() => setHovered(null)}
-              className="relative w-3 h-3 flex items-center justify-center group focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold/70 focus-visible:outline-offset-4 rounded-full"
-              aria-label={`Go to ${label}`}
-              aria-current={isActive ? "true" : undefined}
-            >
-              <motion.span
-                animate={{
-                  scale: isActive ? 1 : 0.5,
-                  backgroundColor: isActive ? "#d4a843" : "#161622",
-                }}
-                transition={{ duration: 0.3 }}
-                className="w-2 h-2 rounded-full border border-gold/30"
-              />
-              {isActive && (
-                <motion.span
-                  layoutId="section-nav-glow"
-                  className="absolute w-4 h-4 rounded-full bg-gold/20"
-                  animate={{ scale: [1, 1.4, 1], opacity: [0.3, 0, 0.3] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                />
-              )}
-            </a>
-          </div>
+            <span
+              className="aa-dot w-2 h-2 rounded-full border border-gold/30"
+              data-active={isActive}
+            />
+            {isActive && (
+              <span className="absolute w-4 h-4 rounded-full bg-gold/20 animate-[glow-ring_2s_ease-in-out_infinite]" />
+            )}
+          </a>
         );
       })}
     </nav>

@@ -309,11 +309,11 @@ export default function PhotoGallery() {
                 className={`relative px-4 md:px-5 py-2 font-mono text-[10px] tracking-[0.25em] uppercase border transition-all duration-400 ${
                   active
                     ? "border-gold/60 bg-gold/10 text-gold glow-gold"
-                    : "border-gold/10 bg-charcoal/40 text-smoke/50 hover:border-gold/30 hover:text-smoke/80"
+                    : "border-gold/10 bg-charcoal/40 text-smoke/75 hover:border-gold/30 hover:text-smoke/80"
                 }`}
               >
                 {cat}
-                <span className={`ml-2 text-[8px] ${active ? "text-gold/60" : "text-smoke/25"}`}>
+                <span className={`ml-2 text-[8px] ${active ? "text-gold/60" : "text-smoke/85"}`}>
                   {String(count).padStart(2, "0")}
                 </span>
                 {active && (
@@ -502,20 +502,20 @@ export default function PhotoGallery() {
             <button
               onClick={() => goTo(-1)}
               aria-label="Previous frame"
-              className="w-11 h-11 flex items-center justify-center border border-gold/20 bg-charcoal/40 text-smoke/60 hover:text-gold hover:border-gold/50 hover:bg-gold/5 transition-all duration-300 touch-manipulation"
+              className="w-11 h-11 flex items-center justify-center border border-gold/20 bg-charcoal/40 text-smoke/85 hover:text-gold hover:border-gold/50 hover:bg-gold/5 transition-all duration-300 touch-manipulation"
             >
               <ChevronLeft size={17} />
             </button>
 
             <span className="font-mono text-[11px] tracking-[0.25em] text-ivory/70 tabular-nums">
               {String(safeActive + 1).padStart(2, "0")}
-              <span className="text-smoke/30"> / {String(count).padStart(2, "0")}</span>
+              <span className="text-smoke/75"> / {String(count).padStart(2, "0")}</span>
             </span>
 
             <button
               onClick={() => goTo(1)}
               aria-label="Next frame"
-              className="w-11 h-11 flex items-center justify-center border border-gold/20 bg-charcoal/40 text-smoke/60 hover:text-gold hover:border-gold/50 hover:bg-gold/5 transition-all duration-300 touch-manipulation"
+              className="w-11 h-11 flex items-center justify-center border border-gold/20 bg-charcoal/40 text-smoke/85 hover:text-gold hover:border-gold/50 hover:bg-gold/5 transition-all duration-300 touch-manipulation"
             >
               <ChevronRight size={17} />
             </button>
@@ -588,7 +588,7 @@ export default function PhotoGallery() {
             initial={{ opacity: 0 }}
             animate={isInView ? { opacity: 1 } : {}}
             transition={{ delay: 0.9, duration: 0.6 }}
-            className="text-center mt-8 font-mono text-[9px] tracking-[0.35em] text-smoke/30 uppercase inline-flex w-full justify-center items-center gap-2"
+            className="text-center mt-8 font-mono text-[9px] tracking-[0.35em] text-smoke/75 uppercase inline-flex w-full justify-center items-center gap-2"
           >
             <Aperture size={11} className="text-gold/30" />
             {count} frames on display — curated collection
@@ -618,9 +618,9 @@ export default function PhotoGallery() {
                 {selectedImage.category} — {selectedImage.year}
               </span>
               <div className="flex items-center gap-3 md:gap-4">
-                <span className="font-mono text-[10px] tracking-[0.25em] text-smoke/50">
+                <span className="font-mono text-[10px] tracking-[0.25em] text-smoke/75">
                   {selectedIdx !== null ? String(selectedIdx + 1).padStart(2, "0") : ""}
-                  <span className="text-smoke/25"> / {String(count).padStart(2, "0")}</span>
+                  <span className="text-smoke/85"> / {String(count).padStart(2, "0")}</span>
                 </span>
                 <button
                   onClick={(e) => {
@@ -631,7 +631,7 @@ export default function PhotoGallery() {
                   className={`w-10 h-10 flex items-center justify-center transition-colors border bg-charcoal/50 touch-manipulation ${
                     slideshow
                       ? "text-gold border-gold/40"
-                      : "text-smoke/60 border-ivory/10 hover:text-gold hover:border-gold/40"
+                      : "text-smoke/85 border-ivory/10 hover:text-gold hover:border-gold/40"
                   }`}
                 >
                   {slideshow ? <Pause size={14} /> : <Play size={14} />}
@@ -639,7 +639,7 @@ export default function PhotoGallery() {
                 <button
                   onClick={closeLightbox}
                   aria-label="Close"
-                  className="w-10 h-10 flex items-center justify-center text-smoke/60 hover:text-gold transition-colors border border-ivory/10 hover:border-gold/40 bg-charcoal/50 touch-manipulation"
+                  className="w-10 h-10 flex items-center justify-center text-smoke/85 hover:text-gold transition-colors border border-ivory/10 hover:border-gold/40 bg-charcoal/50 touch-manipulation"
                 >
                   <X size={16} />
                 </button>
@@ -653,7 +653,7 @@ export default function PhotoGallery() {
                 navigate(-1);
               }}
               aria-label="Previous image"
-              className="absolute left-2 sm:left-3 md:left-8 top-1/2 -translate-y-1/2 z-[99991] w-11 h-11 md:w-12 md:h-12 flex items-center justify-center text-smoke/60 hover:text-gold transition-all border border-ivory/10 hover:border-gold/40 bg-charcoal/50 hover:bg-charcoal/80 touch-manipulation"
+              className="absolute left-2 sm:left-3 md:left-8 top-1/2 -translate-y-1/2 z-[99991] w-11 h-11 md:w-12 md:h-12 flex items-center justify-center text-smoke/85 hover:text-gold transition-all border border-ivory/10 hover:border-gold/40 bg-charcoal/50 hover:bg-charcoal/80 touch-manipulation"
             >
               <ChevronLeft size={18} />
             </button>
@@ -663,7 +663,7 @@ export default function PhotoGallery() {
                 navigate(1);
               }}
               aria-label="Next image"
-              className="absolute right-2 sm:right-3 md:right-8 top-1/2 -translate-y-1/2 z-[99991] w-11 h-11 md:w-12 md:h-12 flex items-center justify-center text-smoke/60 hover:text-gold transition-all border border-ivory/10 hover:border-gold/40 bg-charcoal/50 hover:bg-charcoal/80 touch-manipulation"
+              className="absolute right-2 sm:right-3 md:right-8 top-1/2 -translate-y-1/2 z-[99991] w-11 h-11 md:w-12 md:h-12 flex items-center justify-center text-smoke/85 hover:text-gold transition-all border border-ivory/10 hover:border-gold/40 bg-charcoal/50 hover:bg-charcoal/80 touch-manipulation"
             >
               <ChevronRight size={18} />
             </button>

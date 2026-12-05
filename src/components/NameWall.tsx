@@ -190,7 +190,7 @@ export default function NameWall() {
       id="name-wall"
       className="relative py-16 md:py-24 bg-obsidian bg-grain overflow-hidden"
     >
-      <ChapterKicker chapter="02" title="The Many Faces" ghost="5" />
+      <ChapterKicker chapter="02" title="The Many Faces" ghost="5" width="wide" />
       {/* ═══ Background — color-graded to the active identity ═══ */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/15 to-transparent" />
@@ -212,7 +212,7 @@ export default function NameWall() {
         />
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
+      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 relative z-10">
         {/* ═══ HEADER — WebGL 3D extruded typography ═══ */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -242,7 +242,7 @@ export default function NameWall() {
             </p>
             <div className="w-10 h-px bg-gradient-to-l from-transparent to-gold/40" />
           </div>
-          <p className="font-body text-xs md:text-sm text-smoke/35 mt-3">
+          <p className="font-body text-xs md:text-sm text-smoke/80 mt-3">
             Not just one identity. Every single one hits different.
           </p>
         </motion.div>
@@ -306,7 +306,7 @@ export default function NameWall() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.25, duration: 0.5 }}
-                  className="font-body text-[11px] md:text-sm text-smoke/55 mt-4 max-w-xl mx-auto leading-relaxed"
+                  className="font-body text-[11px] md:text-sm text-smoke/80 mt-4 max-w-xl mx-auto leading-relaxed"
                 >
                   {active.detail}
                 </motion.p>
@@ -355,7 +355,7 @@ export default function NameWall() {
           className="mt-6 flex items-center justify-center gap-3"
         >
           <span className={`w-1.5 h-1.5 rounded-full ${paused ? "bg-smoke/20" : "bg-gold/50 animate-pulse"}`} />
-          <span className="font-mono text-[8px] tracking-[0.25em] text-smoke/25 uppercase">
+          <span className="font-mono text-[8px] tracking-[0.25em] text-smoke/85 uppercase">
             {paused ? "Paused — hover off to resume" : "Auto-cycling identities"}
           </span>
         </motion.div>

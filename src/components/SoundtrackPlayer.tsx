@@ -535,10 +535,10 @@ export default function SoundtrackPlayer() {
                       />
                     </div>
                     <div className="flex justify-between mt-1.5">
-                      <span className="font-mono text-[10px] text-smoke/60">
+                      <span className="font-mono text-[10px] text-smoke/85">
                         {formatTime(currentTime)}
                       </span>
-                      <span className="font-mono text-[10px] text-smoke/60">
+                      <span className="font-mono text-[10px] text-smoke/85">
                         {track?.duration}
                       </span>
                     </div>
@@ -549,7 +549,7 @@ export default function SoundtrackPlayer() {
                       <button
                         onClick={() => setShuffle(!shuffle)}
                         className={`p-2 rounded-lg transition-colors ${
-                          shuffle ? "text-gold bg-gold/10" : "text-smoke/50 hover:text-gold"
+                          shuffle ? "text-gold bg-gold/10" : "text-smoke/75 hover:text-gold"
                         }`}
                         aria-label="Shuffle"
                       >
@@ -558,7 +558,7 @@ export default function SoundtrackPlayer() {
                       <button
                         onClick={toggleRepeat}
                         className={`p-2 rounded-lg transition-colors relative ${
-                          repeatMode !== "off" ? "text-gold bg-gold/10" : "text-smoke/50 hover:text-gold"
+                          repeatMode !== "off" ? "text-gold bg-gold/10" : "text-smoke/75 hover:text-gold"
                         }`}
                         aria-label="Repeat"
                       >
@@ -597,7 +597,7 @@ export default function SoundtrackPlayer() {
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => setIsMuted(!isMuted)}
-                        className="p-2 text-smoke/50 hover:text-gold transition-colors"
+                        className="p-2 text-smoke/75 hover:text-gold transition-colors"
                         aria-label="Mute"
                       >
                         {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
@@ -630,7 +630,7 @@ export default function SoundtrackPlayer() {
                       <h3 className="font-mass text-sm sm:text-base text-ivory/90 uppercase tracking-wider">
                         {group.film}
                       </h3>
-                      <p className="font-mono text-[10px] text-smoke/40">
+                      <p className="font-mono text-[10px] text-smoke/85">
                         {group.songs.length} track{group.songs.length > 1 ? "s" : ""} &middot; {group.songs[0].year}
                       </p>
                     </div>
@@ -658,7 +658,7 @@ export default function SoundtrackPlayer() {
                             ) : (
                               <span
                                 className={`font-mono text-xs ${
-                                  isCurrent ? "text-gold" : "text-smoke/30"
+                                  isCurrent ? "text-gold" : "text-smoke/75"
                                 }`}
                               >
                                 {String(globalIdx + 1).padStart(2, "0")}
@@ -682,12 +682,12 @@ export default function SoundtrackPlayer() {
                             >
                               {song.title}
                             </p>
-                            <p className="font-mono text-[10px] text-smoke/50 truncate mt-0.5">
+                            <p className="font-mono text-[10px] text-smoke/75 truncate mt-0.5">
                               {song.composer}
                             </p>
                           </div>
 
-                          <span className="font-mono text-[10px] text-smoke/40 flex-shrink-0">
+                          <span className="font-mono text-[10px] text-smoke/85 flex-shrink-0">
                             {song.duration}
                           </span>
 
@@ -753,7 +753,7 @@ export default function SoundtrackPlayer() {
 
               <div className="text-center mb-4">
                 <h3 className="font-mass text-lg text-ivory truncate">{track?.title}</h3>
-                <p className="font-mono text-xs text-smoke/60 mt-0.5">
+                <p className="font-mono text-xs text-smoke/85 mt-0.5">
                   {track?.film} &middot; {track?.composer}
                 </p>
               </div>
@@ -769,13 +769,13 @@ export default function SoundtrackPlayer() {
                   />
                 </div>
                 <div className="flex justify-between mt-1">
-                  <span className="font-mono text-[10px] text-smoke/50">{formatTime(currentTime)}</span>
-                  <span className="font-mono text-[10px] text-smoke/50">{track?.duration}</span>
+                  <span className="font-mono text-[10px] text-smoke/75">{formatTime(currentTime)}</span>
+                  <span className="font-mono text-[10px] text-smoke/75">{track?.duration}</span>
                 </div>
               </div>
 
               <div className="flex items-center justify-center gap-6">
-                <button onClick={() => setShuffle(!shuffle)} className={`p-2 ${shuffle ? "text-gold" : "text-smoke/40"}`}>
+                <button onClick={() => setShuffle(!shuffle)} className={`p-2 ${shuffle ? "text-gold" : "text-smoke/85"}`}>
                   <Shuffle size={18} />
                 </button>
                 <button onClick={playPrev} className="p-2 text-ivory/70">
@@ -790,7 +790,7 @@ export default function SoundtrackPlayer() {
                 <button onClick={playNext} className="p-2 text-ivory/70">
                   <SkipForward size={22} fill="currentColor" />
                 </button>
-                <button onClick={toggleRepeat} className={`p-2 ${repeatMode !== "off" ? "text-gold" : "text-smoke/40"}`}>
+                <button onClick={toggleRepeat} className={`p-2 ${repeatMode !== "off" ? "text-gold" : "text-smoke/85"}`}>
                   {repeatMode === "one" ? <Repeat1 size={18} /> : <Repeat size={18} />}
                 </button>
               </div>
@@ -814,12 +814,12 @@ export default function SoundtrackPlayer() {
               </div>
               <div className="min-w-0 text-left">
                 <p className="font-mass text-sm text-ivory truncate">{track?.title}</p>
-                <p className="font-mono text-[10px] text-smoke/50 truncate">{track?.film}</p>
+                <p className="font-mono text-[10px] text-smoke/75 truncate">{track?.film}</p>
               </div>
             </button>
 
             <div className="flex items-center gap-2">
-              <button onClick={playPrev} className="p-1.5 text-smoke/50 hover:text-ivory transition-colors">
+              <button onClick={playPrev} className="p-1.5 text-smoke/75 hover:text-ivory transition-colors">
                 <SkipBack size={16} fill="currentColor" />
               </button>
               <button
@@ -828,7 +828,7 @@ export default function SoundtrackPlayer() {
               >
                 {isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" className="ml-0.5" />}
               </button>
-              <button onClick={playNext} className="p-1.5 text-smoke/50 hover:text-ivory transition-colors">
+              <button onClick={playNext} className="p-1.5 text-smoke/75 hover:text-ivory transition-colors">
                 <SkipForward size={16} fill="currentColor" />
               </button>
             </div>

@@ -172,7 +172,7 @@ export default function Awards() {
                 <span className="font-mass text-6xl md:text-7xl text-gradient-gold glow-gold-text leading-none block">
                   01
                 </span>
-                <span className="font-mono text-[9px] tracking-[0.3em] text-smoke/40 uppercase mt-2 block">
+                <span className="font-mono text-[9px] tracking-[0.3em] text-smoke/85 uppercase mt-2 block">
                   Historic Win
                 </span>
               </div>
@@ -223,7 +223,7 @@ export default function Awards() {
                           <h3 className="font-heading text-base md:text-lg tracking-wide uppercase text-ivory group-hover:text-gold transition-colors leading-tight">
                             {item.category}
                           </h3>
-                          <span className="font-mono text-[8px] tracking-[0.25em] text-smoke/35 uppercase mt-1 block">
+                          <span className="font-mono text-[8px] tracking-[0.25em] text-smoke/80 uppercase mt-1 block">
                             {item.tier}
                           </span>
                         </div>
@@ -246,7 +246,7 @@ export default function Awards() {
                           <Trophy size={9} className="text-gold/30 group-hover/row:text-gold/70 shrink-0 translate-y-[1px] transition-colors" />
                           <span className="text-[11px] text-ivory/75 font-body leading-relaxed">
                             {award.title}
-                            <span className="text-smoke/45"> — {award.detail}</span>
+                            <span className="text-smoke/85"> — {award.detail}</span>
                           </span>
                           <span className="ml-auto font-mono text-[9px] text-gold/35 shrink-0 tracking-wider">
                             {award.year}
@@ -272,7 +272,7 @@ export default function Awards() {
           >
             <Trophy size={22} className="text-gold/40 group-hover:text-gold/80 transition-colors mb-4" />
             <p className="font-mass text-4xl text-gradient-gold glow-gold-text leading-none">50+</p>
-            <p className="font-mono text-[9px] tracking-[0.3em] text-smoke/40 uppercase mt-3">
+            <p className="font-mono text-[9px] tracking-[0.3em] text-smoke/85 uppercase mt-3">
               Awards &amp; counting
             </p>
             <p className="font-display italic text-xs text-gold/45 mt-3 max-w-[200px]">

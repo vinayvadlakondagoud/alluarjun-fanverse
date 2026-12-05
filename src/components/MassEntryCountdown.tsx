@@ -2,10 +2,15 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef, useState, useEffect, Fragment } from "react";
-import GodzillaStage from "./GodzillaStage";
+import { createPortal } from "react-dom";
+import GodzillaPoster from "./GodzillaPoster";
 import dynamic from "next/dynamic";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 const ThreeGodzillaExhibit = dynamic(() => import("./ThreeGodzillaExhibit"), { ssr: false });
 import ChapterKicker from "./ChapterKicker";
+
+/** The 3D statue needs the left column, which only exists from `lg` up. */
+const STAGE_3D_QUERY = "(min-width: 1024px) and (pointer: fine)";
 
 /* ── Deterministic background fire embers ───────────────────────────────── */
 const BG_EMBERS = Array.from({ length: 40 }).map((_, i) => ({
@@ -288,7 +293,10 @@ const releases = [
     title: "Raaka (AA22 x A6)",
     director: "Atlee",
     status: "In Production",
-    releaseDate: "2027-12-31",
+    // No officially announced date. The old hard-coded 2027-12-31 read as a
+    // confirmed release; the makers have only signalled a 2027 window.
+    releaseDate: null,
+    releaseWindow: "Expected 2027",
     description: "A massive pan-Indian sci-fi epic by Atlee. Allu Arjun reportedly plays a triple role in one of his most ambitious performances. Produced by Sun Pictures.",
   },
   {
@@ -296,6 +304,7 @@ const releases = [
     director: "Lokesh Kanagaraj",
     status: "Confirmed",
     releaseDate: null,
+    releaseWindow: "Date TBA",
     description: "First collaboration with Lokesh Kanagaraj (Kaithi, Vikram, Leo). A gritty pan-Indian action thriller by Mythri Movie Makers. Music by Anirudh Ravichander.",
   },
 ];
@@ -389,7 +398,7 @@ function TimeTiles({ days, hours, minutes, seconds }: { days: number; hours: num
             >
               {it.value}
             </span>
-            <span className="block font-mono text-[7px] tracking-[0.4em] text-smoke/35 uppercase mt-2.5">
+            <span className="block font-mono text-[7px] tracking-[0.4em] text-smoke/80 uppercase mt-2.5">
               {it.label}
             </span>
           </div>
@@ -407,6 +416,20 @@ export default function MassEntryCountdown() {
   const [selectedRelease, setSelectedRelease] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [stageReady, setStageReady] = useState(false);
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  /* Phones never get the inline 3D exhibit: it costs a WebGL context plus the
+     GLB model, and the poster still is indistinguishable at this size. They can
+     still open the real thing on demand via the "Inspect the beast" button,
+     which lazy-loads the same exhibit into a full-screen viewer.
+
+     The inline statue is gated at `lg`, not at the hero's 768 px. The console
+     only leaves the left column free from 1024 px up; below that the card spans
+     the full width and the animal — 11.5 units nose-to-tail — would be framed
+     behind it at a third of the section's height. The poster crops full-bleed
+     instead, which is the better composition there. */
+  const showWebGL = useMediaQuery(STAGE_3D_QUERY);
+  const stage3d = stageReady && showWebGL;
 
   const target = releases[selectedRelease];
 
@@ -457,11 +480,27 @@ export default function MassEntryCountdown() {
     return () => clearInterval(id);
   }, [target]);
 
+  /* Full-screen 3D viewer: close on Escape and keep the page behind it still. */
+  useEffect(() => {
+    if (!viewerOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setViewerOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [viewerOpen]);
+
   const statusColors: Record<string, string> = {
     "Confirmed": "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
     "In Production": "bg-amber-500/15 text-amber-400 border-amber-500/30",
     "Announced": "bg-blue-500/15 text-blue-400 border-blue-500/30",
-    "Rumored": "bg-smoke/10 text-smoke/40 border-smoke/20",
+    "Rumored": "bg-smoke/10 text-smoke/85 border-smoke/20",
   };
 
   return (
@@ -470,26 +509,35 @@ export default function MassEntryCountdown() {
       id="countdown"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="relative py-24 md:py-32 bg-grain overflow-hidden before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-gold/15 before:to-transparent before:z-20"
+      className="relative overflow-hidden bg-grain py-20 md:py-32"
       style={{ perspective: "1200px" }}
     >
-      <ChapterKicker chapter="09" title="The Mass Entry" ghost="2027" tone="crimson" />
-      {/* Real 3D kaiju statue — Godzilla (2014) by Pumpkin (CC-BY); CSS artwork fallback without WebGL.
+      <ChapterKicker chapter="09" title="The Mass Entry" ghost="2027" tone="crimson" width="6xl" />
+
+      {/* Base atmosphere. On every width the section sits on the same
+          charcoal-to-ember falloff, so the chapter never changes colour when
+          the 3D stage swaps in or out. */}
+      <div
+        aria-hidden
+        className="absolute inset-0 z-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 120% 95% at 32% 56%, #200806 0%, #140504 30%, #0a0304 58%, #050406 100%)",
+        }}
+      />
+
+      {/* Real 3D kaiju statue — Godzilla (2014) by Pumpkin (CC-BY). From `lg`
+          it is the section's own backdrop, behind the console. Below that the
+          console spans the full width, so the animal gets its own framed plate
+          in the flow instead of being cropped behind the type. The still is a
+          capture of this exact scene, so the creature is identical either way.
           Deferred mount: see the observer above. */}
-      <div className="absolute inset-0 z-0" aria-hidden>
-        {stageReady ? (
-          <ThreeGodzillaExhibit
-            fallback={<GodzillaStage hovered={isHovered} imageSrc={selectedRelease === 1 ? "/godzilla.webp" : "/godzilla1.webp"} />}
-          />
-        ) : (
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse 120% 95% at 32% 56%, #200806 0%, #140504 30%, #0a0304 58%, #050406 100%)",
-            }}
-          />
-        )}
+      <div className="absolute inset-0 z-0 hidden lg:block" aria-hidden>
+        {stage3d ? (
+          <ThreeGodzillaExhibit fallback={<GodzillaPoster />} />
+        ) : stageReady ? (
+          <GodzillaPoster />
+        ) : null}
       </div>
 
       <div className="max-w-6xl mx-auto px-6 lg:px-10 relative z-10">
@@ -498,7 +546,7 @@ export default function MassEntryCountdown() {
           initial={{ opacity: 0, y: 40 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
-          className="text-center mb-16 md:mb-20"
+          className="text-center mb-8 md:mb-20"
         >
           <motion.div
             initial={{ width: 0 }}
@@ -511,7 +559,7 @@ export default function MassEntryCountdown() {
             Next Mass Entry
             <span className="w-6 h-px bg-gold/20" />
           </span>
-          <h2 className="font-mass text-5xl md:text-7xl lg:text-8xl tracking-wide uppercase text-ivory leading-none">
+          <h2 className="font-mass text-[clamp(1.75rem,8vw,2.75rem)] sm:text-5xl md:text-7xl lg:text-8xl tracking-wide uppercase text-ivory leading-none text-balance">
             COUNTDOWN{" "}
             <span
               className="text-gradient-fire glow-ember-text transition-all duration-700"
@@ -523,16 +571,75 @@ export default function MassEntryCountdown() {
               ZONE
             </span>
           </h2>
-          <p className="font-mono text-[8px] tracking-[0.35em] text-smoke/25 uppercase mt-3">
+          <p className="mx-auto mt-4 max-w-[24rem] font-mono text-[9px] tracking-[0.24em] leading-relaxed text-smoke/85 uppercase sm:max-w-none">
             The next mass entry is loading — stay ready
           </p>
           <motion.p
-            className="font-mono text-[7px] tracking-[0.45em] uppercase mt-2.5 text-[#ff9a44]/50"
+            className="mt-3 hidden font-mono text-[7px] tracking-[0.45em] uppercase text-[#ff9a44]/50 lg:block"
             animate={{ opacity: [0.3, 0.8, 0.3] }}
             transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
           >
             · hover to awaken the beast ·
           </motion.p>
+        </motion.div>
+
+        {/* Exhibit plate — phones and tablets. The console owns the full width
+            below `lg`, so the kaiju gets its own framed plate instead of a
+            background crop fighting the headline. Tapping it opens the real
+            GLB in a full-screen viewer; the plate itself is a ~45 KB still. */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.7, delay: 0.15 }}
+          className="mb-10 lg:hidden"
+        >
+          <div className="relative overflow-hidden border border-gold/15 bg-obsidian shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)]">
+            <div className="group relative aspect-[4/5] sm:aspect-[16/10]">
+              {stageReady ? (
+                <GodzillaPoster variant="card" />
+              ) : (
+                <div className="absolute inset-0 animate-pulse bg-charcoal/25" />
+              )}
+
+              {/* One target for the whole plate. A 10 px-tall pill is a poor
+                  thumb target, and a small button parked in the bottom-right
+                  corner sat directly under the floating "back to top" control. */}
+              <button
+                type="button"
+                onClick={() => setViewerOpen(true)}
+                aria-haspopup="dialog"
+                aria-label="Inspect the Godzilla 3D exhibit"
+                className="absolute inset-0 z-10 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-gold/60"
+              />
+
+              <span className="pointer-events-none absolute left-3 top-3 z-20 inline-flex items-center gap-2 border border-gold/20 bg-obsidian/70 px-2.5 py-1.5 font-mono text-[8px] tracking-[0.3em] uppercase text-gold/75 backdrop-blur-sm">
+                <span
+                  aria-hidden
+                  className="h-1 w-1 rounded-full bg-[#ff5a3c]"
+                  style={{ boxShadow: "0 0 6px 2px rgba(255,90,60,0.5)" }}
+                />
+                3D exhibit
+              </span>
+
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2.5 bg-gradient-to-t from-obsidian via-obsidian/80 to-transparent px-3 pb-3.5 pt-16">
+                <span className="inline-flex min-h-9 items-center gap-2 border border-gold/30 bg-obsidian/70 px-4 py-2 font-mono text-[9px] tracking-[0.28em] uppercase text-gold/90 backdrop-blur-sm transition-colors duration-300 group-hover:border-gold/60 group-hover:text-gold">
+                  Inspect in 3D
+                  <span aria-hidden className="text-[12px] leading-none">↗</span>
+                </span>
+                <p className="font-mono text-[8px] tracking-[0.14em] uppercase text-smoke/65">
+                  <a
+                    href="https://sketchfab.com/3d-models/godzilla-ca862e19cad04f95af49263405ee04dd"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="pointer-events-auto underline decoration-smoke/25 underline-offset-2 transition-colors hover:text-gold/80"
+                  >
+                    Godzilla (2014) by Pumpkin
+                  </a>{" "}
+                  · CC BY 4.0
+                </p>
+              </div>
+            </div>
+          </div>
         </motion.div>
 
         {/* Launch console — weighted to the right so the beast owns the left */}
@@ -572,10 +679,10 @@ export default function MassEntryCountdown() {
                     <button
                       key={r.title}
                       onClick={() => setSelectedRelease(i)}
-                      className={`px-4 py-1.5 font-mono text-[10px] tracking-[0.25em] uppercase border transition-all duration-500 relative ${
+                      className={`px-4 py-2.5 min-h-11 font-mono text-[10px] tracking-[0.25em] uppercase border transition-all duration-500 relative ${
                         selectedRelease === i
                           ? "border-gold/50 text-gold bg-gradient-to-b from-gold/8 to-gold/2 shadow-[inset_0_1px_0_rgba(212,168,67,0.12)]"
-                          : "border-charcoal/60 text-smoke/35 hover:border-gold/25 hover:text-smoke/60 bg-charcoal/20 hover:bg-charcoal/40"
+                          : "border-charcoal/60 text-smoke/80 hover:border-gold/25 hover:text-smoke/85 bg-charcoal/20 hover:bg-charcoal/40"
                       }`}
                       style={selectedRelease === i ? { boxShadow: "inset 0 1px 0 rgba(212,168,67,0.12), 0 0 20px rgba(212,168,67,0.04)" } : {}}
                     >
@@ -602,11 +709,13 @@ export default function MassEntryCountdown() {
                   {target.releaseDate ? (
                     <CountdownRing {...timeLeft} />
                   ) : (
-                    <div className="w-40 h-40 md:w-52 md:h-52 rounded-full border border-gold/15 flex items-center justify-center bg-charcoal/30">
-                      <div className="text-center">
-                        <span className="font-mass text-2xl text-gold/40">TBA</span>
-                        <span className="block font-mono text-[9px] tracking-[0.3em] text-smoke/30 uppercase mt-1">
-                          Date TBD
+                    <div className="w-40 h-40 md:w-52 md:h-52 rounded-full border border-gold/20 flex items-center justify-center bg-charcoal/40">
+                      <div className="text-center px-4">
+                        <span className="font-mass text-3xl text-gold/70">
+                          {target.releaseWindow.match(/\d{4}/)?.[0] ?? "TBA"}
+                        </span>
+                        <span className="block font-mono text-[10px] tracking-[0.25em] text-smoke/85 uppercase mt-1.5">
+                          {target.releaseWindow.match(/\d{4}/) ? "Expected" : "Date TBA"}
                         </span>
                       </div>
                     </div>
@@ -618,23 +727,27 @@ export default function MassEntryCountdown() {
                     <span className={`inline-block px-2.5 py-0.5 text-[8px] font-mono tracking-[0.25em] uppercase border ${statusColors[target.status] || statusColors["Rumored"]}`}>
                       {target.status}
                     </span>
-                    {target.releaseDate && (
-                      <span className="font-mono text-[8px] tracking-[0.3em] text-smoke/25 uppercase">
+                    {target.releaseDate ? (
+                      <span className="font-mono text-[9px] tracking-[0.3em] text-smoke/85 uppercase">
                         Est. {new Date(target.releaseDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                      </span>
+                    ) : (
+                      <span className="font-mono text-[9px] tracking-[0.3em] text-smoke/85 uppercase">
+                        {target.releaseWindow}
                       </span>
                     )}
                   </div>
                   <h3 className="font-heading text-[22px] md:text-[28px] tracking-wide uppercase text-ivory leading-tight">
                     {target.title}
                   </h3>
-                  <div className="flex flex-wrap justify-center sm:justify-start gap-x-6 gap-y-1 text-smoke/35 font-mono text-[9px] tracking-wider">
+                  <div className="flex flex-wrap justify-center sm:justify-start gap-x-6 gap-y-1 text-smoke/80 font-mono text-[9px] tracking-wider">
                     <span className="flex items-center gap-1.5">
                       <span className="w-3 h-px bg-gold/20" />
                       <span>Director · <span className="text-ivory/50">{target.director}</span></span>
                     </span>
                   </div>
                   <div className="h-px bg-gradient-to-r from-gold/10 via-gold/5 to-transparent max-w-[180px] mx-auto sm:mx-0" />
-                  <p className="text-smoke/45 text-[12px] md:text-[13px] leading-relaxed tracking-wide max-w-[520px] mx-auto sm:mx-0">
+                  <p className="text-smoke/85 text-[12px] md:text-[13px] leading-relaxed tracking-wide max-w-[520px] mx-auto sm:mx-0">
                     {target.description}
                   </p>
                 </div>
@@ -645,13 +758,14 @@ export default function MassEntryCountdown() {
                 {target.releaseDate ? (
                   <TimeTiles {...timeLeft} />
                 ) : (
-                  <div className="font-mono text-[9px] tracking-[0.4em] text-smoke/25 uppercase text-center py-5 border border-dashed border-gold/8 bg-obsidian/30">
-                    <motion.span
-                      animate={{ opacity: [0.3, 0.7, 0.3] }}
-                      transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-                    >
-                      Awaiting mass entry schedule
-                    </motion.span>
+                  <div className="border border-dashed border-gold/15 bg-obsidian/30 px-4 py-4 text-center">
+                    <p className="font-mono text-[11px] tracking-[0.3em] text-gold/75 uppercase">
+                      {target.releaseWindow}
+                    </p>
+                    <p className="mt-2 text-[12px] text-smoke/70 leading-relaxed max-w-[440px] mx-auto">
+                      No official release date has been announced. This is the
+                      makers&apos; public window, not a locked date.
+                    </p>
                   </div>
                 )}
               </div>
@@ -688,9 +802,70 @@ export default function MassEntryCountdown() {
                 </div>
               )}
             </div>
+            <p className="mt-4 hidden justify-end text-center font-mono text-[9px] tracking-[0.18em] uppercase text-smoke/55 lg:flex">
+              3D model ·{" "}
+              <a
+                href="https://sketchfab.com/3d-models/godzilla-ca862e19cad04f95af49263405ee04dd"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-smoke/20 underline-offset-2 hover:text-gold/70 transition-colors"
+              >
+                Godzilla (2014) by Pumpkin
+              </a>{" "}
+              · CC BY 4.0
+            </p>
           </motion.div>
         </div>
       </div>
+
+      {/* Full-screen exhibit for phones and tablets: the real GLB, loaded only
+          on demand, so the initial payload stays poster-only. */}
+      {viewerOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Godzilla 3D exhibit"
+            className="fixed inset-0 z-[300] bg-obsidian"
+          >
+            <ThreeGodzillaExhibit fallback={<GodzillaPoster />} />
+
+            {/* Chrome. The exhibit's own top 17 % is reserved for the crest, so
+                the plate's title lives there instead of over the animal. */}
+            <div className="absolute left-4 top-4 z-20 max-w-[62%] pointer-events-none">
+              <p className="font-mono text-[9px] tracking-[0.4em] uppercase text-[#ff9a44]/75">
+                3D exhibit
+              </p>
+              <p className="mt-1.5 font-mass text-lg leading-none uppercase tracking-wide text-ivory/90">
+                Godzilla <span className="text-ivory/45">(2014)</span>
+              </p>
+              <p className="mt-2 font-mono text-[8px] tracking-[0.16em] uppercase text-smoke/60">
+                <a
+                  href="https://sketchfab.com/3d-models/godzilla-ca862e19cad04f95af49263405ee04dd"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pointer-events-auto underline decoration-smoke/25 underline-offset-2 transition-colors hover:text-gold/80"
+                >
+                  Model by Pumpkin
+                </a>{" "}
+                · CC BY 4.0
+              </p>
+            </div>
+
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={() => setViewerOpen(false)}
+              className="absolute top-4 right-4 z-20 inline-flex min-h-10 items-center gap-2 border border-gold/30 bg-obsidian/80 px-4 py-2.5 font-mono text-[9px] tracking-[0.3em] uppercase text-gold/85 backdrop-blur-sm hover:border-gold/60 hover:text-gold transition-colors"
+              aria-label="Close 3D exhibit"
+            >
+              Close
+              <span aria-hidden className="text-[13px] leading-none">×</span>
+            </button>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

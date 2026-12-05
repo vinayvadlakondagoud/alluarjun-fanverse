@@ -44,7 +44,11 @@ export default function ParallaxSection({
       className={className}
       style={{ overflow: overflow ? "hidden" : "visible" }}
     >
-      <motion.div style={style}>
+      {/* `h-full w-full` is load-bearing. Without it this wrapper has auto
+          height, and a child sized `h-full` (the hero's <picture>) resolves
+          against zero — the hero photo rendered into a 0px box and never
+          loaded. It only shows when the wrapper fills the positioned parent. */}
+      <motion.div className="h-full w-full" style={style}>
         {children}
       </motion.div>
     </div>

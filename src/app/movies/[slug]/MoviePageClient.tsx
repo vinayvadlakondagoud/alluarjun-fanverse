@@ -44,7 +44,7 @@ const statusConfig: Record<string, { icon: typeof Clock; tone: string }> = {
   "Confirmed": { icon: CheckCircle2, tone: "text-emerald-400" },
   "In Production": { icon: Clock, tone: "text-gold" },
   "Announced": { icon: AlertCircle, tone: "text-sky-400" },
-  "Rumored": { icon: HelpCircle, tone: "text-smoke/60" },
+  "Rumored": { icon: HelpCircle, tone: "text-smoke/85" },
 };
 
 /* ── Motif atmosphere — themed ambient background per movie ────────────── */
@@ -220,7 +220,7 @@ function PosterArt({
           <p className="font-display italic text-sm mt-1.5 drop-shadow-md" style={{ color: `${cs.primary}cc` }}>
             {poster.title}
           </p>
-          <p className="font-mono text-[9px] text-smoke/55 mt-3 leading-relaxed tracking-wide">
+          <p className="font-mono text-[9px] text-smoke/80 mt-3 leading-relaxed tracking-wide">
             {poster.description}
           </p>
         </div>
@@ -293,7 +293,7 @@ function PosterArt({
         <p className="font-display italic text-sm mt-1.5" style={{ color: a(cs.primary, "cc") }}>
           {poster.title}
         </p>
-        <p className="font-mono text-[9px] text-smoke/45 mt-3 leading-relaxed tracking-wide">
+        <p className="font-mono text-[9px] text-smoke/85 mt-3 leading-relaxed tracking-wide">
           {poster.description}
         </p>
       </div>
@@ -316,7 +316,7 @@ function TeaserTile({ teaser, cs }: { teaser: MovieData["teasers"][number]; cs: 
         accent={cs.primary}
         badge="▶ Official"
       />
-      <p className="text-[10px] text-smoke/50 mt-2.5 leading-relaxed">{teaser.description}</p>
+      <p className="text-[10px] text-smoke/75 mt-2.5 leading-relaxed">{teaser.description}</p>
     </motion.div>
   );
 }
@@ -432,7 +432,7 @@ export default function MoviePageClient({ movie }: { movie: MovieData }) {
         {/* back nav + status */}
         <div className="absolute top-0 left-0 w-full z-30">
           <div className="max-w-7xl mx-auto px-6 py-6 flex items-center justify-between">
-            <Link href="/#upcoming" className="flex items-center gap-2 text-smoke/50 hover:text-ivory transition-colors group">
+            <Link href="/#upcoming" className="flex items-center gap-2 text-smoke/75 hover:text-ivory transition-colors group">
               <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
               <span className="font-mono text-[10px] tracking-[0.2em] uppercase">Back to Upcoming</span>
             </Link>
@@ -457,12 +457,13 @@ export default function MoviePageClient({ movie }: { movie: MovieData }) {
             <ErrorBoundary
               label="ThreeMovieTitle"
               fallback={
-                <h1
+                <div
+                  aria-hidden
                   className="font-mass text-6xl md:text-8xl lg:text-[9rem] tracking-wider uppercase leading-none"
                   style={{ color: cs.primary, textShadow: `0 0 60px ${a(cs.primary, "40")}` }}
                 >
                   {movie.title}
-                </h1>
+                </div>
               }
             >
             <ThreeMovieTitle
@@ -471,12 +472,13 @@ export default function MoviePageClient({ movie }: { movie: MovieData }) {
               secondary={cs.secondary}
               heightClass="h-[130px] sm:h-[180px] md:h-[240px] lg:h-[300px]"
               fallback={
-                <h1
+                <div
+                  aria-hidden
                   className="font-mass text-6xl md:text-8xl lg:text-[9rem] tracking-wider uppercase leading-none"
                   style={{ color: cs.primary, textShadow: `0 0 60px ${a(cs.primary, "40")}` }}
                 >
                   {movie.title}
-                </h1>
+                </div>
               }
             />
             </ErrorBoundary>
@@ -535,7 +537,7 @@ export default function MoviePageClient({ movie }: { movie: MovieData }) {
               <p className="font-mass text-xl sm:text-3xl md:text-5xl leading-none" style={{ color: cs.primary, textShadow: `0 0 30px ${a(cs.primary, "33")}` }}>
                 {n.value}
               </p>
-              <p className="font-mono text-[7px] sm:text-[8px] md:text-[9px] tracking-[0.15em] sm:tracking-[0.2em] uppercase text-smoke/45 mt-2">{n.label}</p>
+              <p className="font-mono text-[10px] sm:text-[10px] md:text-[11px] tracking-[0.15em] sm:tracking-[0.2em] uppercase text-smoke/90 mt-2">{n.label}</p>
             </motion.div>
           ))}
         </div>
@@ -556,7 +558,7 @@ export default function MoviePageClient({ movie }: { movie: MovieData }) {
                   style={
                     active
                       ? { borderColor: a(cs.primary, "40"), background: a(cs.primary, "12"), color: cs.primary }
-                      : { borderColor: "transparent", color: "rgba(138,138,152,0.5)" }
+                      : { borderColor: "transparent", color: "rgba(138,138,152,0.92)" }
                   }
                 >
                   <Icon size={12} />
@@ -623,7 +625,7 @@ export default function MoviePageClient({ movie }: { movie: MovieData }) {
               transition={{ delay: 0.2 }}
               className="lg:sticky lg:top-24 h-fit glass-panel-elevated p-6"
             >
-              <p className="font-mono text-[9px] tracking-[0.35em] uppercase text-smoke/40 mb-5">Fact Sheet</p>
+              <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-smoke/85 mb-5">Fact Sheet</p>
               <dl className="space-y-4">
                 {[
                   { l: "Director", v: movie.director, icon: Clapperboard },
@@ -635,13 +637,13 @@ export default function MoviePageClient({ movie }: { movie: MovieData }) {
                   { l: "Release", v: movie.releaseWindow ?? "TBA", icon: Calendar },
                 ].map((row) => {
                   const Icon = row.icon;
+                  // dt/dd must be direct children of the div that is itself a
+                  // direct child of <dl>, otherwise axe reports "dlitem".
                   return (
-                    <div key={row.l} className="flex items-start gap-3">
-                      <Icon size={13} className="mt-0.5 shrink-0" style={{ color: a(cs.primary, "88") }} />
-                      <div className="min-w-0">
-                        <dt className="font-mono text-[8px] tracking-[0.25em] uppercase text-smoke/35">{row.l}</dt>
-                        <dd className="text-[13px] text-ivory/75 mt-0.5">{row.v}</dd>
-                      </div>
+                    <div key={row.l} className="grid grid-cols-[13px_minmax(0,1fr)] gap-x-3">
+                      <Icon size={13} aria-hidden className="mt-0.5 shrink-0" style={{ color: a(cs.primary, "88") }} />
+                      <dt className="font-mono text-[10px] tracking-[0.25em] uppercase text-smoke/85">{row.l}</dt>
+                      <dd className="col-start-2 text-[13px] text-ivory/80 mt-0.5">{row.v}</dd>
                     </div>
                   );
                 })}
@@ -649,7 +651,7 @@ export default function MoviePageClient({ movie }: { movie: MovieData }) {
 
               {/* cast */}
               <div className="mt-6 pt-5 border-t border-charcoal">
-                <p className="font-mono text-[8px] tracking-[0.25em] uppercase text-smoke/35 mb-3">Cast</p>
+                <p className="font-mono text-[10px] tracking-[0.25em] uppercase text-smoke/85 mb-3">Cast</p>
                 <div className="flex flex-wrap gap-2">
                   {movie.cast.map((actor, i) => (
                     <span key={actor} className="flex items-center gap-1.5 px-2.5 py-1.5 border text-[11px] text-ivory/70" style={{ borderColor: i === 0 ? a(cs.primary, "33") : "rgba(22,22,34,1)" }}>
@@ -676,7 +678,7 @@ export default function MoviePageClient({ movie }: { movie: MovieData }) {
             <h2 className="font-mass text-4xl md:text-5xl lg:text-6xl tracking-wide uppercase text-ivory text-embossed mb-3">
               REVEAL <span style={{ color: cs.primary }}>JOURNEY</span>
             </h2>
-            <p className="text-smoke/55 text-sm max-w-2xl mb-12">
+            <p className="text-smoke/80 text-sm max-w-2xl mb-12">
               Title Announcement → First Look → Teaser → Trailer. Track exactly where {movie.title} stands — released drops play right here on the site.
             </p>
           </motion.div>
@@ -690,7 +692,7 @@ export default function MoviePageClient({ movie }: { movie: MovieData }) {
             <h2 className="font-mass text-4xl md:text-5xl lg:text-6xl tracking-wide uppercase text-ivory text-embossed mb-3">
               TEASER &amp; <span style={{ color: cs.primary }}>REVEAL</span>
             </h2>
-            <p className="text-smoke/55 text-sm max-w-2xl mb-10">
+            <p className="text-smoke/80 text-sm max-w-2xl mb-10">
               {movie.teasers.length
                 ? "The official announcement drop — straight from the makers."
                 : "No teaser has dropped yet. Track this space for the first official glimpse."}
@@ -738,7 +740,7 @@ export default function MoviePageClient({ movie }: { movie: MovieData }) {
             <h2 className="font-mass text-4xl md:text-5xl lg:text-6xl tracking-wide uppercase text-ivory text-embossed mb-3">
               LIVE <span style={{ color: cs.primary }}>BUZZ</span>
             </h2>
-            <p className="text-smoke/55 text-sm max-w-2xl mb-10">
+            <p className="text-smoke/80 text-sm max-w-2xl mb-10">
               Official posts, breaking updates and fan frenzy around {movie.title} — the newest drop is spotlighted the moment it lands.
             </p>
           </motion.div>
@@ -784,7 +786,7 @@ export default function MoviePageClient({ movie }: { movie: MovieData }) {
                 <div className="group border border-charcoal bg-onyx/50 p-5 md:p-6 hover:border-transparent transition-all duration-500" style={{ boxShadow: "none" }}>
                   <span className="font-mono text-[9px] tracking-[0.3em] uppercase block mb-2" style={{ color: a(cs.primary, "cc") }}>{u.date}</span>
                   <h3 className="font-heading text-base tracking-wider uppercase text-ivory mb-2">{u.title}</h3>
-                  <p className="text-[13px] text-smoke/55 leading-relaxed">{u.description}</p>
+                  <p className="text-[13px] text-smoke/80 leading-relaxed">{u.description}</p>
                 </div>
               </motion.div>
             ))}
@@ -795,7 +797,7 @@ export default function MoviePageClient({ movie }: { movie: MovieData }) {
         <motion.section initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center py-12 border-t border-charcoal">
           <Sparkles size={20} className="mx-auto mb-4" style={{ color: a(cs.primary, "88") }} />
           <p className="font-display italic text-lg text-ivory/60 mb-2">The Icon Star&apos;s pipeline keeps building.</p>
-          <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-smoke/30 mb-8">Details subject to change · Last verified: {movie.lastVerified}</p>
+          <p className="font-mono text-[10px] tracking-[0.3em] uppercase text-smoke/75 mb-8">Details subject to change · Last verified: {movie.lastVerified}</p>
           <Link
             href="/#upcoming"
             className="inline-flex items-center gap-2 px-6 py-3 border text-[11px] font-mono tracking-[0.2em] uppercase transition-all duration-300 hover:bg-white/5"

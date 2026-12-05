@@ -73,7 +73,7 @@ export default function ExplorePage() {
               <h2 className="font-heading text-sm uppercase tracking-[0.3em] text-gold/70">
                 {group.heading}
               </h2>
-              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-smoke/35">
+              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-smoke/80">
                 {group.note}
               </p>
             </div>
@@ -95,7 +95,7 @@ export default function ExplorePage() {
                     <span className="block font-heading text-sm uppercase tracking-[0.18em] text-ivory transition-colors group-hover:text-gold">
                       {link.label}
                     </span>
-                    <span className="mt-1.5 block text-[11px] leading-relaxed text-smoke/50">
+                    <span className="mt-1.5 block text-[11px] leading-relaxed text-smoke/75">
                       {link.blurb}
                     </span>
                   </span>
