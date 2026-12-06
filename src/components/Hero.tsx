@@ -49,9 +49,17 @@ function NameFallback({ fading = false }: { fading?: boolean }) {
           frame. Using one expression for every width means a touch tablet
           (which never mounts WebGL) still gets a full-size name instead of the
           old shrunken 8 vw badge. */}
+      {/* The gradient lives on each letter, not on this span. `background-clip:
+          text` is resolved against the element's own text layout, so with the
+          fill on the parent a transformed letter kept its colour pinned at the
+          final position — the wordmark was fully painted from first paint and
+          only the glow moved, which is why the entrance looked like no
+          entrance at all. One gradient per glyph means the fill travels with
+          the letter, and a light source at each letter's top-left reads as
+          polished metal rather than a flat wash. */}
       <span
         aria-hidden="true"
-        className="aa-hero-name font-mass text-[min(19vw,clamp(150px,27.5vmin,350px))] leading-[0.85] tracking-[-0.01em] uppercase whitespace-nowrap text-gradient-ruby glow-red-text"
+        className="aa-hero-name font-mass text-[min(19vw,clamp(150px,27.5vmin,350px))] leading-[0.85] tracking-[-0.01em] uppercase whitespace-nowrap glow-red-text"
       >
         {NAME_GLYPHS.map((ch, i) =>
           ch === " " ? (
@@ -59,7 +67,7 @@ function NameFallback({ fading = false }: { fading?: boolean }) {
           ) : (
             <span
               key={i}
-              className="aa-hero-letter"
+              className="aa-hero-letter text-gradient-ruby"
               style={{ "--aa-i": i } as CSSProperties}
             >
               {ch}
@@ -89,7 +97,7 @@ export default function Hero() {
   // wordmark stays visible, so the hero never shows an empty stage while the
   // three.js chunk loads.
   const [nameReady, setNameReady] = useState(false);
-  // First client render. The CSS letter sequence finishes at ~1.64 s; the 3D
+  // First client render. The CSS letter cascade finishes at ~1.8 s; the 3D
   // name is only allowed to cross-fade in after that, so a fast desktop never
   // swaps a half-landed flat name for a settled 3D one.
   const heroStartRef = useRef<number>(performance.now());
@@ -363,7 +371,7 @@ export default function Hero() {
                   onReady={() => {
                     const wait = Math.max(
                       0,
-                      2100 - (performance.now() - heroStartRef.current),
+                      2200 - (performance.now() - heroStartRef.current),
                     );
                     handoverTimer.current = setTimeout(
                       () => setNameReady(true),
@@ -399,7 +407,7 @@ export default function Hero() {
             keeps the beat even when hydration is slow. */}
         <div
           className="aa-hero-rise mt-6 md:mt-8 w-full"
-          style={{ "--aa-delay": "1450ms" } as CSSProperties}
+          style={{ "--aa-delay": "1850ms" } as CSSProperties}
         >
           <TitleCycler />
         </div>
@@ -411,7 +419,7 @@ export default function Hero() {
               <span
                 key={tag}
                 className="aa-hero-rise text-[10px] md:text-xs font-mono tracking-[0.2em] text-smoke/85 uppercase flex items-center gap-2"
-                style={{ "--aa-delay": `${1600 + i * 60}ms` } as CSSProperties}
+                style={{ "--aa-delay": `${1950 + i * 55}ms` } as CSSProperties}
               >
                 <span className="w-1 h-1 bg-gold/30 rounded-full" />
                 {tag}
@@ -423,7 +431,7 @@ export default function Hero() {
         {/* Scroll hint */}
         <div
           className="aa-hero-rise mt-10 md:mt-14"
-          style={{ "--aa-delay": "1750ms" } as CSSProperties}
+          style={{ "--aa-delay": "2050ms" } as CSSProperties}
         >
           <p className="font-mono text-[10px] tracking-[0.4em] text-smoke/75 uppercase mb-3">
             Scroll to explore
@@ -435,7 +443,7 @@ export default function Hero() {
       <div
         aria-hidden="true"
         className="aa-hero-rise pointer-events-none absolute bottom-[-2%] -left-[2%] z-10 select-none"
-        style={{ "--aa-delay": "1600ms" } as CSSProperties}
+        style={{ "--aa-delay": "1900ms" } as CSSProperties}
       >
         <span className="block font-mass leading-none text-transparent [-webkit-text-stroke:1px_rgba(212,168,67,0.08)] text-[34vw] md:text-[22vw]">
           1982
@@ -446,7 +454,7 @@ export default function Hero() {
       <div className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-40">
         <div
           className="aa-hero-rise flex flex-col items-center gap-2"
-          style={{ "--aa-delay": "1800ms" } as CSSProperties}
+          style={{ "--aa-delay": "2100ms" } as CSSProperties}
         >
           <motion.div
             animate={{ y: [0, 10, 0] }}

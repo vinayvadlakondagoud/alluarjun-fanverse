@@ -879,12 +879,12 @@ section {
 }
 
 /* ============================================================================
-   Hero entrance — a 2.2 s title sequence that starts at first paint.
+   Hero entrance — a 2.4 s title sequence that starts at first paint.
    Everything here is CSS on server-rendered markup: no hydration wait, no
    full-screen overlay, no layout shift, and it still plays with JavaScript
    disabled. Timing is shared by phones and desktops so the same story reads
-   on both: plate settles (0-1.6 s), kicker and eyebrow (0.1-1.0 s), the name
-   lands letter by letter (0.24-1.7 s), then the supporting lines.
+   on both: plate settles (0-1.6 s), kicker and eyebrow (0.1-1.4 s), the name
+   falls letter by letter (0.54-1.8 s), then the supporting lines (1.85-2.2 s).
    ========================================================================== */
 
 @keyframes aa-hero-plate {
@@ -935,22 +935,47 @@ section {
   width: 0.34em;
 }
 
-/* The name itself. Each letter rises out of the dark and tips forward on its
-   baseline; 52 ms apart, so the full wordmark takes ~1.4 s and finishes at
-   1.7 s. Only opacity and transform animate — no filter — so the sequence
-   stays on the compositor even on a low-end phone. `perspective` lives on the
-   flex parent so every letter rotates around the same vanishing point. */
-@keyframes aa-hero-letter {
+/* The name is the entrance. Each letter falls out of the dark, accelerates
+   under its own weight, lands on the baseline with a short squash and settles
+   — 88 ms after the letter before it, so the wordmark reads as nine separate
+   impacts instead of one fade. The fall is a translate plus a rotateX tip on
+   the letter's base; the impact is a scale. Both stay on the compositor, and
+   the letter's top starts level with the eyebrow above, so it emerges from
+   behind that line rather than popping into being in mid-air. */
+@keyframes aa-hero-drop {
   0% {
-    opacity: 0;
-    transform: translate3d(0, 0.62em, 0) rotateX(-58deg) scale(0.9);
+    /* 0.75em is a full-letter fall on a phone; the 72px cap is what keeps a
+       desktop glyph from starting above the eyebrow line and wiping through
+       it on the way down. */
+    transform: translate3d(0, max(-0.75em, -72px), 0) rotateX(26deg) scale3d(0.97, 0.97, 1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.92, 0.5);
   }
-  58% { opacity: 1; }
+  42% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale3d(1.03, 0.95, 1);
+    animation-timing-function: cubic-bezier(0.22, 0.9, 0.35, 1);
+  }
+  60% {
+    transform: translate3d(0, -0.05em, 0) rotateX(0deg) scale3d(0.997, 1.014, 1);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1);
+  }
+  80% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale3d(1, 1, 1);
+  }
   100% {
-    opacity: 1;
     transform: none;
   }
 }
+
+/* Opacity is a second animation because it needs a different curve from the
+   fall: it must be finished before the letter reaches its fastest, so the
+   glyph is solid for the landing, and it must not expose the letter at the top
+   of the fall where it would look pasted in mid-air. */
+@keyframes aa-hero-drop-in {
+  0%   { opacity: 0; }
+  32%  { opacity: 1; }
+  100% { opacity: 1; }
+}
+
 .aa-hero-name {
   display: inline-flex;
   align-items: baseline;
@@ -959,9 +984,14 @@ section {
 }
 .aa-hero-letter {
   display: inline-block;
-  transform-origin: 50% 85%;
-  animation: aa-hero-letter 980ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(240ms + var(--aa-i, 0) * 52ms);
+  transform-origin: 50% 100%;
+  backface-visibility: hidden;
+  animation:
+    aa-hero-drop 560ms linear both,
+    aa-hero-drop-in 560ms cubic-bezier(0.2, 0.65, 0.35, 1) both;
+  animation-delay:
+    calc(540ms + var(--aa-i, 0) * 88ms),
+    calc(540ms + var(--aa-i, 0) * 88ms);
 }
 .aa-hero-word-gap {
   display: inline-block;

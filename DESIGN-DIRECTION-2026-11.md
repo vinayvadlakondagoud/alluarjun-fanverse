@@ -90,8 +90,10 @@ opacity and 0.84 brightness — readable as a face, still subordinate to the nam
 | Name | CSS wordmark at ~82 % of the stage width on every device; on desktop the WebGL extrusion cross-fades over it after the CSS sequence lands |
 | Signature | Molten-gold `AA` autograph, WebGL ink, signed over the lower-right of the name at ≥ `sm` |
 | Signature interaction | **Hold-to-whistle** — a synthesised WebAudio whistle (`HeroWhistle.tsx`), no audio file |
-| Title sequence | 2.2 s, CSS-only, starts at first paint on every visit (`aa-hero-*`): plate settles, kicker and eyebrow flip in, the name lands letter by letter, then the supporting lines. No overlay, no `sessionStorage` gate, no JavaScript timer |
-| Handover | The flat wordmark makes the entrance; the 3D name is revealed over it at 2.1 s with a 700 ms cross-fade, so desktop gets one entrance, not two |
+| Title sequence | 2.2 s, CSS-only, starts at first paint on every visit (`aa-hero-*`): plate settles, kicker and eyebrow flip in, then the name falls letter by letter (0.54–1.8 s) and the supporting lines follow. No overlay, no `sessionStorage` gate, no JavaScript timer |
+| Name entrance | A real drop: each glyph falls 0.75em (capped at 72 px so a desktop glyph cannot start above the eyebrow and wipe through it), accelerating, tipping 26° back around its baseline, landing with a 5 % squash and a 1.4 % rebound — 88 ms after the letter before it. Only `transform` and `opacity` animate |
+| Fill | The ruby gradient is on **each letter**, not the wordmark. `background-clip: text` resolves against the element's own text layout, so with the fill on the parent a transformed glyph kept its colour pinned at the final position — the name was painted at full strength from first paint and only the glow moved, which is why the entrance read as no entrance at all |
+| Handover | The flat wordmark makes the entrance; the 3D name is revealed over it at 2.2 s with a 700 ms cross-fade, so desktop gets one entrance, not two |
 | Parallax | The portrait drifts 5 % on scroll; the headline drifts 55 % and fades over the first 45 % of the scroll |
 | Pointer | Colour washes and the floor grid track the cursor through a spring (`stiffness 60`, `damping 18`), so they lag rather than snap |
 | Particles | 22 deterministic embers, no `Math.random` at render time |
