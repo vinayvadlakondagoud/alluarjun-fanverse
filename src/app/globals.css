@@ -974,7 +974,12 @@ section {
   transform: translate3d(-100%, 0, 0);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
+  /* Eighteen links plus the social row can be taller than a phone, and a
+     bright native scrollbar down the edge of a dark panel reads as a defect.
+     The drawer still scrolls; the affordance is the cropped last row. */
+  scrollbar-width: none;
 }
+.aa-drawer::-webkit-scrollbar { display: none; }
 .aa-drawer[data-open="true"] { transform: none; }
 
 .aa-drawer-backdrop {

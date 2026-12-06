@@ -1,23 +1,24 @@
 ﻿"use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MenuIcon, CloseIcon } from "./icons/UiIcons";
+import { CloseIcon } from "./icons/UiIcons";
 import { SOCIAL_ICON_BY_PLATFORM } from "./icons/SocialIcons";
 import { SOCIAL_PROFILES } from "@/lib/social";
 import { ALL_NAV, SECONDARY_NAV } from "@/lib/nav";
+import { useHeader } from "./HeaderProvider";
 
 const sectionLinks = ALL_NAV;
 
 export default function MobileSidebar() {
-  const [open, setOpen] = useState(false);
+  const { open, setOpen } = useHeader();
   const pathname = usePathname();
   const panelRef = useRef<HTMLElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
   const touchStartX = useRef<number | null>(null);
 
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => setOpen(false), [setOpen]);
 
   // Swipe-to-close gesture
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -30,6 +31,28 @@ export default function MobileSidebar() {
     if (delta < -80) close(); // swipe left to close
     touchStartX.current = null;
   };
+
+  // The page behind the drawer must not scroll while it is open.
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
+  // A drawer left open while the window grows past `xl` would be stranded:
+  // the trigger is `xl:hidden`, so there would be no visible way to close it.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1280px)");
+    const sync = () => {
+      if (mq.matches) setOpen(false);
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, [setOpen]);
 
   // Escape closes; Tab is trapped inside the panel while open
   useEffect(() => {
@@ -61,9 +84,12 @@ export default function MobileSidebar() {
     return () => window.removeEventListener("keydown", handleKey);
   }, [open, close]);
 
-  // Move focus into the panel on open; restore to the trigger on close
+  // Move focus into the panel on open; restore it to the header trigger on
+  // close. The `wasOpen` guard matters: without it this effect focused the
+  // hamburger on every page load, stealing the document's starting focus.
   useEffect(() => {
     if (open) {
+      wasOpen.current = true;
       const t = setTimeout(() => {
         panelRef.current
           ?.querySelector<HTMLElement>("a[href], button:not([disabled])")
@@ -71,23 +97,14 @@ export default function MobileSidebar() {
       }, 80);
       return () => clearTimeout(t);
     }
-    triggerRef.current?.focus();
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      document.getElementById("aa-menu-button")?.focus();
+    }
   }, [open]);
 
   return (
     <>
-      {/* Hamburger button — always visible on mobile/tablet */}
-      <button
-        ref={triggerRef}
-        onClick={() => setOpen(true)}
-        aria-expanded={open}
-        aria-controls="mobile-navigation"
-        className="fixed top-4 left-4 z-[60] lg:hidden w-11 h-11 flex items-center justify-center bg-obsidian/80 backdrop-blur-sm border border-gold/15 text-gold/60 hover:text-gold hover:border-gold/30 transition-all duration-300 touch-manipulation"
-        aria-label="Open navigation"
-      >
-        <MenuIcon size={18} />
-      </button>
-
       {/* Backdrop + Sidebar. Kept mounted so the CSS transition can run both
           ways; `inert` keeps the closed drawer out of the tab order. */}
       <div
@@ -104,29 +121,41 @@ export default function MobileSidebar() {
         aria-hidden={!open}
         inert={!open}
         data-open={open}
-        className="aa-drawer fixed top-0 left-0 bottom-0 z-[95] w-[300px] max-w-[85vw] bg-obsidian/98 backdrop-blur-2xl border-r border-gold/10 flex flex-col overflow-y-auto"
+        className="aa-drawer fixed inset-y-0 left-0 z-[95] flex w-[300px] max-w-[85vw] flex-col overflow-y-auto overscroll-contain border-r border-gold/10 bg-obsidian/98 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl sm:w-[360px]"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
         {/* Decorative 3D letter blocks in background */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-[0.03]">
-          <span className="absolute top-[10%] left-[10%] font-mass text-[120px] text-gold rotate-[-12deg]">A</span>
-          <span className="absolute top-[30%] right-[5%] font-mass text-[100px] text-gold rotate-[8deg]">R</span>
-          <span className="absolute bottom-[20%] left-[15%] font-mass text-[80px] text-gold rotate-[-5deg]">J</span>
-          <span className="absolute bottom-[5%] right-[10%] font-mass text-[90px] text-gold rotate-[15deg]">U</span>
+        <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-[0.03]">
+          <span className="absolute left-[10%] top-[10%] rotate-[-12deg] font-mass text-[120px] text-gold">A</span>
+          <span className="absolute right-[5%] top-[30%] rotate-[8deg] font-mass text-[100px] text-gold">R</span>
+          <span className="absolute bottom-[20%] left-[15%] rotate-[-5deg] font-mass text-[80px] text-gold">J</span>
+          <span className="absolute bottom-[5%] right-[10%] rotate-[15deg] font-mass text-[90px] text-gold">U</span>
         </div>
 
-        {/* Header */}
-        <div className="relative p-6 border-b border-gold/10">
+        {/* Header — same lockup as the bar, so opening the drawer feels like
+            the header expanding rather than a second, unrelated panel. */}
+        <div className="relative flex items-center justify-between border-b border-gold/10 px-5 py-4">
+          <Link href="/" onClick={close} className="group flex min-w-0 items-center gap-2.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-gold/40 transition-colors group-hover:border-gold">
+              <span className="font-mass text-base leading-none text-gold">AA</span>
+            </span>
+            <span className="min-w-0">
+              <span className="block truncate font-mass text-sm leading-none tracking-[0.15em] text-ivory/90">
+                ALLU ARJUN
+              </span>
+              <span className="mt-1 block text-[7px] uppercase leading-none tracking-[0.34em] text-gold/50">
+                The Icon Star
+              </span>
+            </span>
+          </Link>
           <button
             onClick={close}
-            className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center text-smoke/85 hover:text-gold transition-colors touch-manipulation"
+            className="-mr-2 flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center text-smoke/85 transition-colors hover:text-gold"
             aria-label="Close menu"
           >
             <CloseIcon size={18} />
           </button>
-          <p className="font-mass text-xl tracking-[0.1em] text-gradient-gold">ALLU ARJUN</p>
-          <p className="font-display text-xs italic text-gold/40 mt-1">The Icon Star</p>
         </div>
 
         {/* Section links */}
@@ -145,7 +174,7 @@ export default function MobileSidebar() {
                 style={{ "--aa-i": i } as React.CSSProperties}
               >
                 {startsArchive && (
-                  <div className="mt-3 mb-1 flex items-center gap-3 px-6">
+                  <div className="mb-1 mt-3 flex items-center gap-3 px-5">
                     <span className="h-px flex-1 bg-gold/10" />
                     <span className="font-mono text-[8px] uppercase tracking-[0.35em] text-smoke/85">
                       The archive
@@ -156,20 +185,20 @@ export default function MobileSidebar() {
                 <Link
                   href={link.href}
                   onClick={close}
-                  className={`flex items-center gap-3 px-6 py-3 text-sm transition-all duration-300 relative ${
+                  className={`relative flex items-center gap-3 border-l-2 px-5 py-2 text-sm transition-all duration-300 ${
                     isActive
-                      ? "text-gold bg-gold/5 border-l-2 border-gold"
-                      : "text-smoke/75 hover:text-ivory hover:bg-ivory/3 border-l-2 border-transparent"
+                      ? "border-gold bg-gold/5 text-gold"
+                      : "border-transparent text-smoke/75 hover:bg-ivory/3 hover:text-ivory"
                   }`}
                 >
                   <span className={`text-[8px] ${isActive ? "text-gold" : "text-smoke/75"}`}>
                     {link.icon}
                   </span>
-                  <span className="font-mono text-[11px] tracking-[0.15em] uppercase">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.15em]">
                     {link.label}
                   </span>
                   {isActive && (
-                    <span className="ml-auto w-1.5 h-1.5 bg-gold rounded-full animate-pulse" />
+                    <span className="ml-auto h-1.5 w-1.5 animate-pulse rounded-full bg-gold" />
                   )}
                 </Link>
               </div>
@@ -178,7 +207,7 @@ export default function MobileSidebar() {
         </div>
 
         {/* Social row — verified handles only, from src/lib/social.ts */}
-        <div className="relative p-6 border-t border-gold/10">
+        <div className="relative border-t border-gold/10 p-4">
           <div className="flex items-center justify-center gap-5">
             {SOCIAL_PROFILES.map((profile) => {
               const Icon = SOCIAL_ICON_BY_PLATFORM[profile.platform];
@@ -189,14 +218,14 @@ export default function MobileSidebar() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${profile.platform} — ${profile.handle}`}
-                  className="w-10 h-10 flex items-center justify-center text-smoke/75 hover:text-gold transition-colors duration-300 touch-manipulation"
+                  className="flex h-10 w-10 touch-manipulation items-center justify-center text-smoke/75 transition-colors duration-300 hover:text-gold"
                 >
                   <Icon size={16} />
                 </a>
               );
             })}
           </div>
-          <p className="text-center font-mono text-[8px] tracking-[0.3em] text-smoke/85 mt-3 uppercase">
+          <p className="mt-3 text-center font-mono text-[8px] uppercase tracking-[0.3em] text-smoke/85">
             Fan Tribute © 2026
           </p>
         </div>
