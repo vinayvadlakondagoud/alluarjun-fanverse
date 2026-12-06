@@ -87,20 +87,23 @@ opacity and 0.84 brightness — readable as a face, still subordinate to the nam
 
 | Element | Decision |
 | --- | --- |
-| Name | WebGL extruded `ALLU ARJUN` at desktop; CSS fallback at 19vw on phones. One signature red across both words |
+| Name | CSS wordmark at ~82 % of the stage width on every device; on desktop the WebGL extrusion cross-fades over it after the CSS sequence lands |
 | Signature | Molten-gold `AA` autograph, WebGL ink, signed over the lower-right of the name at ≥ `sm` |
 | Signature interaction | **Hold-to-whistle** — a synthesised WebAudio whistle (`HeroWhistle.tsx`), no audio file |
-| Title sequence | A 3.5 s CSS-only entrance, once per session (`aa-title-*`), no JavaScript timer |
+| Title sequence | 2.2 s, CSS-only, starts at first paint on every visit (`aa-hero-*`): plate settles, kicker and eyebrow flip in, the name lands letter by letter, then the supporting lines. No overlay, no `sessionStorage` gate, no JavaScript timer |
+| Handover | The flat wordmark makes the entrance; the 3D name is revealed over it at 2.1 s with a 700 ms cross-fade, so desktop gets one entrance, not two |
 | Parallax | The portrait drifts 5 % on scroll; the headline drifts 55 % and fades over the first 45 % of the scroll |
 | Pointer | Colour washes and the floor grid track the cursor through a spring (`stiffness 60`, `damping 18`), so they lag rather than snap |
 | Particles | 22 deterministic embers, no `Math.random` at render time |
 | Reduced motion | `<MotionConfig reducedMotion="user">` wraps the hero. The global CSS block only reaches CSS animations; framer transitions are JavaScript, so without this the hero kept sliding for visitors who asked it not to |
 | WebGL gating | `WEBGL_QUERY` + `FINE_POINTER`; a phone never downloads the ~595 KB three.js chunk for a decorative heading |
 
-The phone hero was also re-proportioned: the CSS name was rendering at 11vw,
+The phone hero was also re-proportioned: the CSS name used to render at 11vw,
 which left it sitting as a badge in the middle of the frame with two-thirds of
-the width empty. At 19vw it fills the frame the way the WebGL version fills a
-desktop window.
+the width empty. It is now sized against the same stage box the WebGL name is
+fitted to (`min(19vw, 27.5vmin)`, clamped to 150–350 px), so it fills a phone's
+frame, and a touch tablet that never mounts WebGL still gets a full-size name
+instead of a shrunken desktop value.
 
 ---
 

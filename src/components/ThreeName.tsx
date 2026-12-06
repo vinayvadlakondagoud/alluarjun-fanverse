@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useState, useCallback, type CSSProperties } from "react";
+import { useRef, useEffect, useCallback, type CSSProperties } from "react";
 import * as THREE from "three";
 import { buildLetter, GLYPHS, LETTER_GAP } from "@/lib/glyphs";
 
@@ -16,22 +16,6 @@ function easeOutBack(x: number): number {
   const c1 = 1.70158;
   const c3 = c1 + 1;
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
-}
-
-/* ── Fallback CSS ────────────────────────────────────────────────────── */
-function CSSFallback({ visible }: { visible: boolean }) {
-  return (
-    <div
-      aria-label="Allu Arjun"
-      className={`absolute inset-0 flex items-center justify-center pointer-events-none transition-opacity duration-700 ${
-        visible ? "opacity-100" : "opacity-0"
-      }`}
-    >
-      <span className="font-mass text-[11vw] md:text-[8vw] lg:text-[7vw] leading-[0.85] tracking-[-0.01em] uppercase whitespace-nowrap text-gradient-ruby glow-red-text">
-        ALLU&nbsp;ARJUN
-      </span>
-    </div>
-  );
 }
 
 /* ── Letter config — ONE uniform signature red across the whole name ── */
@@ -54,11 +38,13 @@ const LETTER_DEPTH = 0.85;
 const GROUND_Y = -2.05;
 const PARTICLE_COUNT = 70;
 
-/* Canvas bleed — the WebGL stage physically extends past its layout box
-   (both drawing buffer AND CSS box), so tilted/hovered letters roam free
-   instead of getting cut off at the frame edge. */
-const BLEED_X = 1.3;
-const BLEED_Y = 1.6;
+/* Canvas bleed — the WebGL stage extends well past its layout box vertically
+   (nearly full hero height) and horizontally, so letters drop down from the
+   top of the viewport and hover-tilted letters never clip at the edge. */
+const BLEED_X = 1.35;
+const BLEED_Y = 2.85;
+const CAMERA_FOV = 52;
+const REST_Z = 14.0;
 const bleedStyle: CSSProperties = {
   width: `${BLEED_X * 100}%`,
   height: `${BLEED_Y * 100}%`,
@@ -72,19 +58,40 @@ interface Rig {
   faceMats: THREE.MeshPhysicalMaterial[];
   slot: number;
   baseTilt: number;
+  introFromX: number;
   introFromY: number;
+  introFromZ: number;
+  introRotX: number;
   introRotY: number;
+  introRotZ: number;
   introDelay: number;
 }
 
-export default function ThreeName({ className = "" }: { className?: string }) {
+export default function ThreeName({
+  className = "",
+  onReady,
+  reveal = false,
+}: {
+  className?: string;
+  onReady?: () => void;
+  /**
+   * Skip the drop-in intro and start the camera at its resting distance. Used
+   * when the CSS wordmark has already made the entrance: the canvas then
+   * cross-fades in as a material change, not a second arrival.
+   */
+  reveal?: boolean;
+}) {
   const mountRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number>(0);
-  const [webglOk, setWebglOk] = useState(false);
   const mouseRef = useRef({ x: 0, y: 0 });
   const cleanupRef = useRef<(() => void) | null>(null);
   const focusRef = useRef(0);
+  const revealRef = useRef(reveal);
+  const onReadyRef = useRef(onReady);
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
 
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -112,10 +119,13 @@ export default function ThreeName({ className = "" }: { className?: string }) {
         throw new Error("WebGL not supported");
       }
 
+      const initW = Math.max(1, mount.clientWidth * BLEED_X);
+      const initH = Math.max(1, mount.clientHeight * BLEED_Y);
+
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       // Stage is oversized (bleed) relative to the layout box — CSS keeps
-      // it centred, so tilted letters have real room instead of clipping.
-      renderer.setSize(mount.clientWidth * BLEED_X, mount.clientHeight * BLEED_Y, false);
+      // it centred, so tilted & dropping letters have real room instead of clipping.
+      renderer.setSize(initW, initH, false);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.35;
       renderer.shadowMap.enabled = true;
@@ -124,8 +134,8 @@ export default function ThreeName({ className = "" }: { className?: string }) {
       const scene = new THREE.Scene();
       scene.background = null;
 
-      const camera = new THREE.PerspectiveCamera(36, (mount.clientWidth * BLEED_X) / (mount.clientHeight * BLEED_Y), 0.1, 200);
-      camera.position.set(0, 0.7, prefersReduced ? 12.5 : 18);
+      const camera = new THREE.PerspectiveCamera(CAMERA_FOV, initW / initH, 0.1, 200);
+      camera.position.set(0, 0.4, prefersReduced || revealRef.current ? REST_Z : 21.5);
       camera.lookAt(0, -0.05, 0);
 
       /* ── Procedural environment (molten-ruby studio) — neutral white top
@@ -278,9 +288,13 @@ export default function ThreeName({ className = "" }: { className?: string }) {
           faceMats: [faceMat],
           slot: slotPos[i],
           baseTilt: (prand(i * 5 + 2) - 0.5) * 0.11,
-          introFromY: 5.5 + prand(i * 3) * 3,
-          introRotY: (prand(i * 3 + 3) - 0.5) * 1.6,
-          introDelay: 0.12 + i * 0.09,
+          introFromX: slotPos[i] + (prand(i * 3 + 1) - 0.5) * 4.4,
+          introFromY: 7.4 + prand(i * 3) * 3.6,
+          introFromZ: 1.8 + prand(i * 3 + 2) * 3.8,
+          introRotX: (prand(i * 5 + 1) - 0.5) * 1.25,
+          introRotY: (prand(i * 3 + 3) - 0.5) * 2.1,
+          introRotZ: (prand(i * 5 + 3) - 0.5) * 0.65,
+          introDelay: 0.06 + i * 0.085,
         });
       });
       scene.add(nameGroup);
@@ -360,56 +374,70 @@ export default function ThreeName({ className = "" }: { className?: string }) {
              bleed) at the camera's RESTING distance (post dolly-in), so the
              settled name is exactly the intended size. Tuned to ~78% of the
              box width — big and bold but with breathing room; the bleed
-             margin stays free for mouse-tilt without ever clipping ────── */
-      const REST_Z = 12.5; // must match camEndZ below
+             margin stays free for mouse-tilt and full-height drops ────── */
       let fit = 1;
       const computeFit = () => {
         const halfH = REST_Z * Math.tan((camera.fov * Math.PI) / 180 / 2);
         const halfW = halfH * camera.aspect;
         const boxHalfW = halfW / BLEED_X;
         const boxHalfH = halfH / BLEED_Y;
-        fit = Math.min(1.1, (boxHalfW * 2 * 0.78) / span, (boxHalfH * 2 * 0.52) / 3.2);
+        fit = Math.min(1.1, (boxHalfW * 2 * 0.78) / span, (boxHalfH * 2 * 0.62) / 3.0);
         nameGroup.scale.setScalar(fit);
         mirrorGroup.scale.set(fit, fit, fit);
       };
       computeFit();
 
       /* ── Animation ────────────────────────────────────────────────── */
-      const INTRO_DUR = 1.15;
-      const introEnd = rigs[rigs.length - 1].introDelay + INTRO_DUR;
-      const camStartZ = prefersReduced ? 12.5 : 19;
-      const camEndZ = 12.5;
+      /* Drop-in entrance — letters plunge from high above around the hero
+         stage and slam down into place, one after another, driven by real
+         elapsed time so 60 Hz and 144 Hz screens share the exact same beat. */
+      const INTRO_DUR = 1.12;
+      const introEnd = revealRef.current
+        ? 0
+        : rigs[rigs.length - 1].introDelay + INTRO_DUR;
+      const camStartZ = prefersReduced || revealRef.current ? REST_Z : 21.5;
+      const camEndZ = REST_Z;
       camera.position.z = camStartZ;
 
       const groupRot = { x: 0, y: 0 };
       let t = 0;
+      let lastNow = performance.now();
       let running = false;
-      function animate() {
+      let signaledReady = false;
+      function animate(now = performance.now()) {
         if (disposed || !running) return;
         rafRef.current = requestAnimationFrame(animate);
-        t += 0.016;
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+        lastNow = now;
+        t += dt;
 
         // Camera dolly-in
-        if (t < 3 && !prefersReduced) {
-          const k = easeOutExpo(Math.min(1, t / 3));
+        if (t < 2.8 && !prefersReduced) {
+          const k = easeOutExpo(Math.min(1, t / 2.8));
           camera.position.z = camStartZ + (camEndZ - camStartZ) * k;
         }
 
-        // Focus lens drifts letter → letter
+        // Focus lens drifts letter → letter after entrance
         if (t > introEnd && !prefersReduced) {
-          focusRef.current += 0.0035;
+          focusRef.current += dt * 0.22;
         }
 
         // Mouse → tilt
-        groupRot.y += (mouseRef.current.x * 0.16 - groupRot.y) * 0.05;
-        groupRot.x += (-mouseRef.current.y * 0.09 - groupRot.x) * 0.05;
+        const lerp = 1 - Math.pow(0.04, dt);
+        groupRot.y += (mouseRef.current.x * 0.16 - groupRot.y) * lerp;
+        groupRot.x += (-mouseRef.current.y * 0.09 - groupRot.x) * lerp;
         nameGroup.rotation.y = groupRot.y;
         nameGroup.rotation.x = groupRot.x;
         mirrorGroup.rotation.y = groupRot.y;
         mirrorGroup.rotation.x = -groupRot.x;
 
-        // Specular sweep glint
-        sweep.position.x = -12 + ((t * 2.6) % 28);
+        // Specular sweep glint + impact furnace surge
+        sweep.position.x = -12 + ((t * 2.8) % 28);
+        const impactSurge =
+          !prefersReduced && t > introEnd - 0.5 && t < introEnd + 0.9
+            ? Math.sin(((t - (introEnd - 0.5)) / 1.4) * Math.PI) * 1.4
+            : 0;
+        backGlow.intensity = 1.7 + impactSurge;
 
         // Which letter holds the focus pool
         const focusIdx = Math.floor(((focusRef.current % NAME.length) + NAME.length) % NAME.length);
@@ -425,42 +453,63 @@ export default function ThreeName({ className = "" }: { className?: string }) {
           const scale = 1 + proximity * 0.06;
           const idleRotY = rig.baseTilt + (prefersReduced ? 0 : Math.sin(t * 0.5 + i * 1.3) * 0.04);
 
+          let x = rig.slot;
           let y = floatY + lift;
+          let z = 0;
+          let rX = 0;
           let rY = idleRotY;
+          let rZ = 0;
           let s = scale;
+          let visible = true;
+          let impactFlash = 0;
 
-          // Drop-in entrance — letters slam down into place
-          if (t < introEnd + 0.5 && !prefersReduced) {
-            const k = Math.min(1, Math.max(0, (t - rig.introDelay) / INTRO_DUR));
-            const e = easeOutBack(k);
-            y = rig.introFromY * (1 - e) + (floatY + lift) * e;
-            rY = rig.introRotY * (1 - k) + idleRotY * k;
-            s = 0.6 + 0.4 * e + proximity * 0.06 * k;
+          // Drop-in entrance — letters plunge from around the top of the stage
+          if (t < introEnd + 0.35 && !prefersReduced && !revealRef.current) {
+            const raw = (t - rig.introDelay) / INTRO_DUR;
+            if (raw <= 0) {
+              visible = false;
+            } else {
+              const k = Math.min(1, raw);
+              const e = easeOutBack(k);
+              const posE = easeOutExpo(k);
+              x = rig.introFromX * (1 - posE) + rig.slot * posE;
+              y = rig.introFromY * (1 - e) + (floatY + lift) * e;
+              z = rig.introFromZ * (1 - posE);
+              rX = rig.introRotX * (1 - posE);
+              rY = rig.introRotY * (1 - posE) + idleRotY * posE;
+              rZ = rig.introRotZ * (1 - posE);
+              s = 0.55 + 0.45 * e + proximity * 0.06 * k;
+              if (k > 0.72 && k < 1) {
+                impactFlash = Math.sin(((k - 0.72) / 0.28) * Math.PI) * 0.45;
+              }
+            }
           }
 
-          rig.root.position.set(rig.slot, y, 0);
-          rig.root.rotation.y = rY;
+          rig.root.visible = visible;
+          rig.mirror.visible = visible;
+          rig.root.position.set(x, y, z);
+          rig.root.rotation.set(rX, rY, rZ);
           rig.root.scale.setScalar(s);
 
-          // Uniform red core glow — same baseline on every letter, with a
-          // molten surge on whichever letter holds the focus pool
+          // Uniform red core glow + impact flash + molten focus pool
           rig.faceMats.forEach((m) => {
-            m.emissiveIntensity = 0.3 + proximity * 0.35;
+            m.emissiveIntensity = 0.3 + proximity * 0.35 + impactFlash;
           });
 
           // Mirror clone
-          rig.mirror.position.set(rig.slot, (2 * GROUND_Y) / fit - y, 0);
-          rig.mirror.rotation.y = rY;
+          rig.mirror.position.set(x, (2 * GROUND_Y) / fit - y, z);
+          rig.mirror.rotation.set(-rX, rY, -rZ);
           rig.mirror.scale.set(s, -s, s);
         });
 
-        // Particle drift
+        // Particle drift (time-normalized to 60fps equivalent)
         if (!prefersReduced) {
+          const step = dt * 60;
           const posAttr = pGeo.getAttribute("position") as THREE.BufferAttribute;
           for (let i = 0; i < PARTICLE_COUNT; i++) {
-            posAttr.array[i * 3] += pVels[i * 3];
-            posAttr.array[i * 3 + 1] += pVels[i * 3 + 1];
-            posAttr.array[i * 3 + 2] += pVels[i * 3 + 2];
+            posAttr.array[i * 3] += pVels[i * 3] * step;
+            posAttr.array[i * 3 + 1] += pVels[i * 3 + 1] * step;
+            posAttr.array[i * 3 + 2] += pVels[i * 3 + 2] * step;
             if (posAttr.array[i * 3 + 1] > 5) posAttr.array[i * 3 + 1] = -5;
             if (Math.abs(posAttr.array[i * 3]) > 12) posAttr.array[i * 3] *= -0.9;
           }
@@ -468,6 +517,10 @@ export default function ThreeName({ className = "" }: { className?: string }) {
         }
 
         renderer.render(scene, camera);
+        if (!signaledReady) {
+          signaledReady = true;
+          onReadyRef.current?.();
+        }
       }
 
       /* Render on demand only: a hero canvas that keeps spinning while it is
@@ -478,7 +531,8 @@ export default function ThreeName({ className = "" }: { className?: string }) {
         if (!disposed && inView && !document.hidden) {
           if (!running) {
             running = true;
-            animate();
+            lastNow = performance.now();
+            animate(lastNow);
           }
         } else if (running) {
           running = false;
@@ -500,14 +554,13 @@ export default function ThreeName({ className = "" }: { className?: string }) {
         if (!mountRef.current || disposed) return;
         const nw = mountRef.current.clientWidth * BLEED_X;
         const nh = mountRef.current.clientHeight * BLEED_Y;
+        if (!nw || !nh) return;
         camera.aspect = nw / nh;
         camera.updateProjectionMatrix();
         renderer.setSize(nw, nh, false);
         computeFit();
       };
       window.addEventListener("resize", onResize);
-
-      setWebglOk(true);
 
       cleanupRef.current = () => {
         disposed = true;
@@ -524,7 +577,6 @@ export default function ThreeName({ className = "" }: { className?: string }) {
       };
     } catch (err) {
       console.warn("ThreeName WebGL init failed:", err);
-      setWebglOk(false);
     }
 
     return () => {
@@ -544,14 +596,14 @@ export default function ThreeName({ className = "" }: { className?: string }) {
       aria-hidden="true"
       style={{ perspective: "1200px" }}
     >
-      {/* Oversized canvas — truly bleeds beyond the layout box so hover-tilted
-          letters never get cut; pointer-events-none keeps the page clickable. */}
+      {/* Oversized canvas — truly bleeds beyond the layout box so dropping
+          & hover-tilted letters never get cut; pointer-events-none keeps
+          the page clickable. */}
       <canvas
         ref={canvasRef}
         className="absolute max-w-none pointer-events-none"
         style={bleedStyle}
       />
-      <CSSFallback visible={!webglOk} />
     </div>
   );
 }

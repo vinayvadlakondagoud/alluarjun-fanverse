@@ -38,7 +38,10 @@ export default function TitleCycler({ className = "" }: { className?: string }) 
         className="w-12 md:w-24 h-px bg-gradient-to-r from-transparent to-gold/60"
       />
       <div className="relative h-[2.2em] min-w-[12ch] flex items-center justify-center overflow-hidden">
-        <AnimatePresence mode="wait">
+        {/* popLayout, not wait: with `wait` the rails framed an empty box for
+            half a second between titles, which read as a broken hero. Now the
+            outgoing title leaves while the next one arrives. */}
+        <AnimatePresence mode="popLayout" initial={false}>
           <motion.p
             key={title.text}
             initial={{ y: "105%", opacity: 0, rotateX: -55 }}

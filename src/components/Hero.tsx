@@ -8,7 +8,7 @@ import {
   useMotionValue,
   useSpring,
 } from "framer-motion";
-import { useRef } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import KineticText from "./KineticText";
@@ -26,15 +26,46 @@ import { useMediaQuery, WEBGL_QUERY } from "@/lib/useMediaQuery";
 const ThreeName = dynamic(() => import("./ThreeName"), { ssr: false });
 const SignatureAA3D = dynamic(() => import("./SignatureAA3D"), { ssr: false });
 
-/** CSS rendering of the hero name — the same markup ThreeName falls back to. */
-function NameFallback() {
+/** The wordmark, split so the CSS title sequence can land it letter by letter.
+ *  The space is a sized span rather than a text node so `inline-flex` keeps
+ *  the word gap identical at every size. */
+const NAME_GLYPHS: string[] = ["A", "L", "L", "U", " ", "A", "R", "J", "U", "N"];
+
+/** CSS rendering of the hero name — the same markup ThreeName falls back to.
+ *  It is always in the document, underneath the WebGL stage, so the letter
+ *  sequence is already running at first paint on every device. When the 3D
+ *  name has painted its first frame the two cross-fade (see `nameReady`),
+ *  which reads as the flat title turning into metal rather than a second
+ *  entrance. */
+function NameFallback({ fading = false }: { fading?: boolean }) {
   return (
-    <div className="w-full h-[180px] sm:h-[260px] md:h-[350px] lg:h-[410px] flex items-center justify-center">
-      {/* 19vw is the size at which the name fills a phone's frame. At 11vw it
-          sat as a badge in the middle of the hero with two thirds of the width
-          empty on either side. */}
-      <span className="font-mass text-[19vw] sm:text-[11vw] md:text-[8vw] lg:text-[7vw] leading-[0.85] tracking-[-0.01em] uppercase whitespace-nowrap text-gradient-ruby glow-red-text">
-        ALLU&nbsp;ARJUN
+    <div
+      className={`absolute inset-0 flex items-center justify-center transition-opacity duration-700 ease-out ${
+        fading ? "opacity-0" : "opacity-100"
+      }`}
+    >
+      {/* The wordmark fills the same stage box the WebGL name is fitted to:
+          27.5 vmin tracks the 3D glyph height, 19 vw keeps it inside a phone's
+          frame. Using one expression for every width means a touch tablet
+          (which never mounts WebGL) still gets a full-size name instead of the
+          old shrunken 8 vw badge. */}
+      <span
+        aria-hidden="true"
+        className="aa-hero-name font-mass text-[min(19vw,clamp(150px,27.5vmin,350px))] leading-[0.85] tracking-[-0.01em] uppercase whitespace-nowrap text-gradient-ruby glow-red-text"
+      >
+        {NAME_GLYPHS.map((ch, i) =>
+          ch === " " ? (
+            <span key={i} className="aa-hero-word-gap" />
+          ) : (
+            <span
+              key={i}
+              className="aa-hero-letter"
+              style={{ "--aa-i": i } as CSSProperties}
+            >
+              {ch}
+            </span>
+          ),
+        )}
       </span>
     </div>
   );
@@ -54,6 +85,21 @@ const PARTICLES = Array.from({ length: 22 }).map((_, i) => ({
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
   const showWebGL = useMediaQuery(WEBGL_QUERY);
+  // Flips when the WebGL name has painted its first frame. Until then the CSS
+  // wordmark stays visible, so the hero never shows an empty stage while the
+  // three.js chunk loads.
+  const [nameReady, setNameReady] = useState(false);
+  // First client render. The CSS letter sequence finishes at ~1.64 s; the 3D
+  // name is only allowed to cross-fade in after that, so a fast desktop never
+  // swaps a half-landed flat name for a settled 3D one.
+  const heroStartRef = useRef<number>(performance.now());
+  const handoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (handoverTimer.current) clearTimeout(handoverTimer.current);
+    };
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -116,7 +162,8 @@ export default function Hero() {
                 section height, so the portrait keeps its own 1600:2387 ratio at
                 every desktop shape — including a short landscape window, where
                 a `vh`-based width would have mis-measured. */}
-            <picture className="relative block h-full w-full md:h-full md:w-auto md:aspect-[1600/2387]">
+            <div className="aa-hero-plate relative h-full w-full md:h-full md:w-auto md:aspect-[1600/2387]">
+            <picture className="relative block h-full w-full">
               {/* A raw <source> bypasses next/image, so this crop is pre-encoded
                   to WebP: 119 KB JPEG -> 35 KB, the single largest mobile win. */}
               <source media="(max-width: 767px)" srcSet="/images/hero-mobile.webp" />
@@ -142,6 +189,7 @@ export default function Hero() {
                    melted into the stage. */
                 className="w-full h-full object-cover object-[50%_22%] md:object-center saturate-[0.45] contrast-[1.1] brightness-[0.84] opacity-[0.74] [mask-image:radial-gradient(ellipse_58%_62%_at_50%_38%,black_0%,black_36%,transparent_74%)]"
               />
+            </picture>
               {/* The photo is a grey cyclorama. Even as a centred column it
                   would end on a hard vertical edge, so its own radial mask does
                   the dissolving and this extra bottom fade beds the shoulders
@@ -150,7 +198,7 @@ export default function Hero() {
                 aria-hidden
                 className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-1/3 md:block bg-gradient-to-t from-obsidian via-obsidian/40 to-transparent"
               />
-            </picture>
+            </div>
             </div>
           </ParallaxSection>
           {/* readability scrim so the WebGL letters stay punchy over the photo */}
@@ -273,13 +321,19 @@ export default function Hero() {
         style={{ y: textY, opacity }}
         className="relative z-40 h-full flex flex-col items-center justify-center text-center px-4"
       >
-        {/* Chapter kicker — narrative marker */}
-        <ChapterKicker chapter="01" title="The Arrival" inline />
+        {/* Chapter kicker — narrative marker. The entrance is CSS on
+            server-rendered markup, so it is already running before React
+            hydrates; the framer `whileInView` variant stays for the other
+            chapters. */}
+        <div className="aa-hero-kicker">
+          <ChapterKicker chapter="01" title="The Arrival" inline animate={false} />
+        </div>
 
         {/* Kinetic eyebrow */}
         <KineticText
           text="A FAN TRIBUTE TO"
           className="mb-3 md:mb-5"
+          delay={340}
         />
 
         {/* WebGL 3D extruded name — one uniform signature red across BOTH
@@ -289,13 +343,37 @@ export default function Hero() {
         <h1 className="sr-only">
           Allu Arjun — The Icon Star
         </h1>
-        <div className="w-screen relative">
-          {showWebGL ? (
-            <ErrorBoundary label="ThreeName" fallback={<NameFallback />}>
-              <ThreeName className="w-full h-[clamp(180px,32vmin,410px)]" />
-            </ErrorBoundary>
-          ) : (
-            <NameFallback />
+        <div className="relative w-screen h-[clamp(180px,32vmin,410px)]">
+          {/* Flat wordmark: the entrance every device gets, at first paint. */}
+          <NameFallback fading={showWebGL && nameReady} />
+
+          {/* WebGL wordmark: cross-fades in over the flat one once it has
+              actually rendered. `reveal` skips the drop-in intro, because the
+              CSS letters already made the entrance — this is the material
+              change, not a second arrival. */}
+          {showWebGL && (
+            <div
+              className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+                nameReady ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              <ErrorBoundary label="ThreeName" fallback={<NameFallback />}>
+                <ThreeName
+                  reveal
+                  onReady={() => {
+                    const wait = Math.max(
+                      0,
+                      2100 - (performance.now() - heroStartRef.current),
+                    );
+                    handoverTimer.current = setTimeout(
+                      () => setNameReady(true),
+                      wait,
+                    );
+                  }}
+                  className="w-full h-full"
+                />
+              </ErrorBoundary>
+            </div>
           )}
 
           {/* AA monogram autograph — real WebGL 3D molten-gold ink,
@@ -306,91 +384,79 @@ export default function Hero() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 2.1, duration: 0.4 }}
+              transition={{ delay: 1.6, duration: 0.5 }}
               className="hidden sm:block absolute -bottom-3 right-2 sm:-bottom-8 sm:right-[6%] md:-bottom-14 md:right-[10%] lg:right-[13%] w-[190px] sm:w-[190px] md:w-[270px] lg:w-[320px] h-[110px] sm:h-[110px] md:h-[150px] lg:h-[175px] pointer-events-none"
               style={{ transform: "rotate(-6deg)" }}
             >
               <ErrorBoundary label="SignatureAA3D">
-                <SignatureAA3D delay={2.2} className="w-full h-full" />
+                <SignatureAA3D delay={1.7} className="w-full h-full" />
               </ErrorBoundary>
             </motion.div>
           )}
         </div>
 
-        {/* Rotating screen names — each with its own colour grade */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 1.6 }}
-          className="mt-6 md:mt-8 w-full"
+        {/* Rotating screen names — each with its own colour grade. CSS delay
+            keeps the beat even when hydration is slow. */}
+        <div
+          className="aa-hero-rise mt-6 md:mt-8 w-full"
+          style={{ "--aa-delay": "1450ms" } as CSSProperties}
         >
           <TitleCycler />
-        </motion.div>
+        </div>
 
         {/* Tags */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 1.9 }}
-          className="mt-6 md:mt-8 flex flex-wrap justify-center gap-3 md:gap-5"
-        >
+        <div className="mt-6 md:mt-8 flex flex-wrap justify-center gap-3 md:gap-5">
           {["Actor", "Dancer", "NFA Winner", "Pan-Indian", `${FILM_COUNT} Films`, `${AWARD_COUNT} Awards`].map(
             (tag, i) => (
-              <motion.span
+              <span
                 key={tag}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 2.0 + i * 0.1 }}
-                className="text-[10px] md:text-xs font-mono tracking-[0.2em] text-smoke/85 uppercase flex items-center gap-2"
+                className="aa-hero-rise text-[10px] md:text-xs font-mono tracking-[0.2em] text-smoke/85 uppercase flex items-center gap-2"
+                style={{ "--aa-delay": `${1600 + i * 60}ms` } as CSSProperties}
               >
                 <span className="w-1 h-1 bg-gold/30 rounded-full" />
                 {tag}
-              </motion.span>
+              </span>
             )
           )}
-        </motion.div>
+        </div>
 
         {/* Scroll hint */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2.5, duration: 1 }}
-          className="mt-10 md:mt-14"
+        <div
+          className="aa-hero-rise mt-10 md:mt-14"
+          style={{ "--aa-delay": "1750ms" } as CSSProperties}
         >
           <p className="font-mono text-[10px] tracking-[0.4em] text-smoke/75 uppercase mb-3">
             Scroll to explore
           </p>
-        </motion.div>
+        </div>
       </motion.div>
 
       {/* Giant ghost birth-year numeral — bottom-left, bleeding off-canvas */}
-      <motion.div
+      <div
         aria-hidden="true"
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 2.2, duration: 1.2 }}
-        className="pointer-events-none absolute bottom-[-2%] -left-[2%] z-10 select-none"
+        className="aa-hero-rise pointer-events-none absolute bottom-[-2%] -left-[2%] z-10 select-none"
+        style={{ "--aa-delay": "1600ms" } as CSSProperties}
       >
         <span className="block font-mass leading-none text-transparent [-webkit-text-stroke:1px_rgba(212,168,67,0.08)] text-[34vw] md:text-[22vw]">
           1982
         </span>
-      </motion.div>
+      </div>
 
       {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2.5, duration: 1 }}
-        className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2"
-      >
-        <motion.div
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-          className="w-5 h-8 border border-gold/30 rounded-full flex items-start justify-center p-1.5"
+      <div className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-40">
+        <div
+          className="aa-hero-rise flex flex-col items-center gap-2"
+          style={{ "--aa-delay": "1800ms" } as CSSProperties}
         >
-          <motion.div className="w-1 h-1.5 bg-gold/50 rounded-full" />
-        </motion.div>
-      </motion.div>
+          <motion.div
+            animate={{ y: [0, 10, 0] }}
+            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+            className="w-5 h-8 border border-gold/30 rounded-full flex items-start justify-center p-1.5"
+          >
+            <motion.div className="w-1 h-1.5 bg-gold/50 rounded-full" />
+          </motion.div>
+        </div>
+      </div>
     </section>
     </MotionConfig>
   );

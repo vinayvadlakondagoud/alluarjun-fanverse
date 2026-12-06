@@ -23,6 +23,12 @@ interface ChapterKickerProps {
   width?: "wide" | "7xl" | "6xl" | "5xl" | "4xl";
   /** Render in the document flow instead of pinned to the section's top edge. */
   inline?: boolean;
+  /**
+   * Set false when a parent already runs the entrance (the hero does, in CSS,
+   * so the kicker is visible before hydration). Defaults to the framer
+   * `whileInView` reveal used by the rest of the chapters.
+   */
+  animate?: boolean;
 }
 
 const WIDTHS: Record<NonNullable<ChapterKickerProps["width"]>, string> = {
@@ -51,6 +57,7 @@ export default function ChapterKicker({
   tone = "gold",
   width = "7xl",
   inline = false,
+  animate = true,
 }: ChapterKickerProps) {
   const accent = tone === "crimson" ? "text-crimson/60" : "text-gold/55";
   const bar = tone === "crimson" ? "bg-crimson/40" : "bg-gold/30";
@@ -94,16 +101,22 @@ export default function ChapterKicker({
       )}
 
       {inline ? (
-        <motion.div
-          aria-hidden="true"
-          initial={{ opacity: 0, y: -8 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-20 mb-5 md:mb-7"
-        >
-          {row}
-        </motion.div>
+        animate ? (
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0, y: -8 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-20 mb-5 md:mb-7"
+          >
+            {row}
+          </motion.div>
+        ) : (
+          <div aria-hidden="true" className="relative z-20 mb-5 md:mb-7">
+            {row}
+          </div>
+        )
       ) : (
         <motion.div
           aria-hidden="true"

@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import Preloader from "@/components/Preloader";
 import MobileSidebar from "@/components/MobileSidebar";
 import DesktopChrome from "@/components/DesktopChrome";
 import PageTransition from "@/components/PageTransition";
@@ -140,7 +139,6 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <Preloader />
         <DesktopChrome />
         <MobileSidebar />
         <Navbar />

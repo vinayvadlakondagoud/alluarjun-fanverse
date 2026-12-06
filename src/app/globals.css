@@ -827,7 +827,7 @@ section {
    ------------------------------------------------------------
    These replace the framer-motion animations that used to live in
    the global shell (Navbar, Footer, MobileSidebar, PageTransition,
-   Preloader, SectionNav). framer-motion is ~120 KB gzip of the
+   SectionNav). framer-motion is ~120 KB gzip of the
    initial bundle; every one of these effects is a one-shot
    opacity/transform tween that CSS does on the compositor for
    free. The `prefers-reduced-motion` block above neutralises all
@@ -859,15 +859,6 @@ section {
   to   { transform: scaleX(1); }
 }
 
-@keyframes aa-letter-in {
-  from {
-    opacity: 0;
-    transform: translate3d(var(--aa-lx, 0px), var(--aa-ly, 0px), 0)
-      rotate(var(--aa-lr, 0deg)) scale(0.3);
-  }
-  to { opacity: 1; transform: none; }
-}
-
 .aa-fade-up { animation: aa-fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .aa-fade-in { animation: aa-fade-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .aa-nav-in  { animation: aa-nav-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -887,25 +878,94 @@ section {
   animation: aa-line-in 0.6s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Preloader — a one-shot CSS timeline instead of a framer-motion state machine.
-   Desktop only; the component returns null on a phone. */
-.aa-preloader-line {
-  animation: aa-line-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+/* ============================================================================
+   Hero entrance — a 2.2 s title sequence that starts at first paint.
+   Everything here is CSS on server-rendered markup: no hydration wait, no
+   full-screen overlay, no layout shift, and it still plays with JavaScript
+   disabled. Timing is shared by phones and desktops so the same story reads
+   on both: plate settles (0-1.6 s), kicker and eyebrow (0.1-1.0 s), the name
+   lands letter by letter (0.24-1.7 s), then the supporting lines.
+   ========================================================================== */
+
+@keyframes aa-hero-plate {
+  from { opacity: 0; transform: scale(1.055); }
+  to   { opacity: 1; transform: none; }
 }
-.aa-preloader-letter {
-  animation: aa-letter-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--aa-i, 0) * 20ms);
-}
-.aa-preloader-tagline {
-  animation: aa-fade-up 0.4s 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.aa-preloader-sweep {
-  animation: aa-sweep 0.55s 380ms cubic-bezier(0.76, 0, 0.24, 1) both;
+.aa-hero-plate {
+  animation: aa-hero-plate 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-@keyframes aa-sweep {
-  from { transform: translate3d(-110%, 0, 0) skewX(-15deg); }
-  to   { transform: translate3d(110%, 0, 0) skewX(-15deg); }
+@keyframes aa-hero-rise {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(5px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+.aa-hero-rise {
+  animation: aa-hero-rise 880ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--aa-delay, 0ms);
+}
+
+@keyframes aa-hero-kicker-in {
+  from { opacity: 0; transform: translate3d(0, -7px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+.aa-hero-kicker {
+  animation: aa-hero-kicker-in 760ms cubic-bezier(0.16, 1, 0.3, 1) 110ms both;
+}
+
+/* Eyebrow — each glyph flips up from behind its own baseline. Server-rendered
+   spans, so the line is moving before React hydrates (it used to be a
+   framer-motion component, which meant invisible until hydration and invisible
+   forever if JS failed). */
+@keyframes aa-hero-eyebrow-letter {
+  from { opacity: 0; transform: translate3d(0, 0.32em, 0) rotateX(-88deg); }
+  to   { opacity: 1; transform: none; }
+}
+.aa-hero-eyebrow {
+  perspective: 620px;
+}
+.aa-hero-eyebrow-letter {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  backface-visibility: hidden;
+  animation: aa-hero-eyebrow-letter 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--aa-eyebrow-delay, 0ms) + var(--aa-i, 0) * 46ms);
+}
+.aa-hero-eyebrow-space {
+  display: inline-block;
+  width: 0.34em;
+}
+
+/* The name itself. Each letter rises out of the dark and tips forward on its
+   baseline; 52 ms apart, so the full wordmark takes ~1.4 s and finishes at
+   1.7 s. Only opacity and transform animate — no filter — so the sequence
+   stays on the compositor even on a low-end phone. `perspective` lives on the
+   flex parent so every letter rotates around the same vanishing point. */
+@keyframes aa-hero-letter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0.62em, 0) rotateX(-58deg) scale(0.9);
+  }
+  58% { opacity: 1; }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.aa-hero-name {
+  display: inline-flex;
+  align-items: baseline;
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+.aa-hero-letter {
+  display: inline-block;
+  transform-origin: 50% 85%;
+  animation: aa-hero-letter 980ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(240ms + var(--aa-i, 0) * 52ms);
+}
+.aa-hero-word-gap {
+  display: inline-block;
+  width: 0.26em;
 }
 
 /* Mobile drawer. Kept mounted so the exit transition can run; `inert`
@@ -1075,5 +1135,17 @@ section {
   .aa-title-name,
   .aa-title-sweep::after {
     animation: none !important;
+  }
+  /* The hero sequence is the one place where "no motion" must also mean
+     "nothing is hidden": every element lands in its final state immediately. */
+  .aa-hero-plate,
+  .aa-hero-rise,
+  .aa-hero-kicker,
+  .aa-hero-eyebrow-letter,
+  .aa-hero-letter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
   }
 }
