@@ -879,12 +879,13 @@ section {
 }
 
 /* ============================================================================
-   Hero entrance — a 2.4 s title sequence that starts at first paint.
+   Hero entrance — a 2.8 s title sequence that starts at first paint.
    Everything here is CSS on server-rendered markup: no hydration wait, no
    full-screen overlay, no layout shift, and it still plays with JavaScript
    disabled. Timing is shared by phones and desktops so the same story reads
-   on both: plate settles (0-1.6 s), kicker and eyebrow (0.1-1.4 s), the name
-   falls letter by letter (0.54-1.8 s), then the supporting lines (1.85-2.2 s).
+   on both: plate settles (0-1.6 s), kicker and eyebrow (0.1-1.2 s), the name
+   falls letter by letter in slow motion (0.16-2.41 s), then the supporting
+   lines (2.5-2.75 s) and the 3D material handover (2.8 s).
    ========================================================================== */
 
 @keyframes aa-hero-plate {
@@ -937,28 +938,26 @@ section {
 
 /* The name is the entrance. Each letter falls out of the dark, accelerates
    under its own weight, lands on the baseline with a short squash and settles
-   — 88 ms after the letter before it, so the wordmark reads as nine separate
+   — 150 ms after the letter before it, so the wordmark reads as nine separate
    impacts instead of one fade. The fall is a translate plus a rotateX tip on
-   the letter's base; the impact is a scale. Both stay on the compositor, and
-   the letter's top starts level with the eyebrow above, so it emerges from
-   behind that line rather than popping into being in mid-air. */
+   the letter's base; the impact is a scale. Both stay on the compositor.
+   The first letter starts at 160 ms, so the stage is never empty for long. */
 @keyframes aa-hero-drop {
   0% {
-    /* 0.75em is a full-letter fall on a phone; the 72px cap is what keeps a
-       desktop glyph from starting above the eyebrow line and wiping through
-       it on the way down. */
-    transform: translate3d(0, max(-0.75em, -72px), 0) rotateX(26deg) scale3d(0.97, 0.97, 1);
-    animation-timing-function: cubic-bezier(0.45, 0, 0.92, 0.5);
+    /* 0.85em is most of the glyph's own height. The cap only matters on very
+       large displays, where a full 0.85em would start behind the header. */
+    transform: translate3d(0, max(-0.85em, -210px), 0) rotateX(20deg) scale3d(0.96, 0.96, 1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.45);
   }
-  42% {
-    transform: translate3d(0, 0, 0) rotateX(0deg) scale3d(1.03, 0.95, 1);
+  52% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale3d(1.055, 0.945, 1);
     animation-timing-function: cubic-bezier(0.22, 0.9, 0.35, 1);
   }
-  60% {
-    transform: translate3d(0, -0.05em, 0) rotateX(0deg) scale3d(0.997, 1.014, 1);
+  68% {
+    transform: translate3d(0, -0.035em, 0) rotateX(0deg) scale3d(0.996, 1.012, 1);
     animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1);
   }
-  80% {
+  84% {
     transform: translate3d(0, 0, 0) rotateX(0deg) scale3d(1, 1, 1);
   }
   100% {
@@ -967,12 +966,12 @@ section {
 }
 
 /* Opacity is a second animation because it needs a different curve from the
-   fall: it must be finished before the letter reaches its fastest, so the
-   glyph is solid for the landing, and it must not expose the letter at the top
-   of the fall where it would look pasted in mid-air. */
+   fall: it must be finished almost immediately, so the glyph is solid for the
+   landing, and it must not expose the letter at the top of the fall where it
+   would look pasted in mid-air. */
 @keyframes aa-hero-drop-in {
   0%   { opacity: 0; }
-  32%  { opacity: 1; }
+  10%  { opacity: 1; }
   100% { opacity: 1; }
 }
 
@@ -986,16 +985,70 @@ section {
   display: inline-block;
   transform-origin: 50% 100%;
   backface-visibility: hidden;
+  /* A vertical metal ramp per glyph: hot highlight at the top, signature
+     scarlet through the middle, near-black at the foot. The diagonal sheen
+     on top gives every letter the same key light, so the wordmark reads as
+     polished metal rather than a flat red wash — especially on phones, where
+     this is the only wordmark. */
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, 0.1) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5) 8%, rgba(255, 255, 255, 0) 32%),
+    linear-gradient(180deg, #ff8a78 0%, #ff4a36 28%, #e8291c 58%, #c41508 82%, #7a0a05 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* Hard offsets under the glyph read as extruded metal; the soft pair beds
+     it into the stage and carries the red bloom. */
+  text-shadow:
+    0 0.008em 0 #6b0804,
+    0 0.016em 0 #5c0703,
+    0 0.024em 0 #4d0602,
+    0 0.032em 0 #3e0502,
+    0 0.04em 0 #2f0401,
+    0 0.06em 0.1em rgba(0, 0, 0, 0.55),
+    0 0 0.14em rgba(232, 41, 28, 0.45),
+    0 0 0.36em rgba(179, 18, 12, 0.22);
   animation:
-    aa-hero-drop 560ms linear both,
-    aa-hero-drop-in 560ms cubic-bezier(0.2, 0.65, 0.35, 1) both;
+    aa-hero-drop 900ms linear both,
+    aa-hero-drop-in 900ms cubic-bezier(0.2, 0.65, 0.35, 1) both;
   animation-delay:
-    calc(540ms + var(--aa-i, 0) * 88ms),
-    calc(540ms + var(--aa-i, 0) * 88ms);
+    calc(160ms + var(--aa-i, 0) * 150ms),
+    calc(160ms + var(--aa-i, 0) * 150ms);
 }
 .aa-hero-word-gap {
   display: inline-block;
   width: 0.26em;
+}
+
+/* Invisible timeline marker. The CSS entrance owns the clock, so the 3D
+   handover lands after the last letter even when hydration was slow or the
+   tab was opened in the background. */
+.aa-hero-handover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  animation: aa-hero-handover 2800ms linear both;
+}
+@keyframes aa-hero-handover {
+  from { opacity: 0; }
+  to   { opacity: 0; }
+}
+
+/* Replay hook: add this class, force a reflow, then remove it, and every
+   entrance animation starts again from the top. Used when a tab was loaded in
+   the background (the entrance had already finished before anyone saw it)
+   and when the user asks for the entrance again. */
+.aa-hero-replay .aa-hero-plate,
+.aa-hero-replay .aa-hero-rise,
+.aa-hero-replay .aa-hero-kicker,
+.aa-hero-replay .aa-hero-eyebrow-letter,
+.aa-hero-replay .aa-hero-letter,
+.aa-hero-replay .aa-hero-handover {
+  animation: none !important;
 }
 
 /* Mobile drawer. Kept mounted so the exit transition can run; `inert`

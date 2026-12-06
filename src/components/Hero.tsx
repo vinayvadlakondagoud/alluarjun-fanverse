@@ -8,7 +8,13 @@ import {
   useMotionValue,
   useSpring,
 } from "framer-motion";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import KineticText from "./KineticText";
@@ -49,17 +55,17 @@ function NameFallback({ fading = false }: { fading?: boolean }) {
           frame. Using one expression for every width means a touch tablet
           (which never mounts WebGL) still gets a full-size name instead of the
           old shrunken 8 vw badge. */}
-      {/* The gradient lives on each letter, not on this span. `background-clip:
+      {/* The fill lives on each letter, not on this span. `background-clip:
           text` is resolved against the element's own text layout, so with the
           fill on the parent a transformed letter kept its colour pinned at the
           final position — the wordmark was fully painted from first paint and
           only the glow moved, which is why the entrance looked like no
-          entrance at all. One gradient per glyph means the fill travels with
+          entrance at all. One metal ramp per glyph means the fill travels with
           the letter, and a light source at each letter's top-left reads as
           polished metal rather than a flat wash. */}
       <span
         aria-hidden="true"
-        className="aa-hero-name font-mass text-[min(19vw,clamp(150px,27.5vmin,350px))] leading-[0.85] tracking-[-0.01em] uppercase whitespace-nowrap glow-red-text"
+        className="aa-hero-name font-mass text-[min(19vw,clamp(150px,27.5vmin,350px))] leading-[0.85] tracking-[-0.01em] uppercase whitespace-nowrap"
       >
         {NAME_GLYPHS.map((ch, i) =>
           ch === " " ? (
@@ -67,7 +73,7 @@ function NameFallback({ fading = false }: { fading?: boolean }) {
           ) : (
             <span
               key={i}
-              className="aa-hero-letter text-gradient-ruby"
+              className="aa-hero-letter"
               style={{ "--aa-i": i } as CSSProperties}
             >
               {ch}
@@ -93,21 +99,93 @@ const PARTICLES = Array.from({ length: 22 }).map((_, i) => ({
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
   const showWebGL = useMediaQuery(WEBGL_QUERY);
-  // Flips when the WebGL name has painted its first frame. Until then the CSS
-  // wordmark stays visible, so the hero never shows an empty stage while the
-  // three.js chunk loads.
+  // Flips when the WebGL name has painted its first frame and the CSS cascade
+  // has finished. Until then the CSS wordmark stays visible, so the hero never
+  // shows an empty stage while the three.js chunk loads.
   const [nameReady, setNameReady] = useState(false);
-  // First client render. The CSS letter cascade finishes at ~1.8 s; the 3D
-  // name is only allowed to cross-fade in after that, so a fast desktop never
-  // swaps a half-landed flat name for a settled 3D one.
-  const heroStartRef = useRef<number>(performance.now());
-  const handoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The 3D name may paint before or after the CSS cascade ends. These two
+  // refs let the reveal wait for both, whichever is slower.
+  const threeReadyRef = useRef(false);
+  const handoverDueRef = useRef(false);
+  const handoverRef = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => {
-    return () => {
-      if (handoverTimer.current) clearTimeout(handoverTimer.current);
-    };
+  const maybeRevealName = useCallback(() => {
+    if (threeReadyRef.current && handoverDueRef.current) setNameReady(true);
   }, []);
+
+  // The CSS entrance is the clock. A hidden 2.8 s animation marks the end of
+  // the cascade, so the 3D name lands after the last letter even if hydration
+  // was slow — the old JS timer started at hydration, which let a fast CSS
+  // entrance finish and then made the 3D name appear late.
+  useEffect(() => {
+    const el = handoverRef.current;
+    if (!el) return;
+    const onEnd = () => {
+      handoverDueRef.current = true;
+      maybeRevealName();
+    };
+    el.addEventListener("animationend", onEnd);
+    const anim = el.getAnimations()[0];
+    if (anim && anim.playState === "finished") {
+      handoverDueRef.current = true;
+      maybeRevealName();
+    }
+    return () => el.removeEventListener("animationend", onEnd);
+  }, [maybeRevealName]);
+
+  // Reduced motion collapses the CSS cascade to its final frame, so the timer
+  // never runs. The 3D name should still cross-fade in as soon as it is ready.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      handoverDueRef.current = true;
+      maybeRevealName();
+    }
+  }, [maybeRevealName]);
+
+  // Restart the whole CSS entrance from the top. Removing the class after a
+  // forced reflow is what makes the browser replay every animation; a plain
+  // `getAnimations().play()` is unreliable once a CSS animation has finished.
+  const replayEntrance = useCallback(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    setNameReady(false);
+    handoverDueRef.current = false;
+    root.classList.add("aa-hero-replay");
+    void root.offsetWidth;
+    root.classList.remove("aa-hero-replay");
+  }, []);
+
+  // A tab opened in the background runs the entrance before anyone sees it.
+  // When it is first shown, play it again — this is the "letters only show"
+  // case: the drop had already finished behind another tab.
+  useEffect(() => {
+    if (document.visibilityState !== "hidden") return;
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        document.removeEventListener("visibilitychange", onVisible);
+        replayEntrance();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [replayEntrance]);
+
+  // Back/forward cache restores the finished document. Replay it so the hero
+  // still welcomes someone returning to the page.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) replayEntrance();
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [replayEntrance]);
+
+  // The navbar logo can ask for the entrance again without reloading.
+  useEffect(() => {
+    const onReplay = () => replayEntrance();
+    window.addEventListener("aa:hero-replay", onReplay);
+    return () => window.removeEventListener("aa:hero-replay", onReplay);
+  }, [replayEntrance]);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -341,7 +419,7 @@ export default function Hero() {
         <KineticText
           text="A FAN TRIBUTE TO"
           className="mb-3 md:mb-5"
-          delay={340}
+          delay={120}
         />
 
         {/* WebGL 3D extruded name — one uniform signature red across BOTH
@@ -369,14 +447,8 @@ export default function Hero() {
                 <ThreeName
                   reveal
                   onReady={() => {
-                    const wait = Math.max(
-                      0,
-                      2200 - (performance.now() - heroStartRef.current),
-                    );
-                    handoverTimer.current = setTimeout(
-                      () => setNameReady(true),
-                      wait,
-                    );
+                    threeReadyRef.current = true;
+                    maybeRevealName();
                   }}
                   className="w-full h-full"
                 />
@@ -392,12 +464,12 @@ export default function Hero() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 1.6, duration: 0.5 }}
+              transition={{ delay: 2.9, duration: 0.5 }}
               className="hidden sm:block absolute -bottom-3 right-2 sm:-bottom-8 sm:right-[6%] md:-bottom-14 md:right-[10%] lg:right-[13%] w-[190px] sm:w-[190px] md:w-[270px] lg:w-[320px] h-[110px] sm:h-[110px] md:h-[150px] lg:h-[175px] pointer-events-none"
               style={{ transform: "rotate(-6deg)" }}
             >
               <ErrorBoundary label="SignatureAA3D">
-                <SignatureAA3D delay={1.7} className="w-full h-full" />
+                <SignatureAA3D delay={3.0} className="w-full h-full" />
               </ErrorBoundary>
             </motion.div>
           )}
@@ -407,7 +479,7 @@ export default function Hero() {
             keeps the beat even when hydration is slow. */}
         <div
           className="aa-hero-rise mt-6 md:mt-8 w-full"
-          style={{ "--aa-delay": "1850ms" } as CSSProperties}
+          style={{ "--aa-delay": "2500ms" } as CSSProperties}
         >
           <TitleCycler />
         </div>
@@ -419,7 +491,7 @@ export default function Hero() {
               <span
                 key={tag}
                 className="aa-hero-rise text-[10px] md:text-xs font-mono tracking-[0.2em] text-smoke/85 uppercase flex items-center gap-2"
-                style={{ "--aa-delay": `${1950 + i * 55}ms` } as CSSProperties}
+                style={{ "--aa-delay": `${2600 + i * 55}ms` } as CSSProperties}
               >
                 <span className="w-1 h-1 bg-gold/30 rounded-full" />
                 {tag}
@@ -431,7 +503,7 @@ export default function Hero() {
         {/* Scroll hint */}
         <div
           className="aa-hero-rise mt-10 md:mt-14"
-          style={{ "--aa-delay": "2050ms" } as CSSProperties}
+          style={{ "--aa-delay": "2700ms" } as CSSProperties}
         >
           <p className="font-mono text-[10px] tracking-[0.4em] text-smoke/75 uppercase mb-3">
             Scroll to explore
@@ -443,7 +515,7 @@ export default function Hero() {
       <div
         aria-hidden="true"
         className="aa-hero-rise pointer-events-none absolute bottom-[-2%] -left-[2%] z-10 select-none"
-        style={{ "--aa-delay": "1900ms" } as CSSProperties}
+        style={{ "--aa-delay": "2550ms" } as CSSProperties}
       >
         <span className="block font-mass leading-none text-transparent [-webkit-text-stroke:1px_rgba(212,168,67,0.08)] text-[34vw] md:text-[22vw]">
           1982
@@ -454,7 +526,7 @@ export default function Hero() {
       <div className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-40">
         <div
           className="aa-hero-rise flex flex-col items-center gap-2"
-          style={{ "--aa-delay": "2100ms" } as CSSProperties}
+          style={{ "--aa-delay": "2750ms" } as CSSProperties}
         >
           <motion.div
             animate={{ y: [0, 10, 0] }}
@@ -465,6 +537,10 @@ export default function Hero() {
           </motion.div>
         </div>
       </div>
+
+      {/* CSS timeline marker for the 3D handover. Invisible, 1×1, and driven
+          by the same first paint as the letters. */}
+      <span ref={handoverRef} className="aa-hero-handover" aria-hidden="true" />
     </section>
     </MotionConfig>
   );

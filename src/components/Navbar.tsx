@@ -61,7 +61,19 @@ export default function Navbar() {
               <MenuIcon size={20} />
             </button>
 
-            <Link href="/" className="group flex min-w-0 items-center gap-2.5">
+            <Link
+              href="/"
+              onClick={(event) => {
+                // On the homepage the wordmark is the replay control: jump to
+                // the hero and let it welcome you again instead of reloading
+                // the document (which would throw away the warmed 3D chunk).
+                if (pathname !== "/") return;
+                event.preventDefault();
+                window.scrollTo({ top: 0, behavior: "auto" });
+                window.dispatchEvent(new Event("aa:hero-replay"));
+              }}
+              className="group flex min-w-0 items-center gap-2.5"
+            >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-gold/40 transition-all duration-300 group-hover:border-gold group-hover:glow-gold md:h-10 md:w-10">
                 <span className="font-mass text-base leading-none text-gold md:text-lg">
                   AA
