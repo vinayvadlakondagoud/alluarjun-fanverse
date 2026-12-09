@@ -15,7 +15,6 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import Image from "next/image";
 import dynamic from "next/dynamic";
 import KineticText from "./KineticText";
 import TitleCycler from "./TitleCycler";
@@ -238,57 +237,51 @@ export default function Hero() {
     >
       {/* ===== CINEMATIC STAGE ===== */}
       <div className="absolute inset-0 z-0">
-        {/* RESPONSIVE HERO MEDIA — a different frame for every screen:
-            desktop uses the wide hero shot, mobile swaps to a dedicated
-            portrait crop via <picture>, exactly like premium tribute sites */}
+        {/* RESPONSIVE HERO MEDIA — one key art, two widths: a phone encode and
+            a desktop encode, chosen by <picture> so neither device downloads
+            the other's pixels. */}
         <div className="absolute inset-0 overflow-hidden">
           <ParallaxSection speed={0.05} className="absolute inset-0">
             <div className="flex h-full w-full items-center justify-center">
-            {/* Both hero files are PORTRAIT (1600 × 2387 and 900 × 1600). The old
-                layer forced them into the full viewport with `cover`, so a 16:9
-                window showed only the middle 38 % of the photo — sunglasses at
-                the top edge, chin at the bottom, the head sliced off. The frame
-                now keeps the picture's own aspect ratio: on phones it stays
-                full-bleed, from `md` up it is a centred column exactly one
-                viewport tall and 0.67× as wide. Nothing is ever cropped out of
-                the top, and the gutters either side are the stage's own
-                gradients rather than a blown-up face. */}
+            {/* The still is a tall portrait (1240 × 2618, 760 × 1605). On phones
+                it is full-bleed; from `md` up it sits in a centred column one
+                viewport tall and 0.67× as wide, so `cover` trims the sides and
+                `object-position` keeps the head near the top. Nothing is ever
+                sliced out of the top of the frame, and the gutters either side
+                are the stage's own gradients rather than a blown-up face. */}
             {/* `aspect` + `h-full` + `w-auto` derives the column width from the
-                section height, so the portrait keeps its own 1600:2387 ratio at
-                every desktop shape — including a short landscape window, where
-                a `vh`-based width would have mis-measured. */}
+                section height at every desktop shape — including a short
+                landscape window, where a `vh`-based width would have
+                mis-measured. */}
             <div className="aa-hero-plate relative h-full w-full md:h-full md:w-auto md:aspect-[1600/2387]">
             <picture className="relative block h-full w-full">
-              {/* A raw <source> bypasses next/image, so this crop is pre-encoded
-                  to WebP: 119 KB JPEG -> 35 KB, the single largest mobile win. */}
-              <source media="(max-width: 767px)" srcSet="/images/hero-mobile.webp" />
-              <Image
-                src="/images/hero-bg.jpg"
+              {/* Two encodes of the same key art, not two photographs:
+                  760 px for phones (75 KB) and 1240 px for the desktop column
+                  (135 KB). The source still is 736 px wide, so both are
+                  Lanczos upscales with a light unsharp pass — at this size,
+                  under the grade and the grain, it reads sharp. */}
+              <source media="(max-width: 767px)" srcSet="/images/hero-keyart-mobile.webp" />
+              <img
+                src="/images/hero-keyart-desktop.webp"
                 alt=""
-                fill
-                sizes="(max-width: 767px) 100vw, 900px"
-                /* `preload` is deliberately NOT set. Next emits the preload link
-                   from the <img> srcset, ignoring the <source> above — so a phone
-                   preloaded a 640w desktop JPEG and then threw it away when the
-                   portrait crop won, wasting a request and ~14 KB. Without it the
-                   preload scanner finds whichever source matches. `loading` must
-                   stay eager: `preload` also implied `priority`, and without it
-                   the LCP image would be lazy. */
+                /* The portrait is the LCP element, so it is eager and high
+                   priority. No `preload` link is emitted for a raw <img>, and
+                   the preload scanner still finds the mobile <source> above. */
                 loading="eager"
                 fetchPriority="high"
-                /* The portrait is the emotional anchor. It used to be buried
-                   under three opaque layers at 60 % opacity and 0.72
-                   brightness, which left a flat maroon smudge where the face
-                   should be. It now reads as a proper monochrome-lit portrait —
-                   partially desaturated, not erased — with the studio backdrop
-                   melted into the stage. */
-                className="w-full h-full object-cover object-[50%_22%] md:object-center saturate-[0.45] contrast-[1.1] brightness-[0.84] opacity-[0.74] [mask-image:radial-gradient(ellipse_58%_62%_at_50%_38%,black_0%,black_36%,transparent_74%)]"
+                decoding="async"
+                /* Unlike the old white-cyclorama portrait, this frame is
+                   already dark and rim-lit. It needs almost no muting: a touch
+                   of contrast, a slight desaturation so it sits under the
+                   scarlet, and 90 % opacity. The mask still dissolves the
+                   frame edges into the stage, and the copy above and below
+                   stays on its own dark band. */
+                className="w-full h-full object-cover object-[50%_20%] md:object-[50%_6%] contrast-105 saturate-90 opacity-90 [mask-image:radial-gradient(ellipse_84%_66%_at_50%_32%,black_0%,black_50%,transparent_88%)]"
               />
             </picture>
-              {/* The photo is a grey cyclorama. Even as a centred column it
-                  would end on a hard vertical edge, so its own radial mask does
-                  the dissolving and this extra bottom fade beds the shoulders
-                  into the stage. */}
+              {/* The column would end on a hard vertical edge, so the image's
+                  own radial mask does the dissolving; this bottom fade beds the
+                  jacket into the stage. */}
               <span
                 aria-hidden
                 className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-1/3 md:block bg-gradient-to-t from-obsidian via-obsidian/40 to-transparent"
@@ -296,17 +289,29 @@ export default function Hero() {
             </div>
             </div>
           </ParallaxSection>
-          {/* readability scrim so the WebGL letters stay punchy over the photo */}
-          <div className="absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/20 to-obsidian/90" />
+          {/* Readability scrim, tuned to this still rather than to a grey
+              cyclorama. The portrait is bright through the face and the middle
+              (keep it that way — that is the whole point of the new art), so the
+              darkening happens in two bands instead of evenly: a soft one behind
+              the chapter rail at the top, and a much stronger one from ~62 %
+              down, where the title, the tags and the scroll hint sit over the
+              gold chain. The name's own band stays almost clear. */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(to bottom, rgba(8,7,10,0.58) 0%, rgba(8,7,10,0.06) 26%, rgba(8,7,10,0.10) 40%, rgba(8,7,10,0.58) 48%, rgba(8,7,10,0.70) 56%, rgba(8,7,10,0.95) 100%)",
+            }}
+          />
         </div>
 
-        {/* deep crimson atmosphere — dark maroon core melting into obsidian,
-            so the red letters sit in matching hot light instead of dead black.
-            Alpha (not opaque) so the portrait underneath still reads.
-            Dialled back from 0.42/0.50/0.68/0.90: at full strength it flattened
-            the portrait into a single maroon field. */}
+        {/* Crimson atmosphere — dark maroon core melting into obsidian, so the
+            red letters sit in matching hot light instead of dead black. At half
+            strength: the old stops (0.30/0.38/0.58/0.88) were tuned for a bright
+            white-cyclorama portrait that had to be pushed down. This still is
+            already dark, and the full wash turned the face into a maroon field. */}
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 opacity-50"
           style={{
             background:
               "radial-gradient(ellipse 95% 75% at 50% 40%, rgba(43,13,10,0.30) 0%, rgba(28,8,6,0.38) 32%, rgba(16,5,4,0.58) 62%, rgba(6,4,5,0.88) 100%)",
@@ -416,20 +421,33 @@ export default function Hero() {
         style={{ y: textY, opacity }}
         className="relative z-40 h-full flex flex-col items-center justify-center text-center px-4"
       >
-        {/* Chapter kicker — narrative marker. The entrance is CSS on
-            server-rendered markup, so it is already running before React
-            hydrates; the framer `whileInView` variant stays for the other
-            chapters. */}
-        <div className="aa-hero-kicker">
-          <ChapterKicker chapter="01" title="The Arrival" inline animate={false} />
-        </div>
+        {/* Top rail — chapter marker and eyebrow. They sit at 13 % of the
+            viewport, in the dark band above the subject's head and clear of the
+            fixed header, instead of 30 % down where they used to land. That
+            change is the price of the new key art: this portrait is lit, and
+            9 px mono type over a bright forehead is unreadable. The name keeps
+            the middle, which is where it belongs. */}
+        <div className="absolute inset-x-0 top-[13%] flex flex-col items-center px-4">
+          {/* Narrative marker. The entrance is CSS on server-rendered markup,
+              so it is already running before React hydrates; the framer
+              `whileInView` variant stays for the other chapters. */}
+          <div className="aa-hero-kicker">
+            <ChapterKicker
+              chapter="01"
+              title="The Arrival"
+              inline
+              animate={false}
+              emphasis
+            />
+          </div>
 
-        {/* Kinetic eyebrow */}
-        <KineticText
-          text="A FAN TRIBUTE TO"
-          className="mb-3 md:mb-5"
-          delay={120}
-        />
+          {/* Kinetic eyebrow */}
+          <KineticText
+            text="A FAN TRIBUTE TO"
+            className="mt-3 md:mt-4"
+            delay={120}
+          />
+        </div>
 
         {/* WebGL 3D extruded name — one uniform signature red across BOTH
             words, freestanding letters. Full-width stage, name scaled to ~78%
@@ -438,85 +456,87 @@ export default function Hero() {
         <h1 className="sr-only">
           Allu Arjun — The Icon Star
         </h1>
-        <div className="aa-hero-stage relative w-screen">
-          {/* Baked wordmark: the entrance every device gets, at first paint. */}
-          <NameFallback fading={showWebGL && nameReady} />
+        <div className="aa-hero-stack">
+          <div className="aa-hero-stage relative w-screen">
+            {/* Baked wordmark: the entrance every device gets, at first paint. */}
+            <NameFallback fading={showWebGL && nameReady} />
 
-          {/* WebGL wordmark: cross-fades in over the flat one once it has
-              actually rendered. `reveal` skips the drop-in intro, because the
-              CSS letters already made the entrance — this is the material
-              change, not a second arrival. */}
-          {showWebGL && (
-            <div
-              className={`absolute inset-0 transition-opacity duration-700 ease-out ${
-                nameReady ? "opacity-100" : "opacity-0"
-              }`}
-            >
-              <ErrorBoundary label="ThreeName" fallback={<NameFallback />}>
-                <ThreeName
-                  reveal
-                  onReady={() => {
-                    threeReadyRef.current = true;
-                    maybeRevealName();
-                  }}
-                  className="w-full h-full"
-                />
-              </ErrorBoundary>
-            </div>
-          )}
-
-          {/* AA monogram autograph — real WebGL 3D molten-gold ink,
-              signed over the lower-right of the name. Desktop only: the
-              wrapper is `hidden sm:block`, so on a phone it was an invisible
-              canvas burning a second WebGL context. */}
-          {showWebGL && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 3.6, duration: 0.5 }}
-              className="hidden sm:block absolute -bottom-3 right-2 sm:-bottom-8 sm:right-[6%] md:-bottom-14 md:right-[10%] lg:right-[13%] w-[190px] sm:w-[190px] md:w-[270px] lg:w-[320px] h-[110px] sm:h-[110px] md:h-[150px] lg:h-[175px] pointer-events-none"
-              style={{ transform: "rotate(-6deg)" }}
-            >
-              <ErrorBoundary label="SignatureAA3D">
-                <SignatureAA3D delay={3.7} className="w-full h-full" />
-              </ErrorBoundary>
-            </motion.div>
-          )}
-        </div>
-
-        {/* Rotating screen names — each with its own colour grade. CSS delay
-            keeps the beat even when hydration is slow. */}
-        <div
-          className="aa-hero-rise mt-6 md:mt-8 w-full"
-          style={{ "--aa-delay": "3200ms" } as CSSProperties}
-        >
-          <TitleCycler />
-        </div>
-
-        {/* Tags */}
-        <div className="mt-6 md:mt-8 flex flex-wrap justify-center gap-3 md:gap-5">
-          {["Actor", "Dancer", "NFA Winner", "Pan-Indian", `${FILM_COUNT} Films`, `${AWARD_COUNT} Awards`].map(
-            (tag, i) => (
-              <span
-                key={tag}
-                className="aa-hero-rise text-[10px] md:text-xs font-mono tracking-[0.2em] text-smoke/85 uppercase flex items-center gap-2"
-                style={{ "--aa-delay": `${3300 + i * 55}ms` } as CSSProperties}
+            {/* WebGL wordmark: cross-fades in over the flat one once it has
+                actually rendered. `reveal` skips the drop-in intro, because the
+                CSS letters already made the entrance — this is the material
+                change, not a second arrival. */}
+            {showWebGL && (
+              <div
+                className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+                  nameReady ? "opacity-100" : "opacity-0"
+                }`}
               >
-                <span className="w-1 h-1 bg-gold/30 rounded-full" />
-                {tag}
-              </span>
-            )
-          )}
-        </div>
+                <ErrorBoundary label="ThreeName" fallback={<NameFallback />}>
+                  <ThreeName
+                    reveal
+                    onReady={() => {
+                      threeReadyRef.current = true;
+                      maybeRevealName();
+                    }}
+                    className="w-full h-full"
+                  />
+                </ErrorBoundary>
+              </div>
+            )}
 
-        {/* Scroll hint */}
-        <div
-          className="aa-hero-rise mt-10 md:mt-14"
-          style={{ "--aa-delay": "3500ms" } as CSSProperties}
-        >
-          <p className="font-mono text-[10px] tracking-[0.4em] text-smoke/75 uppercase mb-3">
-            Scroll to explore
-          </p>
+            {/* AA monogram autograph — real WebGL 3D molten-gold ink,
+                signed over the lower-right of the name. Desktop only: the
+                wrapper is `hidden sm:block`, so on a phone it was an invisible
+                canvas burning a second WebGL context. */}
+            {showWebGL && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 3.6, duration: 0.5 }}
+                className="hidden sm:block absolute -bottom-3 right-2 sm:-bottom-8 sm:right-[6%] md:-bottom-14 md:right-[10%] lg:right-[13%] w-[190px] sm:w-[190px] md:w-[270px] lg:w-[320px] h-[110px] sm:h-[110px] md:h-[150px] lg:h-[175px] pointer-events-none"
+                style={{ transform: "rotate(-6deg)" }}
+              >
+                <ErrorBoundary label="SignatureAA3D">
+                  <SignatureAA3D delay={3.7} className="w-full h-full" />
+                </ErrorBoundary>
+              </motion.div>
+            )}
+          </div>
+
+          {/* Rotating screen names — each with its own colour grade. CSS delay
+              keeps the beat even when hydration is slow. */}
+          <div
+            className="aa-hero-rise mt-6 md:mt-8 w-full"
+            style={{ "--aa-delay": "3200ms" } as CSSProperties}
+          >
+            <TitleCycler />
+          </div>
+
+          {/* Tags */}
+          <div className="mt-6 md:mt-8 flex flex-wrap justify-center gap-3 md:gap-5">
+            {["Actor", "Dancer", "NFA Winner", "Pan-Indian", `${FILM_COUNT} Films`, `${AWARD_COUNT} Awards`].map(
+              (tag, i) => (
+                <span
+                  key={tag}
+                  className="aa-hero-rise text-[10px] md:text-xs font-mono tracking-[0.2em] text-smoke/85 uppercase flex items-center gap-2"
+                  style={{ "--aa-delay": `${3300 + i * 55}ms` } as CSSProperties}
+                >
+                  <span className="w-1 h-1 bg-gold/30 rounded-full" />
+                  {tag}
+                </span>
+              )
+            )}
+          </div>
+
+          {/* Scroll hint */}
+          <div
+            className="aa-hero-rise mt-10 md:mt-14"
+            style={{ "--aa-delay": "3500ms" } as CSSProperties}
+          >
+            <p className="font-mono text-[10px] tracking-[0.4em] text-smoke/75 uppercase mb-3">
+              Scroll to explore
+            </p>
+          </div>
         </div>
       </motion.div>
 

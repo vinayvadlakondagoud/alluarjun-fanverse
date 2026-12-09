@@ -62,26 +62,67 @@ the portrait doubling behind itself, not as a diorama. It was not shipped.
 > field so the planes have different focus. No amount of CSS will add depth that
 > the photograph does not contain.
 
-### 2.2 Hero media: one portrait, every viewport
+### 2.2 Hero media: a still, two encodes, one crop
 
-Both hero files are **portrait** — `hero-bg.jpg` is 1600 × 2387, `hero-mobile.webp`
-is 900 × 1600. The old layer forced them into the full viewport with `cover`, so a
-16:9 window showed only the middle 38 % of the photograph: sunglasses at the top
-edge, chin at the bottom, the head sliced off. It read as a cropped mistake, not
-as art direction.
+The hero used to be a studio portrait on a white cyclorama: technically clean,
+but the flat backdrop, the grey suit and the full-face smile read as a press
+photo, not as the opening frame of a film. Four candidates were compared side by
+side on a temporary `/hero-lab` route (deleted after the choice). The chosen
+frame is the night-car still from `gallery-5.jpg` — blue-black jacket, black
+sunglasses, gold chain, warm bokeh over the shoulder. It is the one photograph
+in the gallery where he is lit like a character rather than documented.
 
-The frame now keeps the picture's own ratio:
+That still is 736 × 1554, so it is upscaled and encoded twice:
+
+| File | Pixels | Weight | Use |
+| --- | --- | --- | --- |
+| `hero-keyart-mobile.webp` | 760 × 1605 | 75 KB | `< 768 px` |
+| `hero-keyart-desktop.webp` | 1240 × 2618 | 135 KB | `≥ 768 px` |
+
+Both come from a Lanczos resize plus `sharpen({ sigma: 0.7, m1: 0.6, m2: 1.2 })`
+and WebP q64 (effort 6) for the desktop, q62 for the phone. At the size they
+render, under the grain and the grade, the difference from a native capture is
+invisible; the mobile encode is 40 KB heavier than the old `hero-mobile.webp`,
+which is the price of a photograph that actually stops a scroll. It remains the
+LCP element, so it is eager, `fetchPriority="high"`, and never hidden behind a
+fade.
+
+The frame keeps the picture's own geometry:
 
 | Viewport | Treatment |
 | --- | --- |
-| < 768 px | full-bleed portrait crop (`hero-mobile.webp`, already a head-and-shoulders crop) |
+| < 768 px | full-bleed, `object-[50%_20%]` |
 | ≥ 768 px | centred column at `aspect-[1600/2387]` × section height, so the width is derived from the height at any desktop shape |
-| All | radial mask dissolves the grey cyclorama into the stage; extra bottom fade beds the shoulders into the floor grid |
+| All | radial mask (84 % × 66 %, centre 50 % / 32 %) dissolves the edges into the stage; the frame never shows a cut edge |
 
-Because the column width is derived from the section height rather than from
-`vw`, short landscape windows (844 × 390) and tall 5K panels both frame the same
-head-and-shoulders composition. The portrait is partially desaturated at 74 %
-opacity and 0.84 brightness — readable as a face, still subordinate to the name.
+This still is already dark and rim-lit, so the old heavy muting is gone. The
+grade is only `contrast-105 saturate-90 opacity-90`; the crimson atmosphere
+layer dropped to `opacity-50` because the full wash turned the lit face into a
+maroon field. What replaces the muting is a **two-band scrim**: almost clear
+through the face and the name, then a strong ramp from ~48 % down, where the
+screen name, the tags and the scroll hint sit over the gold chain. The face is
+the point of the photograph; the copy gets its own band instead of dimming the
+whole frame.
+
+Two composition rules follow from the close crop:
+
+- **The rail moved to 13 %.** The chapter kicker and the eyebrow used to sit at
+  30 % down, which was fine on a grey backdrop and unreadable across a lit
+  forehead. At 13 % they sit on the dark hair band, clear of the fixed header,
+  and the name keeps the middle. `ChapterKicker` gained an `emphasis` flag for
+  this one placement — 85 % gold and 65 % ivory instead of the 55 % / 35 % margin
+  note that is correct on flat sections and disappears on a photograph.
+- **The desktop stack drops one step.** The name at its centred height cut
+  straight across the sunglasses, hiding the best part of the frame. `.aa-hero-stack`
+  now translates by 0.23 × the stage height on desktop (0.30 × below 820 px tall,
+  where the fixed gaps under the name would otherwise lift it back onto the
+  lenses). Name, title, tags and hint move together, so the lockup keeps its
+  rhythm. Phones already place the name under the face and do not shift.
+
+`gallery-5.jpg` therefore appears twice: here, as the graded hero crop, and as a
+still in the Gallery chapter. That is a deliberate repeat, not an oversight — a
+fan site's hero should be a frame from its own archive — but if a second
+behind-the-scenes frame of the same night turns up, it should take this slot.
 
 ### 2.3 Motion
 
@@ -278,8 +319,9 @@ within one screen of the viewport, and never enters the initial payload.
   reveals only. The shell is already framer-free.
 - **Mobile grids:** several content grids are still `grid-cols-1` at 390 px.
   They should be two-up; the reference sites show two cards per screen.
-- **Hero key art:** the diorama needs a composite with separable planes (see
-  §2.1).
+- **Hero key art:** shipped — the night-car still (§2.2). The split-plane
+  diorama remains unshipped until there is a composite with separable planes
+  (§2.1).
 - **`GodzillaStage.tsx`** (911 lines of framer-motion embers) is no longer
   imported but is kept for rollback; delete once the exhibit is signed off.
 
@@ -292,6 +334,8 @@ npm run check:js          # every route template under its gz budget
 npm run check:lighthouse  # perf ≥ 40, a11y/bp/seo 100, CLS 0.000
 ```
 
-Latest: `/` 262 KB gz (budget 280), `/countdown` 204 KB; Lighthouse perf 49 /
-a11y 100 / bp 100 / seo 100, total 731 KB, CLS 0.000. The perf score is dominated
-by software WebGL in the audit container, not by layout shift.
+Latest: `/` 263 KB gz (budget 280), `/countdown` 205 KB; Lighthouse perf 38 /
+a11y 100 / bp 100 / seo 100, total 832 KB, images 147 KB, CLS 0.000. The perf
+score is dominated by software WebGL in the audit container — it ranged 35–66
+across back-to-back runs on the same build — so the size, image and a11y gates
+are the ones to trust.

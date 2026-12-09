@@ -29,6 +29,12 @@ interface ChapterKickerProps {
    * `whileInView` reveal used by the rest of the chapters.
    */
   animate?: boolean;
+  /**
+   * Lift the type when the kicker sits on a photograph instead of a flat
+   * section. The default 55 % gold and 35 % ivory are a margin note on black;
+   * over the hero's lit portrait they disappear. Only the hero asks for this.
+   */
+  emphasis?: boolean;
 }
 
 const WIDTHS: Record<NonNullable<ChapterKickerProps["width"]>, string> = {
@@ -58,9 +64,23 @@ export default function ChapterKicker({
   width = "7xl",
   inline = false,
   animate = true,
+  emphasis = false,
 }: ChapterKickerProps) {
-  const accent = tone === "crimson" ? "text-crimson/60" : "text-gold/55";
-  const bar = tone === "crimson" ? "bg-crimson/40" : "bg-gold/30";
+  const accent = emphasis
+    ? tone === "crimson"
+      ? "text-crimson/85"
+      : "text-gold/85"
+    : tone === "crimson"
+      ? "text-crimson/60"
+      : "text-gold/55";
+  const bar = emphasis
+    ? tone === "crimson"
+      ? "bg-crimson/55"
+      : "bg-gold/45"
+    : tone === "crimson"
+      ? "bg-crimson/40"
+      : "bg-gold/30";
+  const titleTone = emphasis ? "text-ivory/65" : "text-ivory/35";
   const stroke =
     tone === "crimson"
       ? "[-webkit-text-stroke:1px_rgba(220,20,60,0.09)]"
@@ -74,7 +94,7 @@ export default function ChapterKicker({
         {chapter ? `Chapter ${chapter}` : "More"}
       </span>
       <span className={`w-6 md:w-10 h-px ${bar}`} />
-      <span className="font-display italic text-[11px] md:text-sm text-ivory/35">
+      <span className={`font-display italic text-[11px] md:text-sm ${titleTone}`}>
         {title}
       </span>
     </div>

@@ -941,8 +941,39 @@ section {
    transparent images. Phones therefore get the identical metal without
    downloading three.js, and because every letter is its own element the word
    can still arrive one glyph at a time, like a title card. */
-.aa-hero-stage {
+.aa-hero-stack {
+  /* One stage-height token shared by the wordmark and the stack's offset. */
   --aa-stage-h: clamp(180px, 32vmin, 410px);
+  /* Reproduces the centring the hero column gave these children directly, so
+     the `w-screen` stage still overflows equally on both edges. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* This key art is a close-up, so the name at the stack's centred height cut
+   across his sunglasses. Drop the whole stack — name, title, tags, hint —
+   one stage-relative step on desktop, and the shades stay clear while the
+   name lands on the chin and chain. Proportional, so it tracks the art at
+   every window height rather than only at 900 px. Phones already place the
+   name under the face. */
+@media (min-width: 768px) {
+  .aa-hero-stack {
+    translate: 0 calc(var(--aa-stage-h) * 0.23);
+  }
+}
+
+/* Short laptop windows shrink the stage but not the fixed gaps under it, which
+   lifted the name back onto the sunglasses. One extra step keeps the crop
+   clean at 768–820 px tall without disturbing the taller desktop. */
+@media (min-width: 768px) and (max-height: 820px) {
+  .aa-hero-stack {
+    translate: 0 calc(var(--aa-stage-h) * 0.3);
+  }
+}
+
+.aa-hero-stage {
   height: var(--aa-stage-h);
 }
 
