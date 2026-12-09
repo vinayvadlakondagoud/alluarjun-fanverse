@@ -936,28 +936,96 @@ section {
   width: 0.34em;
 }
 
-/* The name is the entrance. Each letter falls out of the dark, accelerates
-   under its own weight, lands on the baseline with a short squash and settles
-   — 150 ms after the letter before it, so the wordmark reads as nine separate
-   impacts instead of one fade. The fall is a translate plus a rotateX tip on
-   the letter's base; the impact is a scale. Both stay on the compositor.
-   The first letter starts at 160 ms, so the stage is never empty for long. */
-@keyframes aa-hero-drop {
+/* The wordmark is not type. It is the live WebGL name — the same scene, the
+   same materials, the same lights — rendered once and cut into nine
+   transparent images. Phones therefore get the identical metal without
+   downloading three.js, and because every letter is its own element the word
+   can still arrive one glyph at a time, like a title card. */
+.aa-hero-stage {
+  --aa-stage-h: clamp(180px, 32vmin, 410px);
+  height: var(--aa-stage-h);
+}
+
+.aa-hero-art {
+  position: relative;
+  /* The live 3D name is fitted to 78 % of the stage width, or to 3.522 × the
+     stage height on wide, short viewports. 1.0845 is the transparent padding
+     the bake leaves around the ink; 6.4455 is the baked image's aspect. */
+  width: calc(min(78vw, 3.522 * var(--aa-stage-h)) * 1.0845);
+  aspect-ratio: 6.4455;
+  margin-inline: auto;
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.aa-hero-art-letter {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  transform-origin: 50% 100%;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation:
+    aa-hero-drop-art 1100ms linear both,
+    aa-hero-drop-in-art 1100ms cubic-bezier(0.2, 0.65, 0.35, 1) both;
+  animation-delay:
+    calc(240ms + var(--aa-i, 0) * 220ms),
+    calc(240ms + var(--aa-i, 0) * 220ms);
+}
+.aa-hero-art-letter img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.aa-hero-art-letter picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Impact bloom at the baseline, timed to the landing frame. */
+.aa-hero-art-letter::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 170%;
+  height: 45%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 96, 74, 0.6),
+    rgba(232, 41, 28, 0.22) 55%,
+    transparent 80%
+  );
+  opacity: 0;
+  animation: aa-hero-impact 1100ms linear both;
+  animation-delay: calc(240ms + var(--aa-i, 0) * 220ms);
+  pointer-events: none;
+}
+
+/* One glyph falls out of the dark, accelerates under its own weight, lands on
+   the baseline with a squash and settles. The fall starts well above the stage
+   and the glyph only becomes opaque once it is already moving, so no letter is
+   ever seen sliding across the eyebrow. 220 ms between letters. */
+@keyframes aa-hero-drop-art {
   0% {
-    /* 0.85em is most of the glyph's own height. The cap only matters on very
-       large displays, where a full 0.85em would start behind the header. */
-    transform: translate3d(0, max(-0.85em, -210px), 0) rotateX(20deg) scale3d(0.96, 0.96, 1);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.45);
+    transform: translate3d(0, -135%, 0) rotateX(24deg) scale3d(0.94, 0.94, 1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.92, 0.5);
   }
-  52% {
-    transform: translate3d(0, 0, 0) rotateX(0deg) scale3d(1.055, 0.945, 1);
-    animation-timing-function: cubic-bezier(0.22, 0.9, 0.35, 1);
+  55% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale3d(1.06, 0.94, 1);
+    animation-timing-function: cubic-bezier(0.18, 0.9, 0.32, 1);
   }
-  68% {
-    transform: translate3d(0, -0.035em, 0) rotateX(0deg) scale3d(0.996, 1.012, 1);
+  70% {
+    transform: translate3d(0, -1.6%, 0) rotateX(0deg) scale3d(0.995, 1.012, 1);
     animation-timing-function: cubic-bezier(0.4, 0, 0.5, 1);
   }
-  84% {
+  85% {
     transform: translate3d(0, 0, 0) rotateX(0deg) scale3d(1, 1, 1);
   }
   100% {
@@ -965,59 +1033,16 @@ section {
   }
 }
 
-/* Opacity is a second animation because it needs a different curve from the
-   fall: it must be finished almost immediately, so the glyph is solid for the
-   landing, and it must not expose the letter at the top of the fall where it
-   would look pasted in mid-air. */
-@keyframes aa-hero-drop-in {
+@keyframes aa-hero-drop-in-art {
   0%   { opacity: 0; }
-  10%  { opacity: 1; }
+  12%  { opacity: 1; }
   100% { opacity: 1; }
 }
 
-.aa-hero-name {
-  display: inline-flex;
-  align-items: baseline;
-  perspective: 900px;
-  transform-style: preserve-3d;
-}
-.aa-hero-letter {
-  display: inline-block;
-  transform-origin: 50% 100%;
-  backface-visibility: hidden;
-  /* A vertical metal ramp per glyph: hot highlight at the top, signature
-     scarlet through the middle, near-black at the foot. The diagonal sheen
-     on top gives every letter the same key light, so the wordmark reads as
-     polished metal rather than a flat red wash — especially on phones, where
-     this is the only wordmark. */
-  background:
-    linear-gradient(115deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, 0.1) 100%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.5) 8%, rgba(255, 255, 255, 0) 32%),
-    linear-gradient(180deg, #ff8a78 0%, #ff4a36 28%, #e8291c 58%, #c41508 82%, #7a0a05 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  /* Hard offsets under the glyph read as extruded metal; the soft pair beds
-     it into the stage and carries the red bloom. */
-  text-shadow:
-    0 0.008em 0 #6b0804,
-    0 0.016em 0 #5c0703,
-    0 0.024em 0 #4d0602,
-    0 0.032em 0 #3e0502,
-    0 0.04em 0 #2f0401,
-    0 0.06em 0.1em rgba(0, 0, 0, 0.55),
-    0 0 0.14em rgba(232, 41, 28, 0.45),
-    0 0 0.36em rgba(179, 18, 12, 0.22);
-  animation:
-    aa-hero-drop 900ms linear both,
-    aa-hero-drop-in 900ms cubic-bezier(0.2, 0.65, 0.35, 1) both;
-  animation-delay:
-    calc(160ms + var(--aa-i, 0) * 150ms),
-    calc(160ms + var(--aa-i, 0) * 150ms);
-}
-.aa-hero-word-gap {
-  display: inline-block;
-  width: 0.26em;
+@keyframes aa-hero-impact {
+  0%, 52% { opacity: 0; transform: scale3d(0.55, 0.55, 1); }
+  60%     { opacity: 0.55; transform: scale3d(1, 1, 1); }
+  100%    { opacity: 0; transform: scale3d(1.35, 1.35, 1); }
 }
 
 /* Invisible timeline marker. The CSS entrance owns the clock, so the 3D
@@ -1031,7 +1056,7 @@ section {
   height: 1px;
   opacity: 0;
   pointer-events: none;
-  animation: aa-hero-handover 2800ms linear both;
+  animation: aa-hero-handover 3300ms linear both;
 }
 @keyframes aa-hero-handover {
   from { opacity: 0; }
@@ -1046,7 +1071,8 @@ section {
 .aa-hero-replay .aa-hero-rise,
 .aa-hero-replay .aa-hero-kicker,
 .aa-hero-replay .aa-hero-eyebrow-letter,
-.aa-hero-replay .aa-hero-letter,
+.aa-hero-replay .aa-hero-art-letter,
+.aa-hero-replay .aa-hero-art-letter::after,
 .aa-hero-replay .aa-hero-handover {
   animation: none !important;
 }
@@ -1230,10 +1256,14 @@ section {
   .aa-hero-rise,
   .aa-hero-kicker,
   .aa-hero-eyebrow-letter,
-  .aa-hero-letter {
+  .aa-hero-art-letter {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
+  }
+  .aa-hero-art-letter::after {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }

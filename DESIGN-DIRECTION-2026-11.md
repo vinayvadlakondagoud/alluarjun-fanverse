@@ -87,13 +87,13 @@ opacity and 0.84 brightness — readable as a face, still subordinate to the nam
 
 | Element | Decision |
 | --- | --- |
-| Name | CSS wordmark at ~82 % of the stage width on every device; on desktop the WebGL extrusion cross-fades over it after the CSS sequence lands |
+| Name | The **live WebGL wordmark**, rendered once and baked into nine transparent WebP letters (2400 px and 960 px sets). Every device composites the same metal; a phone gets the desktop extrusion without downloading three.js, and nothing anywhere falls back to flat type |
 | Signature | Molten-gold `AA` autograph, WebGL ink, signed over the lower-right of the name at ≥ `sm` |
 | Signature interaction | **Hold-to-whistle** — a synthesised WebAudio whistle (`HeroWhistle.tsx`), no audio file |
-| Title sequence | 2.8 s, CSS-only, starts at first paint on every visit (`aa-hero-*`): plate settles, kicker and eyebrow flip in, then the name falls letter by letter in slow motion (0.16–2.41 s) and the supporting lines follow (2.5–2.75 s). No overlay, no `sessionStorage` gate, no JavaScript timer |
-| Name entrance | A real drop: each glyph falls 0.85em (capped at 210 px on very large displays), accelerating, tipping 20° back around its baseline, landing with a 5.5 % squash and a 1.2 % rebound — 900 ms per letter, 150 ms after the letter before it. The first glyph starts at 160 ms and becomes opaque after 90 ms, so the stage is never empty. Only `transform` and `opacity` animate |
-| Fill | A per-letter metal ramp, not a flat wash: a hot top highlight, a scarlet middle and a near-black foot, plus hard extrusion shadows under each glyph. The fill is on **each letter**, not the wordmark. `background-clip: text` resolves against the element's own text layout, so with the fill on the parent a transformed glyph kept its colour pinned at the final position — the name was painted at full strength from first paint and only the glow moved, which is why the entrance read as no entrance at all |
-| Handover | The flat wordmark makes the entrance; the 3D name is revealed over it at 2.8 s with a 700 ms cross-fade, so desktop gets one entrance, not two. The handover is timed by an invisible CSS animation, not a JS timer, so slow hydration cannot make the 3D name arrive late |
+| Title sequence | 3.3 s, CSS-only, starts at first paint on every visit (`aa-hero-*`): plate settles, kicker and eyebrow flip in, then the name falls letter by letter in slow motion (0.24–3.1 s) and the supporting lines follow (3.2–3.55 s). No overlay, no `sessionStorage` gate, no JavaScript timer |
+| Name entrance | A real drop: each letter falls 135 % of its own height, tipping 24° back around its baseline, accelerating under its own weight, landing with a 6 % squash and a 1.6 % rebound — 1100 ms per letter, 220 ms after the letter before it, the first at 240 ms. A short red bloom flashes at the baseline on the landing frame. Only `transform` and `opacity` animate |
+| Metal | Not type. The bake is the real `MeshPhysicalMaterial` render — PMREM environment, key/fill/rim lights, bloom — so the front face, the extruded side and the specular highlight are the 3D object rather than a gradient imitating one. Each letter is rendered **alone** so its side sliver belongs to it; the nine are stacked centre-out (z 69 → 99 → 69) so the centre glyphs' front faces occlude their neighbours' sides exactly as the depth buffer did |
+| Handover | The images are the entrance, and on phones they are the wordmark. At 3.3 s desktop cross-fades the live canvas over them in 700 ms; because it is the same scene, the swap reads as the metal catching the light, not a second arrival. Timed by an invisible CSS animation, not a JS timer, so slow hydration cannot make the 3D name arrive late |
 | Replay | A background tab runs the entrance before anyone sees it, so the hero replays on first visibility. The wordmark is also the replay control: clicking the logo on `/` jumps to the hero and dispatches `aa:hero-replay` instead of reloading, keeping the warmed 3D chunk |
 | Parallax | The portrait drifts 5 % on scroll; the headline drifts 55 % and fades over the first 45 % of the scroll |
 | Pointer | Colour washes and the floor grid track the cursor through a spring (`stiffness 60`, `damping 18`), so they lag rather than snap |
@@ -101,12 +101,33 @@ opacity and 0.84 brightness — readable as a face, still subordinate to the nam
 | Reduced motion | `<MotionConfig reducedMotion="user">` wraps the hero. The global CSS block only reaches CSS animations; framer transitions are JavaScript, so without this the hero kept sliding for visitors who asked it not to |
 | WebGL gating | `WEBGL_QUERY` + `FINE_POINTER`; a phone never downloads the ~595 KB three.js chunk for a decorative heading |
 
-The phone hero was also re-proportioned: the CSS name used to render at 11vw,
+The phone hero was also re-proportioned: the name used to render at 11vw,
 which left it sitting as a badge in the middle of the frame with two-thirds of
 the width empty. It is now sized against the same stage box the WebGL name is
-fitted to (`min(19vw, 27.5vmin)`, clamped to 150–350 px), so it fills a phone's
-frame, and a touch tablet that never mounts WebGL still gets a full-size name
-instead of a shrunken desktop value.
+fitted to — `min(78vw, 3.522 × stage height) × 1.0845` — so it fills a phone's
+frame and a touch tablet that never mounts WebGL gets the full-size name.
+
+#### 2.3.1 Why the name is an image, not type
+
+The first attempt drew the name in CSS from the Anton face under a metal
+gradient. It was cheap and it dropped on time, but it was not the wordmark
+anyone had designed: no extrusion, no environment, no specular. The second
+attempt ran the real WebGL name on desktop only, which left phones with the
+flat stand-in and a visible downgrade between devices.
+
+The current build takes the WebGL name once and cuts it into nine transparent
+letters. It costs 27 KB on a phone (nine 960 px WebPs) and 55 KB on desktop
+(2400 px), needs no JavaScript, cannot fall back, and because each letter is its
+own element the word still arrives one glyph at a time.
+
+A re-bake only has to keep the scene identical: `PerspectiveCamera` 52° at
+`(0, 0.4, 14)` looking at `(0, -0.05, 0)`, the PMREM environment, the light rig
+and the `MeshPhysicalMaterial` in `ThreeName.tsx`, with the glyphs from
+`src/lib/glyphs.ts`. Render each letter with the others hidden, crop to the union
+bounding box of all nine, and the strip carries the wordmark's aspect (6.4455)
+and each letter's `left` / `width` percentages. If the camera or the lights move,
+the live name and the baked one part company at the handover — re-bake in the
+same commit.
 
 ---
 
