@@ -192,8 +192,8 @@ export default function SignatureAA3D({
       }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.setSize(mount.clientWidth, mount.clientHeight);
-      renderer.toneMapping = THREE.ReinhardToneMapping;
-      renderer.toneMappingExposure = 1.3;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.5;
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(35, mount.clientWidth / mount.clientHeight, 0.1, 100);
@@ -202,21 +202,53 @@ export default function SignatureAA3D({
       try {
         const pmrem = new THREE.PMREMGenerator(renderer);
         const es = new THREE.Scene();
-        es.background = new THREE.Color("#1a1208");
-        es.add(new THREE.AmbientLight("#d4a843", 0.35));
+        es.background = new THREE.Color("#080604");
+        es.add(new THREE.AmbientLight("#8a6728", 0.16));
+        /* The same old-gold studio as the wordmark, scaled to this smaller
+           camera. The metal needs panels to reflect; a near-black environment
+           is what made the thin strokes read as dull bronze. Rendered once into
+           the PMREM, then disposed — no per-frame cost. */
+        const topPanel = new THREE.Mesh(
+          new THREE.PlaneGeometry(10, 7),
+          new THREE.MeshBasicMaterial({ color: new THREE.Color("#fff8ec") })
+        );
+        topPanel.position.set(0, 7, 0);
+        topPanel.rotation.x = Math.PI / 2;
+        es.add(topPanel);
+        const leftPanel = new THREE.Mesh(
+          new THREE.PlaneGeometry(5, 4),
+          new THREE.MeshBasicMaterial({ color: new THREE.Color("#f5cd7c") })
+        );
+        leftPanel.position.set(-7, 1.5, 3);
+        leftPanel.rotation.y = Math.PI / 3;
+        es.add(leftPanel);
+        const rightPanel = new THREE.Mesh(
+          new THREE.PlaneGeometry(5, 4),
+          new THREE.MeshBasicMaterial({ color: new THREE.Color("#e0ad4a") })
+        );
+        rightPanel.position.set(7, 1.5, 3);
+        rightPanel.rotation.y = -Math.PI / 3;
+        es.add(rightPanel);
         scene.environment = pmrem.fromScene(es, 0.04).texture;
         pmrem.dispose();
+        [topPanel, leftPanel, rightPanel].forEach((p) => {
+          p.geometry.dispose();
+          (p.material as THREE.Material).dispose();
+        });
       } catch { /* non-critical */ }
 
-      scene.add(new THREE.AmbientLight("#f5e6c8", 0.5));
-      const key = new THREE.DirectionalLight("#fff5e0", 2.2);
-      key.position.set(3, 4, 6);
+      scene.add(new THREE.AmbientLight("#f7f0e4", 0.4));
+      const key = new THREE.DirectionalLight("#fff8ef", 2.4);
+      key.position.set(3, 5, 6);
       scene.add(key);
-      const fill = new THREE.DirectionalLight("#d4a843", 0.85);
-      fill.position.set(-5, 1, 4);
+      const fill = new THREE.DirectionalLight("#b07c1c", 0.7);
+      fill.position.set(-5, 1.5, 4);
       scene.add(fill);
-      const rim = new THREE.DirectionalLight("#e84c3d", 0.55);
-      rim.position.set(2, -3, -4);
+      const frontFill = new THREE.DirectionalLight("#ffe8bc", 1.1);
+      frontFill.position.set(0, 0, 6);
+      scene.add(frontFill);
+      const rim = new THREE.DirectionalLight("#e6ecf5", 1.1);
+      rim.position.set(0, 4, -8);
       scene.add(rim);
 
       const group = new THREE.Group();
@@ -233,13 +265,15 @@ export default function SignatureAA3D({
       }[] = [];
 
       for (const def of STROKES) {
-        const mat = new THREE.MeshStandardMaterial({
-          color: new THREE.Color("#e2b654"),
-          metalness: 1.0,
-          roughness: 0.18,
-          envMapIntensity: 2.0,
-          emissive: new THREE.Color("#8a6420"),
-          emissiveIntensity: 0.22,
+        const mat = new THREE.MeshPhysicalMaterial({
+          color: new THREE.Color("#e6b23e"),
+          metalness: 0.92,
+          roughness: 0.14,
+          envMapIntensity: 4.0,
+          clearcoat: 1,
+          clearcoatRoughness: 0.06,
+          emissive: new THREE.Color("#8f5f14"),
+          emissiveIntensity: 0.3,
           side: THREE.DoubleSide,
         });
         const mesh = new THREE.Mesh(buildStrokeGeo(def.pts, def), mat);
@@ -311,7 +345,7 @@ export default function SignatureAA3D({
         // Once signed: molten shimmer + gentle presentation sway that
         // rolls the extruded faces through the light
         if (st > SIGN_END + 0.8) {
-          const glow = 0.3 + Math.sin(t * 2.4) * 0.14;
+          const glow = 0.3 + Math.sin(t * 2.4) * 0.12;
           for (const s of strokes) s.mat.emissiveIntensity = glow;
         }
         if (!prefersReduced && signed) {

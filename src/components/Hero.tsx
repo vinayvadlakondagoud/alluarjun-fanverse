@@ -17,6 +17,7 @@ import {
 } from "react";
 import dynamic from "next/dynamic";
 import KineticText from "./KineticText";
+import SignatureAA from "./SignatureAA";
 import TitleCycler from "./TitleCycler";
 import ErrorBoundary from "./ErrorBoundary";
 import ChapterKicker from "./ChapterKicker";
@@ -494,27 +495,32 @@ export default function Hero() {
               </div>
             )}
 
-            {/* AA monogram autograph — real WebGL 3D molten-gold ink,
-                signed over the lower-right of the name. Desktop only: the
-                wrapper is `hidden sm:block`, so on a phone it was an invisible
-                canvas burning a second WebGL context. */}
-            {showWebGL && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 3.6, duration: 0.5 }}
-                className="hidden sm:block absolute -bottom-3 right-2 sm:-bottom-8 sm:right-[6%] md:-bottom-14 md:right-[10%] lg:right-[13%] w-[190px] sm:w-[190px] md:w-[270px] lg:w-[320px] h-[110px] sm:h-[110px] md:h-[150px] lg:h-[175px] pointer-events-none"
-                style={{ transform: "rotate(-6deg)" }}
-              >
+            {/* AA monogram autograph — the hero's signing gesture, always
+                present. Where three.js is already running it is the extruded
+                molten-gold ink; everywhere else (phones, tablets, no-WebGL) it
+                is the SVG autograph, so the signature never disappears and a
+                phone never grows a second WebGL context for it. On a phone it
+                sits just under the wordmark's right shoulder, which is the only
+                place with room between the name and the title rail. */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: showWebGL ? 3.6 : 3.1, duration: 0.5 }}
+              className="absolute bottom-0 right-[4%] sm:-bottom-2 sm:right-[5%] md:-bottom-12 md:right-[9%] lg:-bottom-14 lg:right-[12%] w-[104px] h-[66px] sm:w-[150px] sm:h-[95px] md:w-[260px] md:h-[145px] lg:w-[310px] lg:h-[170px] pointer-events-none [filter:drop-shadow(0_8px_16px_rgba(0,0,0,0.5))]"
+              style={{ transform: "rotate(-6deg)" }}
+            >
+              {showWebGL ? (
                 <ErrorBoundary label="SignatureAA3D">
                   <SignatureAA3D delay={3.7} className="w-full h-full" />
                 </ErrorBoundary>
-              </motion.div>
-            )}
+              ) : (
+                <SignatureAA delay={3.3} className="w-full h-full" />
+              )}
+            </motion.div>
           </div>
 
-          {/* Rotating screen names — each with its own colour grade. CSS delay
-              keeps the beat even when hydration is slow. */}
+          {/* Rotating screen names — one gold family, timed by CSS so the
+              beat stays even when hydration is slow. */}
           <div
             className="aa-hero-rise mt-6 md:mt-8 w-full"
             style={{ "--aa-delay": "3200ms" } as CSSProperties}
