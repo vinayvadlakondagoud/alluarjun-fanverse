@@ -60,34 +60,36 @@ function NameFallback({ fading = false }: { fading?: boolean }) {
         fading ? "opacity-0" : "opacity-100"
       }`}
     >
-      <div className="aa-hero-art" aria-hidden="true">
-        {WORDMARK.map((letter, i) => (
-          <span
-            key={i}
-            className="aa-hero-art-letter"
-            style={
-              {
-                left: `${letter.left}%`,
-                width: `${letter.width}%`,
-                zIndex: letter.z,
-                "--aa-i": i,
-              } as CSSProperties
-            }
-          >
-            <picture>
-              <source
-                media="(min-width: 900px)"
-                srcSet={`/images/hero/wordmark-2400-${i}.webp`}
-              />
-              <img
-                src={`/images/hero/wordmark-960-${i}.webp`}
-                alt=""
-                draggable={false}
-                decoding="async"
-              />
-            </picture>
-          </span>
-        ))}
+      <div className="aa-hero-wordmark" aria-hidden="true">
+        <div className="aa-hero-art">
+          {WORDMARK.map((letter, i) => (
+            <span
+              key={i}
+              className="aa-hero-art-letter"
+              style={
+                {
+                  left: `${letter.left}%`,
+                  width: `${letter.width}%`,
+                  zIndex: letter.z,
+                  "--aa-i": i,
+                } as CSSProperties
+              }
+            >
+              <picture>
+                <source
+                  media="(min-width: 900px)"
+                  srcSet={`/images/hero/wordmark-2400-${i}.webp`}
+                />
+                <img
+                  src={`/images/hero/wordmark-960-${i}.webp`}
+                  alt=""
+                  draggable={false}
+                  decoding="async"
+                />
+              </picture>
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -277,7 +279,7 @@ export default function Hero() {
                 /* A warm low-key studio frame with a black suit and a lit face:
                    barely any muting, just a touch of contrast and saturation so
                    the skin and the tungsten bokeh stay alive, under a little
-                   scarlet. The mask is the important part: its radii are now
+                   warmth. The mask is the important part: its radii are now
                    inside the frame, so the column's left and right edges really
                    do dissolve into the stage instead of ending on a seam. */
                 className="w-full h-full object-cover object-[50%_50%] contrast-[1.07] saturate-[1.06] opacity-95 [mask-image:radial-gradient(ellipse_52%_64%_at_50%_40%,black_0%,black_52%,transparent_96%)]"
@@ -457,7 +459,7 @@ export default function Hero() {
           />
         </div>
 
-        {/* WebGL 3D extruded name — one uniform signature red across BOTH
+        {/* WebGL 3D extruded name — one uniform signature gold across BOTH
             words, freestanding letters. Full-width stage, name scaled to ~78%
             of viewport width so it reads bold yet balanced. The canvas is
             decorative, so the page's real heading is the text below it. */}

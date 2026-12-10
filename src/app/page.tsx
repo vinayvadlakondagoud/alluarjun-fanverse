@@ -69,7 +69,11 @@ export default function Home() {
         <SectionReveal>
           <About />
         </SectionReveal>
-        <ExploreCta href="/about" label="the full profile" />
+        <ExploreCta
+          href="/about"
+          label="the full profile"
+          note="The full story — from a producer's son to the National Award"
+        />
         <SectionDivider />
 
         {/* 04 — What's next */}
@@ -87,7 +91,11 @@ export default function Home() {
         <SectionReveal delay={0.05}>
           <FilmographyVault />
         </SectionReveal>
-        <ExploreCta href="/filmography" label="the filmography" />
+        <ExploreCta
+          href="/filmography"
+          label="the filmography"
+          note="All 21 films, with posters, cast and box-office numbers"
+        />
         <SectionDivider />
 
         {/* 06 — The numbers */}
@@ -105,14 +113,22 @@ export default function Home() {
         <SectionReveal>
           <Awards />
         </SectionReveal>
-        <ExploreCta href="/awards" label="the trophy wall" />
+        <ExploreCta
+          href="/awards"
+          label="the trophy wall"
+          note="Every trophy and honour, year by year"
+        />
         <SectionDivider />
 
         {/* 08 — The journey */}
         <SectionReveal>
           <Timeline />
         </SectionReveal>
-        <ExploreCta href="/timeline" label="the full timeline" />
+        <ExploreCta
+          href="/timeline"
+          label="the full timeline"
+          note="Every turning point, from 1985 to the next chapter"
+        />
         <SectionDivider />
 
         {/* 09 — The mass entry */}

@@ -5,16 +5,22 @@ import { useEffect, useState } from "react";
 
 /**
  * TitleCycler — cycles through Allu Arjun's many screen names, one at a
- * time, each with its own colour grading. Letters flip in like a marquee
- * board; a thin gold rail frames the active title.
+ * time. Letters flip in like a marquee board; a thin gold rail frames the
+ * active title.
+ *
+ * The hero stays in one metal family on purpose: the rainbow of reds, greens
+ * and tricolours that used to live here made a gilded title card look like a
+ * fan banner. Each identity still gets its own colour where it is explained,
+ * in NameWall; here the words carry the variety, and chrome is the only
+ * departure from gold.
  */
 const TITLES: { text: string; grad: string; glow: string }[] = [
   { text: "THE ICON STAR", grad: "text-gradient-icon-star", glow: "glow-gold-text" },
   { text: "THE STYLISH STAR", grad: "text-gradient-chrome", glow: "glow-gold-text" },
-  { text: "PAN INDIA STAR", grad: "text-gradient-pan-india", glow: "" },
-  { text: "MALLU ARJUN", grad: "text-gradient-mallu", glow: "" },
-  { text: "BUNNY", grad: "text-gradient-bunny", glow: "glow-ember-text" },
-  { text: "PUSHPA RAJ", grad: "text-gradient-fire", glow: "glow-ember-text" },
+  { text: "PAN INDIA STAR", grad: "text-gradient-gold", glow: "glow-gold-text" },
+  { text: "MALLU ARJUN", grad: "text-gradient-gold", glow: "glow-gold-text" },
+  { text: "BUNNY", grad: "text-gradient-gold", glow: "glow-gold-text" },
+  { text: "PUSHPA RAJ", grad: "text-gradient-gold", glow: "glow-gold-text" },
 ];
 
 const HOLD_MS = 3200;

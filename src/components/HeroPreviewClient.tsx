@@ -85,7 +85,7 @@ export default function HeroPreviewClient() {
 
         <div
           aria-hidden="true"
-          className="font-mass text-[15vw] leading-[0.82] uppercase tracking-[-0.015em] text-gradient-ruby glow-red-text md:text-[9vw]"
+          className="font-mass text-[15vw] leading-[0.82] uppercase tracking-[-0.015em] text-gradient-gold glow-gold-text md:text-[9vw]"
         >
           Allu&nbsp;Arjun
         </div>

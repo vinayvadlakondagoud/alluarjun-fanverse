@@ -927,6 +927,10 @@ section {
 }
 .aa-hero-eyebrow {
   perspective: 620px;
+  /* The eyebrow lands over the subject's hair at some window shapes. A tight
+     shadow keeps the gold legible without a dark plate behind the type. */
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 2px 10px rgba(0, 0, 0, 0.45));
 }
 .aa-hero-eyebrow-letter {
   display: inline-block;
@@ -989,7 +993,7 @@ section {
   }
 }
 
-.aa-hero-art {
+.aa-hero-wordmark {
   position: relative;
   /* The live 3D name is fitted to 78 % of the stage width, or to 3.522 × the
      stage height on wide, short viewports. 1.0845 is the transparent padding
@@ -997,6 +1001,33 @@ section {
   width: calc(min(78vw, 3.522 * var(--aa-stage-h)) * 1.0845);
   aspect-ratio: 6.4455;
   margin-inline: auto;
+}
+
+/* A soft champagne backlight sits behind the letters, so the metal reads as a
+   lit object in the scene rather than a decal pasted onto the suit. It is
+   static, blurred and fully behind the art — no mask, no blend, no per-frame
+   cost — which keeps it safe on a phone and on a low-power GPU. */
+.aa-hero-wordmark::before {
+  content: "";
+  position: absolute;
+  inset: 12% 6% 8%;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 60% 55% at 50% 62%,
+    rgba(212, 168, 67, 0.2),
+    rgba(212, 168, 67, 0.06) 52%,
+    transparent 76%
+  );
+  filter: blur(26px);
+}
+
+/* The letters keep their own 3D stage above the backlight. */
+.aa-hero-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   perspective: 900px;
   transform-style: preserve-3d;
 }
