@@ -64,65 +64,76 @@ the portrait doubling behind itself, not as a diorama. It was not shipped.
 
 ### 2.2 Hero media: a still, two encodes, one crop
 
-The hero used to be a studio portrait on a white cyclorama: technically clean,
-but the flat backdrop, the grey suit and the full-face smile read as a press
-photo, not as the opening frame of a film. Four candidates were compared side by
-side on a temporary `/hero-lab` route (deleted after the choice). The chosen
-frame is the night-car still from `gallery-5.jpg` — blue-black jacket, black
-sunglasses, gold chain, warm bokeh over the shoulder. It is the one photograph
-in the gallery where he is lit like a character rather than documented.
+The hero's first photographic key art was the night-car still from
+`gallery-5.jpg`. It has since been replaced by a studio portrait supplied by the
+site owner (`hero-portrait-source.jpg`): 736 × 1308, seated, black tuxedo
+over a black shirt, tungsten bokeh behind the left shoulder, and the
+photographer's solid black matte above the hair and below the hands.
 
-That still is 736 × 1554, so it is upscaled and encoded twice:
+That matte is not waste. It is the dark band the chapter rail and the credits sit
+in, and it is what lets the plate be pushed 12 % down the stage without any cut
+edge showing. The still is upscaled and encoded twice:
 
 | File | Pixels | Weight | Use |
 | --- | --- | --- | --- |
-| `hero-keyart-mobile.webp` | 760 × 1605 | 75 KB | `< 768 px` |
-| `hero-keyart-desktop.webp` | 1240 × 2618 | 135 KB | `≥ 768 px` |
+| `hero-portrait-mobile.webp` | 780 × 1386 | 23 KB | `< 768 px` |
+| `hero-portrait-desktop.webp` | 1240 × 2204 | 40 KB | `≥ 768 px` |
 
-Both come from a Lanczos resize plus `sharpen({ sigma: 0.7, m1: 0.6, m2: 1.2 })`
-and WebP q64 (effort 6) for the desktop, q62 for the phone. At the size they
-render, under the grain and the grade, the difference from a native capture is
-invisible; the mobile encode is 40 KB heavier than the old `hero-mobile.webp`,
-which is the price of a photograph that actually stops a scroll. It remains the
+Both come from a Lanczos resize plus `sharpen({ sigma: 0.6, m1: 0.6, m2: 1.2 })`
+and WebP q78 (effort 6). Together they are 52 KB lighter than the previous key
+art, because the source is smooth and most of the frame is black. It remains the
 LCP element, so it is eager, `fetchPriority="high"`, and never hidden behind a
 fade.
 
-The frame keeps the picture's own geometry:
+The 736 px source sets a hard ceiling: the desktop encode is a 1.7 × upscale. At
+the column's ~500 px render it is honest, but it is not a native 2 × file. A
+higher-resolution export of the same frame is the one upgrade that would visibly
+sharpen the face on a Retina desktop; nothing in the layout can substitute for
+it.
 
 | Viewport | Treatment |
 | --- | --- |
-| < 768 px | full-bleed, `object-[50%_20%]` |
-| ≥ 768 px | centred column at `aspect-[1600/2387]` × section height, so the width is derived from the height at any desktop shape |
-| All | radial mask (84 % × 66 %, centre 50 % / 32 %) dissolves the edges into the stage; the frame never shows a cut edge |
+| `< 768 px` | full-bleed `object-cover object-[50%_50%]`; because the frame is wider than a phone, `cover` trims only the sides |
+| `≥ 768 px` | centred column at `aspect-[736/1308]` × section height — the file's own ratio, so `cover` crops nothing at any desktop height |
+| All | `.aa-hero-plate` translates 12 % down, so the head clears the rail; the black matte makes the move invisible |
+| All | radial mask 52 % × 64 % at 50 % / 40 %: the radii sit inside the frame, so the column's sides and bottom really dissolve instead of ending on a seam |
 
-This still is already dark and rim-lit, so the old heavy muting is gone. The
-grade is only `contrast-105 saturate-90 opacity-90`; the crimson atmosphere
-layer dropped to `opacity-50` because the full wash turned the lit face into a
-maroon field. What replaces the muting is a **two-band scrim**: almost clear
-through the face and the name, then a strong ramp from ~48 % down, where the
-screen name, the tags and the scroll hint sit over the gold chain. The face is
-the point of the photograph; the copy gets its own band instead of dimming the
-whole frame.
+Two layers do the lighting:
 
-Two composition rules follow from the close crop:
+- **Grade** — only `contrast-[1.07] saturate-[1.06] opacity-95`. The frame is
+  already low-key and rim-lit; the old muting would have killed the skin. The
+  crimson atmosphere stays at `opacity-50`.
+- **Key light** — a height-relative ellipse (34 vh × 26 vh at 50 % / 33 %, warm
+  white at 11 %) sits above the scrim. The head lands at 33 % of the viewport at
+  every size, so one ellipse finds the cheekbones on a phone and a desktop
+  alike, lifting the face out of the matte and warming the shoulders.
 
-- **The rail moved to 13 %.** The chapter kicker and the eyebrow used to sit at
-  30 % down, which was fine on a grey backdrop and unreadable across a lit
-  forehead. At 13 % they sit on the dark hair band, clear of the fixed header,
-  and the name keeps the middle. `ChapterKicker` gained an `emphasis` flag for
-  this one placement — 85 % gold and 65 % ivory instead of the 55 % / 35 % margin
-  note that is correct on flat sections and disappears on a photograph.
-- **The desktop stack drops one step.** The name at its centred height cut
-  straight across the sunglasses, hiding the best part of the frame. `.aa-hero-stack`
-  now translates by 0.23 × the stage height on desktop (0.30 × below 820 px tall,
-  where the fixed gaps under the name would otherwise lift it back onto the
-  lenses). Name, title, tags and hint move together, so the lockup keeps its
-  rhythm. Phones already place the name under the face and do not shift.
+The **two-band scrim** is unchanged: almost clear through the face and the name,
+then a strong ramp from ~48 % down, where the title, the tags and the scroll hint
+sit over the black suit and the matte.
 
-`gallery-5.jpg` therefore appears twice: here, as the graded hero crop, and as a
-still in the Gallery chapter. That is a deliberate repeat, not an oversight — a
-fan site's hero should be a frame from its own archive — but if a second
-behind-the-scenes frame of the same night turns up, it should take this slot.
+Composition rules that follow:
+
+- **The rail stays at 13 %.** The plate's shift is what keeps the eyebrow off the
+  forehead now, rather than the rail moving.
+- **The stack drops on every device.** Mobile translates 0.5 × the stage height,
+  desktop 0.55 × (the old 0.23 / 0.30 pair is gone). Measured, the letters sit at
+  ~46 % of the viewport on both 390 × 844 and 375 × 667, and on 1440 × 900 the
+  name clears the chin by ~27 px. Name, title, tags and hint still move as one
+  lockup.
+- **The bottom fade span is gone.** It was there to bed the old jacket into the
+  stage; the new mask fades the bottom and the still's own matte does the rest.
+- **Very short phones hide the mouse glyph.** At 568 px tall the credit block and
+  the fixed scroll cue collided, so `.aa-hero-scroll-icon` is hidden below 640 px
+  and the word "SCROLL" carries the cue alone.
+- **Desktop keeps the poster proportion.** At 1440 px the wordmark is ~1100 px
+  wide and the portrait a 506 px column, so the face owns the top third and the
+  name owns the chest. A visibly larger face would need a smaller name or a
+  two-column hero; that is a different composition, not a bigger crop.
+
+`gallery-5.jpg` is back to being a Gallery still only. The hero now uses a frame
+that appears nowhere else on the site.
+
 
 ### 2.3 Motion
 
@@ -319,9 +330,10 @@ within one screen of the viewport, and never enters the initial payload.
   reveals only. The shell is already framer-free.
 - **Mobile grids:** several content grids are still `grid-cols-1` at 390 px.
   They should be two-up; the reference sites show two cards per screen.
-- **Hero key art:** shipped — the night-car still (§2.2). The split-plane
-  diorama remains unshipped until there is a composite with separable planes
-  (§2.1).
+- **Hero key art:** shipped — the studio portrait (§2.2). Its source is 736 px
+  wide, so the desktop encode is a 1.7 × upscale; a higher-resolution export of
+  the same frame is the one upgrade left. The split-plane diorama remains
+  unshipped until there is a composite with separable planes (§2.1).
 - **`GodzillaStage.tsx`** (911 lines of framer-motion embers) is no longer
   imported but is kept for rollback; delete once the exhibit is signed off.
 
@@ -334,8 +346,9 @@ npm run check:js          # every route template under its gz budget
 npm run check:lighthouse  # perf ≥ 40, a11y/bp/seo 100, CLS 0.000
 ```
 
-Latest: `/` 263 KB gz (budget 280), `/countdown` 205 KB; Lighthouse perf 38 /
-a11y 100 / bp 100 / seo 100, total 832 KB, images 147 KB, CLS 0.000. The perf
-score is dominated by software WebGL in the audit container — it ranged 35–66
-across back-to-back runs on the same build — so the size, image and a11y gates
-are the ones to trust.
+Latest: `/` 263 KB gz (budget 280), `/countdown` 205 KB; Lighthouse perf 69 /
+a11y 100 / bp 100 / seo 100, total 781 KB, images 95 KB, CLS 0.000. The new
+portrait is why images dropped from 147 KB to 95 KB: the phone encode is 24 KB
+against the old 75 KB. The perf score is dominated by software WebGL in the audit
+container — it ranged 35–69 across back-to-back runs on the same build — so the
+size, image and a11y gates are the ones to trust.

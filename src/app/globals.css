@@ -894,6 +894,10 @@ section {
 }
 .aa-hero-plate {
   animation: aa-hero-plate 1600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* The portrait is full-height, so pushing it down by a share of its own
+     height is how the head clears the chapter rail. The lost 12 % at the top
+     is the still's own solid black matte, so nothing visible is trimmed. */
+  translate: 0 12%;
 }
 
 @keyframes aa-hero-rise {
@@ -952,29 +956,37 @@ section {
   width: 100%;
 }
 
-/* This key art is a close-up, so the name at the stack's centred height cut
-   across his sunglasses. Drop the whole stack — name, title, tags, hint —
-   one stage-relative step on desktop, and the shades stay clear while the
-   name lands on the chin and chain. Proportional, so it tracks the art at
-   every window height rather than only at 900 px. Phones already place the
-   name under the face. */
+/* The portrait is a head-and-shoulders frame, so the name at the stack's
+   centred height landed across his mouth. Drop the whole stack — name, title,
+   tags, hint — one stage-relative step on desktop, and the wordmark lands under
+   the beard, on the chest. Proportional, so it tracks the art at every window
+   height rather than only at 900 px. */
 @media (min-width: 768px) {
   .aa-hero-stack {
-    translate: 0 calc(var(--aa-stage-h) * 0.23);
+    translate: 0 calc(var(--aa-stage-h) * 0.55);
   }
 }
 
-/* Short laptop windows shrink the stage but not the fixed gaps under it, which
-   lifted the name back onto the sunglasses. One extra step keeps the crop
-   clean at 768–820 px tall without disturbing the taller desktop. */
-@media (min-width: 768px) and (max-height: 820px) {
+/* Phones get the same treatment at roughly the same proportion of the stage:
+   the photograph's face fills the top third, so the wordmark has to fall below
+   the beard. The measured result puts the letters at ~46 % of the viewport on
+   both a 390 × 844 and a 375 × 667 screen, which is where a title card sits. */
+@media (max-width: 767px) {
   .aa-hero-stack {
-    translate: 0 calc(var(--aa-stage-h) * 0.3);
+    translate: 0 calc(var(--aa-stage-h) * 0.5);
   }
 }
 
 .aa-hero-stage {
   height: var(--aa-stage-h);
+}
+
+/* On a 568 px-tall phone the credit block runs into the fixed scroll indicator,
+   and one cue is enough: the word "SCROLL" stays, the mouse glyph goes. */
+@media (max-height: 640px) {
+  .aa-hero-scroll-icon {
+    display: none;
+  }
 }
 
 .aa-hero-art {

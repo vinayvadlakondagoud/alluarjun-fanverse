@@ -243,26 +243,30 @@ export default function Hero() {
         <div className="absolute inset-0 overflow-hidden">
           <ParallaxSection speed={0.05} className="absolute inset-0">
             <div className="flex h-full w-full items-center justify-center">
-            {/* The still is a tall portrait (1240 × 2618, 760 × 1605). On phones
-                it is full-bleed; from `md` up it sits in a centred column one
-                viewport tall and 0.67× as wide, so `cover` trims the sides and
-                `object-position` keeps the head near the top. Nothing is ever
-                sliced out of the top of the frame, and the gutters either side
-                are the stage's own gradients rather than a blown-up face. */}
+            {/* The still is a seated studio portrait, 736 × 1308 with the
+                photographer's black matte above the hair and below the hands.
+                That matte is not waste: it is the dark band the chapter rail
+                and the credits sit in, so it is kept rather than cropped away.
+                On phones it is full-bleed; from `md` up it sits in a centred
+                column one viewport tall. Because the frame is wider than a
+                phone, `cover` only ever trims the sides — the full figure, head
+                to hands, is always in shot. */}
             {/* `aspect` + `h-full` + `w-auto` derives the column width from the
                 section height at every desktop shape — including a short
                 landscape window, where a `vh`-based width would have
-                mis-measured. */}
-            <div className="aa-hero-plate relative h-full w-full md:h-full md:w-auto md:aspect-[1600/2387]">
+                mis-measured. The aspect is the file's own, so `cover` is a
+                no-op: nothing is cropped at any desktop height. The plate is
+                pushed down 12 % by CSS so the head clears the eyebrow line;
+                the empty top band makes that shift invisible. */}
+            <div className="aa-hero-plate relative h-full w-full md:h-full md:w-auto md:aspect-[736/1308]">
             <picture className="relative block h-full w-full">
-              {/* Two encodes of the same key art, not two photographs:
-                  760 px for phones (75 KB) and 1240 px for the desktop column
-                  (135 KB). The source still is 736 px wide, so both are
-                  Lanczos upscales with a light unsharp pass — at this size,
-                  under the grade and the grain, it reads sharp. */}
-              <source media="(max-width: 767px)" srcSet="/images/hero-keyart-mobile.webp" />
+              {/* Two encodes of the same still: 780 px for phones (23 KB) and
+                  1240 px for the desktop column (40 KB). The source is 736 px
+                  wide, so the desktop file is a 1.7× upscale — honest under the
+                  grade and the grain, and still a third of the old key art. */}
+              <source media="(max-width: 767px)" srcSet="/images/hero-portrait-mobile.webp" />
               <img
-                src="/images/hero-keyart-desktop.webp"
+                src="/images/hero-portrait-desktop.webp"
                 alt=""
                 /* The portrait is the LCP element, so it is eager and high
                    priority. No `preload` link is emitted for a raw <img>, and
@@ -270,32 +274,24 @@ export default function Hero() {
                 loading="eager"
                 fetchPriority="high"
                 decoding="async"
-                /* Unlike the old white-cyclorama portrait, this frame is
-                   already dark and rim-lit. It needs almost no muting: a touch
-                   of contrast, a slight desaturation so it sits under the
-                   scarlet, and 90 % opacity. The mask still dissolves the
-                   frame edges into the stage, and the copy above and below
-                   stays on its own dark band. */
-                className="w-full h-full object-cover object-[50%_20%] md:object-[50%_6%] contrast-105 saturate-90 opacity-90 [mask-image:radial-gradient(ellipse_84%_66%_at_50%_32%,black_0%,black_50%,transparent_88%)]"
+                /* A warm low-key studio frame with a black suit and a lit face:
+                   barely any muting, just a touch of contrast and saturation so
+                   the skin and the tungsten bokeh stay alive, under a little
+                   scarlet. The mask is the important part: its radii are now
+                   inside the frame, so the column's left and right edges really
+                   do dissolve into the stage instead of ending on a seam. */
+                className="w-full h-full object-cover object-[50%_50%] contrast-[1.07] saturate-[1.06] opacity-95 [mask-image:radial-gradient(ellipse_52%_64%_at_50%_40%,black_0%,black_52%,transparent_96%)]"
               />
             </picture>
-              {/* The column would end on a hard vertical edge, so the image's
-                  own radial mask does the dissolving; this bottom fade beds the
-                  jacket into the stage. */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-1/3 md:block bg-gradient-to-t from-obsidian via-obsidian/40 to-transparent"
-              />
             </div>
             </div>
           </ParallaxSection>
           {/* Readability scrim, tuned to this still rather than to a grey
-              cyclorama. The portrait is bright through the face and the middle
-              (keep it that way — that is the whole point of the new art), so the
-              darkening happens in two bands instead of evenly: a soft one behind
-              the chapter rail at the top, and a much stronger one from ~62 %
-              down, where the title, the tags and the scroll hint sit over the
-              gold chain. The name's own band stays almost clear. */}
+              cyclorama. The face is the whole point of the art, so the darkening
+              happens in two bands instead of evenly: a soft one behind the
+              chapter rail at the top, and a much stronger one from ~62 % down,
+              where the title, the tags and the scroll hint sit over the black
+              suit and the matte. The face's own band stays almost clear. */}
           <div
             className="absolute inset-0 pointer-events-none"
             style={{
@@ -333,6 +329,19 @@ export default function Hero() {
           style={{
             background:
               "radial-gradient(ellipse 42% 100% at 50% 0%, rgba(255,235,230,0.08) 0%, rgba(232,41,28,0.035) 55%, transparent 80%)",
+          }}
+        />
+
+        {/* Key light on the face. The plate is shifted 12 % down and its head
+            sits at 33 % of the viewport at every size, so one height-relative
+            ellipse lands on the cheekbones on a phone and a desktop alike. It
+            is barely there on the skin, but it lifts the portrait out of the
+            matte and gives the shoulders a warm rim. */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse 34vh 26vh at 50% 33%, rgba(255,214,175,0.11) 0%, rgba(255,170,120,0.04) 45%, transparent 72%)",
           }}
         />
 
@@ -422,11 +431,10 @@ export default function Hero() {
         className="relative z-40 h-full flex flex-col items-center justify-center text-center px-4"
       >
         {/* Top rail — chapter marker and eyebrow. They sit at 13 % of the
-            viewport, in the dark band above the subject's head and clear of the
-            fixed header, instead of 30 % down where they used to land. That
-            change is the price of the new key art: this portrait is lit, and
-            9 px mono type over a bright forehead is unreadable. The name keeps
-            the middle, which is where it belongs. */}
+            viewport, in the dark matte above the subject's head and clear of the
+            fixed header. The portrait plate is pushed down 12 % below, so the
+            rail never lands on the forehead; the name keeps the middle, tucked
+            just under the beard, which is where it belongs. */}
         <div className="absolute inset-x-0 top-[13%] flex flex-col items-center px-4">
           {/* Narrative marker. The entrance is CSS on server-rendered markup,
               so it is already running before React hydrates; the framer
@@ -530,7 +538,7 @@ export default function Hero() {
 
           {/* Scroll hint */}
           <div
-            className="aa-hero-rise mt-10 md:mt-14"
+            className="aa-hero-rise mt-8"
             style={{ "--aa-delay": "3500ms" } as CSSProperties}
           >
             <p className="font-mono text-[10px] tracking-[0.4em] text-smoke/75 uppercase mb-3">
@@ -552,7 +560,7 @@ export default function Hero() {
       </div>
 
       {/* Scroll indicator */}
-      <div className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-40">
+      <div className="aa-hero-scroll-icon absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-40">
         <div
           className="aa-hero-rise flex flex-col items-center gap-2"
           style={{ "--aa-delay": "3550ms" } as CSSProperties}
