@@ -18,7 +18,7 @@ function easeOutBack(x: number): number {
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 }
 
-/* ── Letter config — ONE uniform signature red across the whole name ── */
+/* ── Letter config — ONE uniform signature gold across the whole name ── */
 const NAME: { ch: string }[] = [
   { ch: "A" },
   { ch: "L" },
@@ -35,7 +35,6 @@ const GAP_INDEX = 4; // word space before "ARJUN"
 /* ── Geometry ────────────────────────────────────────────────────────── */
 const WORD_GAP = 0.95;
 const LETTER_DEPTH = 0.85;
-const GROUND_Y = -2.05;
 const PARTICLE_COUNT = 70;
 
 /* Canvas bleed — the WebGL stage extends well past its layout box vertically
@@ -54,7 +53,6 @@ const bleedStyle: CSSProperties = {
 
 interface Rig {
   root: THREE.Group;
-  mirror: THREE.Group;
   faceMats: THREE.MeshPhysicalMaterial[];
   slot: number;
   baseTilt: number;
@@ -127,7 +125,7 @@ export default function ThreeName({
       // it centred, so tilted & dropping letters have real room instead of clipping.
       renderer.setSize(initW, initH, false);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.35;
+      renderer.toneMappingExposure = 1.55;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -138,19 +136,19 @@ export default function ThreeName({
       camera.position.set(0, 0.4, prefersReduced || revealRef.current ? REST_Z : 21.5);
       camera.lookAt(0, -0.05, 0);
 
-      /* ── Procedural environment (molten-ruby studio) — neutral white top
-             light keeps the red pure (no yellow cast), red side panels feed
-             crimson into the metal reflections ─────────────────────────── */
+      /* ── Procedural environment (old-gold studio) — a warm white top panel
+             is the softbox, two brass side panels feed amber into the metal
+             reflections, and the dark surround keeps the shadow side bronze ── */
       try {
         const pmrem = new THREE.PMREMGenerator(renderer);
         pmrem.compileEquirectangularShader();
         const es = new THREE.Scene();
-        es.background = new THREE.Color("#070203");
-        es.add(new THREE.AmbientLight("#e8291c", 0.16));
+        es.background = new THREE.Color("#080604");
+        es.add(new THREE.AmbientLight("#8a6728", 0.16));
 
         const topPanel = new THREE.Mesh(
           new THREE.PlaneGeometry(14, 9),
-          new THREE.MeshBasicMaterial({ color: "#fff1ee" }),
+          new THREE.MeshBasicMaterial({ color: "#fff8ec" }),
         );
         topPanel.position.set(0, 10, 0);
         topPanel.rotation.x = Math.PI / 2;
@@ -158,7 +156,7 @@ export default function ThreeName({
 
         const leftPanel = new THREE.Mesh(
           new THREE.PlaneGeometry(6, 5),
-          new THREE.MeshBasicMaterial({ color: "#ff3b2a" }),
+          new THREE.MeshBasicMaterial({ color: "#f5cd7c" }),
         );
         leftPanel.position.set(-10, 2, 4);
         leftPanel.rotation.y = Math.PI / 3;
@@ -166,7 +164,7 @@ export default function ThreeName({
 
         const rightPanel = new THREE.Mesh(
           new THREE.PlaneGeometry(6, 5),
-          new THREE.MeshBasicMaterial({ color: "#e8291c" }),
+          new THREE.MeshBasicMaterial({ color: "#e0ad4a" }),
         );
         rightPanel.position.set(10, 2, 4);
         rightPanel.rotation.y = -Math.PI / 3;
@@ -180,12 +178,12 @@ export default function ThreeName({
         });
       } catch { /* env not critical */ }
 
-      /* ── Lighting rig — cinematic crimson stage, neutral key ─────── */
-      scene.add(new THREE.AmbientLight("#f7e9e6", 0.26));
+      /* ── Lighting rig — warm studio, neutral key ─────────────────── */
+      scene.add(new THREE.AmbientLight("#f7f0e4", 0.34));
 
       // Key light — near-white with the faintest warm tint, from above-right.
-      // Neutral (not gold) so the red letterforms stay RED on camera.
-      const key = new THREE.DirectionalLight("#fff4f0", 2.35);
+      // Neutral (not gold) so the metal keeps its highlights white-hot.
+      const key = new THREE.DirectionalLight("#fff8ef", 2.35);
       key.position.set(5.5, 8.5, 7);
       key.castShadow = true;
       key.shadow.mapSize.set(1024, 1024);
@@ -198,12 +196,12 @@ export default function ThreeName({
       key.shadow.bias = -0.001;
       scene.add(key);
 
-      // Fill lights — matched crimson bounce from BOTH sides, so "ALLU"
-      // and "ARJUN" receive an identical red wash (no shadowed word)
-      const fill = new THREE.DirectionalLight("#c41508", 0.7);
+      // Fill lights — matched brass bounce from BOTH sides, so "ALLU"
+      // and "ARJUN" receive an identical amber wash (no shadowed word)
+      const fill = new THREE.DirectionalLight("#b07c1c", 0.7);
       fill.position.set(-7, 2.5, 5);
       scene.add(fill);
-      const fillRight = new THREE.DirectionalLight("#c41508", 0.7);
+      const fillRight = new THREE.DirectionalLight("#b07c1c", 0.7);
       fillRight.position.set(7, 2.5, 5);
       scene.add(fillRight);
 
@@ -213,37 +211,44 @@ export default function ThreeName({
       rim.position.set(0, 5, -9);
       scene.add(rim);
 
+      // Front softbox — a broad, low-intensity champagne wash straight down
+      // the camera axis. Without it the flat front faces only see the dark
+      // room behind the camera and collapse into one mustard tone.
+      const frontFill = new THREE.DirectionalLight("#ffe8bc", 1.25);
+      frontFill.position.set(0, 0.5, 10);
+      scene.add(frontFill);
+
       // Specular sweep — bright glint travelling across the name
-      const sweep = new THREE.PointLight("#fff5f2", 3.4, 15, 1.2);
+      const sweep = new THREE.PointLight("#fffaf0", 3.4, 15, 1.2);
       sweep.position.set(-12, 1.2, 5);
       scene.add(sweep);
 
-      // Crimson furnace glow smouldering behind the letters
-      const backGlow = new THREE.PointLight("#e8291c", 1.7, 20, 1.7);
+      // Furnace glow smouldering behind the letters
+      const backGlow = new THREE.PointLight("#c8912e", 1.7, 20, 1.7);
       backGlow.position.set(0, -0.5, -6);
       scene.add(backGlow);
 
-      // Focus pool — follows the "lens" letter, warm scarlet spotlight
-      const focusLight = new THREE.PointLight("#ff6a55", 2.5, 8, 1.6);
+      // Focus pool — follows the "lens" letter, warm gold spotlight
+      const focusLight = new THREE.PointLight("#ffd98a", 2.5, 8, 1.6);
       focusLight.position.set(0, 0.4, 4);
       scene.add(focusLight);
 
-      /* ── Materials — ONE signature scarlet shared by every letter.
+      /* ── Materials — ONE signature gold shared by every letter.
              Identical face, side and emissive on both words, plus a baseline
-             self-glow, so "ALLU" and "ARJUN" read as the SAME vivid red from
+             self-glow, so "ALLU" and "ARJUN" read as the SAME metal from
              every angle — no shadow tier ─────────────────────────────── */
-      const redFace = new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color("#e8291c"),
-        metalness: 0.9,
-        roughness: 0.14,
-        envMapIntensity: 2.6,
-        clearcoat: 0.85,
-        clearcoatRoughness: 0.06,
-        emissive: new THREE.Color("#e8291c"),
-        emissiveIntensity: 0.3,
+      const goldFace = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color("#e6b23e"),
+        metalness: 0.92,
+        roughness: 0.13,
+        envMapIntensity: 4.4,
+        clearcoat: 1,
+        clearcoatRoughness: 0.05,
+        emissive: new THREE.Color("#8f5f14"),
+        emissiveIntensity: 0.22,
       });
-      const redSide = new THREE.MeshStandardMaterial({
-        color: new THREE.Color("#8a0f07"),
+      const goldSide = new THREE.MeshStandardMaterial({
+        color: new THREE.Color("#6b4a0c"),
         metalness: 0.95,
         roughness: 0.3,
         envMapIntensity: 1.2,
@@ -264,15 +269,15 @@ export default function ThreeName({
       const rigs: Rig[] = [];
       const nameGroup = new THREE.Group();
       const disposables: (THREE.BufferGeometry | THREE.Material)[] = [
-        redFace, redSide,
+        goldFace, goldSide,
       ];
 
       NAME.forEach((entry, i) => {
         const root = new THREE.Group();
 
-        const faceMat = redFace.clone();
+        const faceMat = goldFace.clone();
         disposables.push(faceMat);
-        const sideMat = redSide;
+        const sideMat = goldSide;
 
         // Freestanding extruded massy letter — no slab behind it
         const { group: letter, width } = buildLetter(entry.ch, [faceMat, sideMat], LETTER_DEPTH);
@@ -284,7 +289,6 @@ export default function ThreeName({
 
         rigs.push({
           root,
-          mirror: null as unknown as THREE.Group,
           faceMats: [faceMat],
           slot: slotPos[i],
           baseTilt: (prand(i * 5 + 2) - 0.5) * 0.11,
@@ -299,46 +303,13 @@ export default function ThreeName({
       });
       scene.add(nameGroup);
 
-      /* ── Floor reflection (mirrored clones) ──────────────────────── */
-      const mirrorGroup = new THREE.Group();
-      rigs.forEach((rig) => {
-        const m = rig.root.clone(true);
-        m.traverse((obj) => {
-          if (obj instanceof THREE.Mesh) {
-            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-            obj.material = mats.map((mat) => {
-              const rm = mat.clone() as THREE.Material & { opacity: number };
-              rm.transparent = true;
-              rm.opacity = 0.12;
-              rm.depthWrite = false;
-              disposables.push(rm);
-              return rm;
-            });
-            obj.castShadow = false;
-            obj.receiveShadow = false;
-          }
-        });
-        rig.mirror = m;
-        mirrorGroup.add(m);
-      });
-      scene.add(mirrorGroup);
+      /* No floor mirror and no shadow catcher. The letters are a floating
+         title card: the old mirrored clones read as a dark smear under the
+         gold, and on a phone (which only ever sees the baked letters) they
+         did not exist at all. Dropping them also matches the handover and
+         removes nine extra meshes from every frame. */
 
-      /* ── Invisible ground — catches soft shadows only, so the page's
-             own cinematic background shows through (no black slab) ──── */
-      const groundGeo = new THREE.PlaneGeometry(50, 40);
-      const groundMat = new THREE.ShadowMaterial({
-        color: new THREE.Color("#000000"),
-        opacity: 0.38,
-        transparent: true,
-      });
-      disposables.push(groundGeo, groundMat);
-      const ground = new THREE.Mesh(groundGeo, groundMat);
-      ground.rotation.x = -Math.PI / 2;
-      ground.position.y = GROUND_Y;
-      ground.receiveShadow = true;
-      scene.add(ground);
-
-      /* ── Crimson spark + ash-glow particles ──────────────────────── */
+      /* ── Gold spark + ember particles ────────────────────────────── */
       const pGeo = new THREE.BufferGeometry();
       const pPositions = new Float32Array(PARTICLE_COUNT * 3);
       const pColors = new Float32Array(PARTICLE_COUNT * 3);
@@ -347,11 +318,11 @@ export default function ThreeName({
         pPositions[i * 3] = (prand(i * 7) - 0.5) * 22;
         pPositions[i * 3 + 1] = (prand(i * 7 + 1) - 0.5) * 8;
         pPositions[i * 3 + 2] = (prand(i * 7 + 2) - 0.5) * 10 - 2;
-        // two spark tiers: hot scarlet embers + deeper blood-red motes
+        // two spark tiers: hot gold sparks + deeper amber motes
         const isHot = prand(i * 7 + 3) > 0.62;
-        pColors[i * 3] = isHot ? 1.0 : 0.72;
-        pColors[i * 3 + 1] = isHot ? 0.32 : 0.09;
-        pColors[i * 3 + 2] = isHot ? 0.24 : 0.07;
+        pColors[i * 3] = isHot ? 1.0 : 0.78;
+        pColors[i * 3 + 1] = isHot ? 0.86 : 0.55;
+        pColors[i * 3 + 2] = isHot ? 0.52 : 0.18;
         pVels.push(
           (prand(i + 100) - 0.5) * 0.003,
           prand(i + 200) * 0.002 + 0.001,
@@ -383,7 +354,6 @@ export default function ThreeName({
         const boxHalfH = halfH / BLEED_Y;
         fit = Math.min(1.1, (boxHalfW * 2 * 0.78) / span, (boxHalfH * 2 * 0.62) / 3.0);
         nameGroup.scale.setScalar(fit);
-        mirrorGroup.scale.set(fit, fit, fit);
       };
       computeFit();
 
@@ -428,8 +398,6 @@ export default function ThreeName({
         groupRot.x += (-mouseRef.current.y * 0.09 - groupRot.x) * lerp;
         nameGroup.rotation.y = groupRot.y;
         nameGroup.rotation.x = groupRot.x;
-        mirrorGroup.rotation.y = groupRot.y;
-        mirrorGroup.rotation.x = -groupRot.x;
 
         // Specular sweep glint + impact furnace surge
         sweep.position.x = -12 + ((t * 2.8) % 28);
@@ -486,20 +454,14 @@ export default function ThreeName({
           }
 
           rig.root.visible = visible;
-          rig.mirror.visible = visible;
           rig.root.position.set(x, y, z);
           rig.root.rotation.set(rX, rY, rZ);
           rig.root.scale.setScalar(s);
 
-          // Uniform red core glow + impact flash + molten focus pool
+          // Uniform gold core glow + impact flash + molten focus pool
           rig.faceMats.forEach((m) => {
             m.emissiveIntensity = 0.3 + proximity * 0.35 + impactFlash;
           });
-
-          // Mirror clone
-          rig.mirror.position.set(x, (2 * GROUND_Y) / fit - y, z);
-          rig.mirror.rotation.set(-rX, rY, -rZ);
-          rig.mirror.scale.set(s, -s, s);
         });
 
         // Particle drift (time-normalized to 60fps equivalent)

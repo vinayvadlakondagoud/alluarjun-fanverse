@@ -301,34 +301,33 @@ export default function Hero() {
           />
         </div>
 
-        {/* Crimson atmosphere — dark maroon core melting into obsidian, so the
-            red letters sit in matching hot light instead of dead black. At half
-            strength: the old stops (0.30/0.38/0.58/0.88) were tuned for a bright
-            white-cyclorama portrait that had to be pushed down. This still is
-            already dark, and the full wash turned the face into a maroon field. */}
+        {/* Atmosphere — a charcoal-bronze core melting into obsidian, so the
+            gold name sits in warm dark air instead of dead black. Neutral enough
+            that it never tints the metal: the letters must read as the only
+            gilded object in the frame. */}
         <div
           className="absolute inset-0 opacity-50"
           style={{
             background:
-              "radial-gradient(ellipse 95% 75% at 50% 40%, rgba(43,13,10,0.30) 0%, rgba(28,8,6,0.38) 32%, rgba(16,5,4,0.58) 62%, rgba(6,4,5,0.88) 100%)",
+              "radial-gradient(ellipse 95% 75% at 50% 40%, rgba(34,31,27,0.28) 0%, rgba(23,21,18,0.34) 32%, rgba(13,12,11,0.55) 62%, rgba(6,5,5,0.88) 100%)",
           }}
         />
 
-        {/* smouldering light shafts — angled crimson beams falling across the stage */}
+        {/* smouldering light shafts — warm ochre beams falling across the stage */}
         <div
           className="absolute inset-0 opacity-60"
           style={{
             background:
-              "linear-gradient(115deg, transparent 22%, rgba(232,41,28,0.07) 34%, transparent 46%, rgba(232,41,28,0.05) 58%, transparent 70%), linear-gradient(245deg, transparent 30%, rgba(255,90,60,0.045) 46%, transparent 62%)",
+              "linear-gradient(115deg, transparent 22%, rgba(212,168,67,0.04) 34%, transparent 46%, rgba(212,168,67,0.03) 58%, transparent 70%), linear-gradient(245deg, transparent 30%, rgba(255,196,110,0.03) 46%, transparent 62%)",
           }}
         />
 
-        {/* spotlight cone from above onto the name — near-white, faint rose */}
+        {/* spotlight cone from above onto the name — champagne, never rose */}
         <div
           className="absolute inset-x-0 top-0 h-[75%] pointer-events-none"
           style={{
             background:
-              "radial-gradient(ellipse 42% 100% at 50% 0%, rgba(255,235,230,0.08) 0%, rgba(232,41,28,0.035) 55%, transparent 80%)",
+              "radial-gradient(ellipse 42% 100% at 50% 0%, rgba(255,246,232,0.06) 0%, rgba(212,168,67,0.02) 55%, transparent 80%)",
           }}
         />
 
@@ -345,28 +344,29 @@ export default function Hero() {
           }}
         />
 
-        {/* mouse-tracked colour washes — scarlet core, blood-red kick */}
+        {/* mouse-tracked colour washes — amber core, bronze kick */}
         <motion.div style={{ x: glowX, y: glowYm }} className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-[22%] left-1/2 -translate-x-1/2 w-[80vw] max-w-[1100px] h-[50vh] max-h-[560px] rounded-full bg-[#e8291c]/[0.13] blur-[120px]" />
-          <div className="absolute bottom-[12%] left-[10%] sm:left-[16%] w-[50vw] max-w-[420px] aspect-square rounded-full bg-[#8f0d06]/[0.14] blur-[150px]" />
-          <div className="absolute top-[8%] right-[6%] sm:right-[12%] w-[45vw] max-w-[360px] aspect-square rounded-full bg-[#ff6a55]/[0.08] blur-[140px]" />
+          <div className="absolute top-[22%] left-1/2 -translate-x-1/2 w-[80vw] max-w-[1100px] h-[50vh] max-h-[560px] rounded-full bg-[#c9971f]/[0.11] blur-[120px]" />
+          <div className="absolute bottom-[12%] left-[10%] sm:left-[16%] w-[50vw] max-w-[420px] aspect-square rounded-full bg-[#7a5410]/[0.12] blur-[150px]" />
+          <div className="absolute top-[8%] right-[6%] sm:right-[12%] w-[45vw] max-w-[360px] aspect-square rounded-full bg-[#ffcf7a]/[0.07] blur-[140px]" />
         </motion.div>
 
-        {/* 3D perspective floor grid receding under the letters */}
-        <div className="absolute inset-x-0 bottom-0 h-[46%] overflow-hidden [mask-image:linear-gradient(to_top,black_30%,transparent_95%)]">
+        {/* 3D perspective floor grid receding under the letters. The mask dies
+            out well before the container's top edge: a horizon that reaches the
+            edge draws a 1 px gold line straight across the name. */}
+        <div className="absolute inset-x-0 bottom-0 h-[46%] overflow-hidden [mask-image:linear-gradient(to_top,black_18%,rgba(0,0,0,0.55)_36%,transparent_68%)]">
           <motion.div
             className="absolute -inset-x-[40%] -bottom-[62%] top-0 origin-bottom"
             style={{
               rotateX: gridRotX,
               rotateZ: gridRotZ,
               backgroundImage:
-                "linear-gradient(rgba(232,41,28,0.13) 1px, transparent 1px), linear-gradient(90deg, rgba(232,41,28,0.13) 1px, transparent 1px)",
+                "linear-gradient(rgba(212,168,67,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(212,168,67,0.10) 1px, transparent 1px)",
               backgroundSize: "72px 72px",
-              transformStyle: "preserve-3d",
             }}
           />
           {/* horizon glow where grid meets darkness */}
-          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#e8291c]/[0.07] to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#d4a843]/[0.06] to-transparent" />
         </div>
 
         {/* giant ghost monogram watermark, barely-there depth layer */}
@@ -374,18 +374,18 @@ export default function Hero() {
           style={{ x: glowX }}
           className="absolute inset-0 flex items-center justify-center pointer-events-none"
         >
-          <span className="font-mass text-[46vw] leading-none text-transparent select-none [-webkit-text-stroke:1px_rgba(232,41,28,0.05)]">
+          <span className="font-mass text-[46vw] leading-none text-transparent select-none [-webkit-text-stroke:1px_rgba(212,168,67,0.05)]">
             AA
           </span>
         </motion.div>
       </div>
 
-      {/* Floating crimson spark particles */}
+      {/* Floating gold spark particles */}
       <div className="absolute inset-0 z-10 pointer-events-none overflow-hidden">
         {PARTICLES.map((p, i) => (
           <motion.div
             key={i}
-            className={`absolute rounded-full ${p.ember ? "bg-[#ff5a3c]/40" : "bg-[#e8291c]/30"}`}
+            className={`absolute rounded-full ${p.ember ? "bg-[#ffcf7a]/40" : "bg-[#d4a843]/28"}`}
             style={{
               width: p.size,
               height: p.size,
@@ -479,7 +479,7 @@ export default function Hero() {
                   nameReady ? "opacity-100" : "opacity-0"
                 }`}
               >
-                <ErrorBoundary label="ThreeName" fallback={<NameFallback />}>
+                <ErrorBoundary label="ThreeName" fallback={null}>
                   <ThreeName
                     reveal
                     onReady={() => {
