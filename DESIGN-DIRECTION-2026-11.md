@@ -80,10 +80,10 @@ edge showing. The still is upscaled and encoded twice:
 | `hero-portrait-desktop.webp` | 1240 × 2204 | 40 KB | `≥ 768 px` |
 
 Both come from a Lanczos resize plus `sharpen({ sigma: 0.6, m1: 0.6, m2: 1.2 })`
-and WebP q78 (effort 6). Together they are 52 KB lighter than the previous key
-art, because the source is smooth and most of the frame is black. It remains the
-LCP element, so it is eager, `fetchPriority="high"`, and never hidden behind a
-fade.
+and WebP q78 (effort 6). Together they are 146 KB lighter than the previous key
+art (210 KB across the two old encodes), because the source is smooth and most of
+the frame is black. It remains the LCP element, so it is eager,
+`fetchPriority="high"`, and never hidden behind a fade.
 
 The 736 px source sets a hard ceiling: the desktop encode is a 1.7 × upscale. At
 the column's ~500 px render it is honest, but it is not a native 2 × file. A
