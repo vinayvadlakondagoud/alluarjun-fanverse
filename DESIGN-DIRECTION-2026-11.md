@@ -272,11 +272,12 @@ Measured on `#050508`:
 | **70 %** | **4.83:1** | **minimum for text** |
 | 80 % | 6.07:1 | labels |
 
-Every `text-gold/35–65` in `src/` was raised to `text-gold/75–80`; the worst
-offenders (a 6 px award caption, 8 px ledger years) also went up a size. Ivory
-`/40` and `/45` fail the same test and were raised to `/55–70` wherever they
-carried words rather than decoration. Crimson text was removed rather than
-brightened, per §4.1.
+Every `text-gold/35–65` that set words was raised to `text-gold/75–80`; the
+dimmer tiers that remain are strokes, numerals and particles, never a label.
+The worst offenders (a 6 px award caption, 8 px ledger years) also went up a
+size. Ivory `/40` and `/45` fail the same test and were raised to `/55–70`
+wherever they carried words rather than decoration. Crimson text was removed
+rather than brightened, per §4.1.
 
 ### 4.3 Provenance
 

@@ -119,7 +119,7 @@ export default function Footer() {
                 figures are rounded worldwide theatrical gross, restated in 2026 rupees
                 from studio and trade reports.
               </p>
-              <p className="aa-source md:text-right">
+              <p className="aa-source">
                 Stills and posters © their respective studios and photographers;
                 film titles and marks © their owners. Shown for commentary under fair use.
               </p>
