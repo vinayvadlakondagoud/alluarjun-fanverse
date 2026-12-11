@@ -109,7 +109,7 @@ export default function HeroPreviewClient() {
 
       {/* ── the receipt ────────────────────────────────────────────────── */}
       <div className="absolute inset-x-0 bottom-0 z-20 border-t border-white/5 bg-obsidian/70 backdrop-blur-sm">
-        <dl className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-3 font-mono text-[9px] uppercase tracking-[0.16em] text-smoke/60">
+        <dl className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-3 font-mono text-[9px] uppercase tracking-[0.16em] text-smoke/80">
           {HERO_LAYERS.map((layer) => (
             <div key={layer.name} className="flex items-baseline gap-2">
               <dt>{layer.name}</dt>

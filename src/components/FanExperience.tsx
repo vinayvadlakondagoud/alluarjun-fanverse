@@ -33,7 +33,7 @@ const features = [
   {
     icon: Music,
     title: "Soundtracks",
-    description: "Relive the magic of DSP, Thaman S, and Keeravani's greatest compositions across 22 years of cinema.",
+    description: "Relive the magic of DSP, Thaman S, and Keeravani's greatest compositions across two decades of cinema.",
     href: "/soundtrack",
     gradient: "from-emerald-500/10 via-teal-900/10 to-transparent",
     iconColor: "text-emerald-400",

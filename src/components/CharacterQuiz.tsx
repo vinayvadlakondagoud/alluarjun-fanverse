@@ -147,7 +147,7 @@ const characters: Record<CharacterId, Character> = {
     gradient: "linear-gradient(135deg, #dc143c, #e8291c, #8b0000)",
     bgColor: "from-crimson/10 via-ember/5 to-transparent",
     borderColor: "border-crimson/30",
-    textColor: "text-crimson",
+    textColor: "text-ember",
   },
   bantu: {
     id: "bantu",

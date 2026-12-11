@@ -69,7 +69,7 @@ function GalleryCard({
             {image.category}
           </span>
           <h2 className="font-mass text-lg text-ivory">{image.title}</h2>
-          <p className="font-mono text-xs text-smoke">{image.caption} — {image.year}</p>
+          <p className="font-mono text-xs text-ivory/75">{image.caption} — {image.year}</p>
         </div>
 
         <div className="absolute top-3 right-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
@@ -133,7 +133,7 @@ export default function GalleryPage() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="mb-8 inline-flex items-center gap-2 font-mono text-sm text-smoke transition-colors hover:text-gold"
+          className="mb-8 inline-flex items-center gap-2 font-mono text-sm text-ivory/70 transition-colors hover:text-gold"
         >
           <ChevronLeft className="h-4 w-4" />
           Back to Home
@@ -149,7 +149,7 @@ export default function GalleryPage() {
           <h1 className="font-mass text-6xl tracking-tight text-ivory sm:text-8xl">
             GALLERY
           </h1>
-          <p className="mt-4 font-mono text-sm uppercase tracking-[0.3em] text-smoke">
+          <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.3em] text-ivory/70">
             The Icon Star — A Visual Journey
           </p>
         </motion.div>
@@ -168,7 +168,7 @@ export default function GalleryPage() {
               className={`rounded-full px-5 py-2 font-mono text-xs uppercase tracking-widest transition-all duration-300 border ${
                 activeCategory === cat
                   ? "bg-gold text-obsidian border-gold"
-                  : "border-smoke/30 text-smoke hover:border-gold/50 hover:text-gold"
+                  : "border-ivory/20 text-ivory/70 hover:border-gold/50 hover:text-gold"
               }`}
             >
               {cat}
@@ -198,6 +198,10 @@ export default function GalleryPage() {
             ))}
           </AnimatePresence>
         </div>
+        <p className="aa-source mt-10 max-w-[62ch] mx-auto text-center">
+          Stills remain the property of the respective studios and photographers
+          and are shown here for commentary. Captions are editorial, not official.
+        </p>
         </ScrollReveal>
       </div>
 
@@ -255,7 +259,7 @@ export default function GalleryPage() {
                   {selectedImage.category}
                 </span>
                 <h2 className="font-mass text-2xl text-ivory">{selectedImage.title}</h2>
-                <p className="mt-1 font-mono text-sm text-smoke">
+                <p className="mt-1 font-mono text-sm text-ivory/70">
                   {selectedImage.caption} — {selectedImage.year}
                 </p>
               </div>

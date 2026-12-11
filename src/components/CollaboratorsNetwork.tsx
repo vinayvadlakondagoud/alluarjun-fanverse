@@ -104,12 +104,12 @@ const collaborators: Collaborator[] = [
 const deptAccent: Record<Dept, { text: string; border: string; bg: string; bar: string }> = {
   Director: { text: "text-gold", border: "border-gold/40", bg: "bg-gold/10", bar: "from-gold/60" },
   Music: { text: "text-emerald-accent", border: "border-emerald-accent/40", bg: "bg-emerald-accent/10", bar: "from-emerald-accent/60" },
-  Actress: { text: "text-crimson", border: "border-crimson/40", bg: "bg-crimson/10", bar: "from-crimson/60" },
+  Actress: { text: "text-ember", border: "border-crimson/40", bg: "bg-crimson/10", bar: "from-crimson/60" },
   Actor: { text: "text-ember", border: "border-ember/40", bg: "bg-ember/10", bar: "from-ember/60" },
   Producer: { text: "text-gold-light", border: "border-gold-light/40", bg: "bg-gold-light/10", bar: "from-gold-light/60" },
   Camera: { text: "text-ivory/80", border: "border-ivory/30", bg: "bg-ivory/5", bar: "from-ivory/40" },
   Action: { text: "text-ember", border: "border-ember/40", bg: "bg-ember/10", bar: "from-ember/60" },
-  Dance: { text: "text-crimson", border: "border-crimson/40", bg: "bg-crimson/10", bar: "from-crimson/60" },
+  Dance: { text: "text-ember", border: "border-crimson/40", bg: "bg-crimson/10", bar: "from-crimson/60" },
   Editor: { text: "text-ivory/80", border: "border-ivory/30", bg: "bg-ivory/5", bar: "from-ivory/40" },
 };
 
@@ -125,7 +125,7 @@ interface Group {
 const groups: Group[] = [
   { title: "The Directors", sub: "Visionaries behind the camera", icon: <Clapperboard size={14} className="text-gold/75" />, depts: ["Director"] },
   { title: "The Composers", sub: "Architects of the chartbusters", icon: <Music2 size={14} className="text-emerald-accent/50" />, depts: ["Music"] },
-  { title: "The Co-Stars", sub: "Leading ladies & scene partners", icon: <Users size={14} className="text-crimson/50" />, depts: ["Actress", "Actor"] },
+  { title: "The Co-Stars", sub: "Leading ladies & scene partners", icon: <Users size={14} className="text-crimson/80" />, depts: ["Actress", "Actor"] },
   { title: "The Studios", sub: "Banners that backed the vision", icon: <Building2 size={14} className="text-gold-light/50" />, depts: ["Producer"] },
   { title: "The Craft", sub: "Camera · Action · Dance · Edit", icon: <Camera size={14} className="text-ivory/40" />, depts: ["Camera", "Action", "Dance", "Editor"] },
 ];

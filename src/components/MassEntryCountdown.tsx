@@ -625,7 +625,7 @@ export default function MassEntryCountdown() {
                   Inspect in 3D
                   <span aria-hidden className="text-[12px] leading-none">↗</span>
                 </span>
-                <p className="font-mono text-[8px] tracking-[0.14em] uppercase text-smoke/65">
+                <p className="font-mono text-[8px] tracking-[0.14em] uppercase text-smoke/80">
                   <a
                     href="https://sketchfab.com/3d-models/godzilla-ca862e19cad04f95af49263405ee04dd"
                     target="_blank"
@@ -801,7 +801,7 @@ export default function MassEntryCountdown() {
                 </div>
               )}
             </div>
-            <p className="mt-4 hidden justify-end text-center font-mono text-[9px] tracking-[0.18em] uppercase text-smoke/55 lg:flex">
+            <p className="mt-4 hidden justify-end text-center font-mono text-[9px] tracking-[0.18em] uppercase text-smoke/80 lg:flex">
               3D model ·{" "}
               <a
                 href="https://sketchfab.com/3d-models/godzilla-ca862e19cad04f95af49263405ee04dd"
@@ -839,7 +839,7 @@ export default function MassEntryCountdown() {
               <p className="mt-1.5 font-mass text-lg leading-none uppercase tracking-wide text-ivory/90">
                 Godzilla <span className="text-ivory/45">(2014)</span>
               </p>
-              <p className="mt-2 font-mono text-[8px] tracking-[0.16em] uppercase text-smoke/60">
+              <p className="mt-2 font-mono text-[8px] tracking-[0.16em] uppercase text-smoke/80">
                 <a
                   href="https://sketchfab.com/3d-models/godzilla-ca862e19cad04f95af49263405ee04dd"
                   target="_blank"

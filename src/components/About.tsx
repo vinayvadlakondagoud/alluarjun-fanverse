@@ -14,11 +14,12 @@ import Image from "next/image";
 import { Trophy } from "lucide-react";
 import EditorialHeader from "./EditorialHeader";
 import SignatureAA from "./SignatureAA";
+import { FILM_COUNT } from "@/lib/site";
 
 /* ════════════════════════ DATA ════════════════════════ */
 
 const stats = [
-  { value: 22, suffix: "", label: "Feature Films", sub: "2003 — present" },
+  { value: FILM_COUNT, suffix: "", label: "Feature Films", sub: "2003 - present" },
   { value: 50, suffix: "+", label: "Awards Won", sub: "incl. National Award" },
   { value: 28, suffix: "M+", label: "Followers", sub: "Instagram" },
   { value: 20, suffix: "+", label: "Years of Reign", sub: "and counting" },

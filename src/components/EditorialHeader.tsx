@@ -46,7 +46,7 @@ export default function EditorialHeader({
   width = "7xl",
   className,
 }: EditorialHeaderProps) {
-  const accent = tone === "crimson" ? "text-ember/90" : "text-gold/85";
+  const accent = tone === "crimson" ? "text-ember" : "text-gold/85";
   const rule = tone === "crimson" ? "bg-ember/40" : "bg-gold/35";
 
   return (
