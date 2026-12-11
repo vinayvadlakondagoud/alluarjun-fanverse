@@ -981,6 +981,20 @@ section {
   }
 }
 
+/* A short desktop window is the one place the wordmark used to swallow the
+   portrait: at 800 × 563 the centred stack put the letters straight across the
+   mouth. Cap the stage — the baked wordmark and the WebGL name both derive
+   their size from it — and drop the stack a little further so the name lands
+   on the chest, under the beard, while the face stays clear. Scoped to desktop
+   widths: a phone is already width-bound, and its proportion is tuned
+   separately above. */
+@media (min-width: 768px) and (max-height: 700px) {
+  .aa-hero-stack {
+    --aa-stage-h: clamp(130px, 26vh, 190px);
+    translate: 0 calc(var(--aa-stage-h) * 0.72);
+  }
+}
+
 .aa-hero-stage {
   height: var(--aa-stage-h);
 }

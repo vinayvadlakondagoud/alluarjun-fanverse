@@ -16,6 +16,8 @@ import {
   type CSSProperties,
 } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import KineticText from "./KineticText";
 import SignatureAA from "./SignatureAA";
 import TitleCycler from "./TitleCycler";
@@ -96,13 +98,15 @@ function NameFallback({ fading = false }: { fading?: boolean }) {
   );
 }
 
-// Deterministic particle data (no Math.random at render time)
+// Deterministic particle data (no Math.random at render time).
+// Drift is slow enough to read as dust in a projector beam: the old 6–14 s
+// loop made a dozen motes rise through the title while the name was landing.
 const PARTICLES = Array.from({ length: 22 }).map((_, i) => ({
   size: 2 + (i % 4) * 0.8,
   left: ((i * 17 + 5) % 100),
   top: ((i * 23 + 12) % 100),
-  drift: 40 + (i % 5) * 20,
-  duration: 6 + (i % 4) * 2,
+  drift: 34 + (i % 5) * 16,
+  duration: 10 + (i % 4) * 3.5,
   delay: (i % 6) * 0.7,
   ember: i % 5 === 0,
 }));
@@ -338,12 +342,15 @@ export default function Hero() {
             sits at 33 % of the viewport at every size, so one height-relative
             ellipse lands on the cheekbones on a phone and a desktop alike. It
             is barely there on the skin, but it lifts the portrait out of the
-            matte and gives the shoulders a warm rim. */}
+            matte and gives the shoulders a warm rim. Raised 15 % in the hero
+            pass: on the short desktop composition the smaller stage leaves more
+            black around the face, and the lift also gives the portrait a little
+            more presence on a phone. */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "radial-gradient(ellipse 34vh 26vh at 50% 33%, rgba(255,214,175,0.11) 0%, rgba(255,170,120,0.04) 45%, transparent 72%)",
+              "radial-gradient(ellipse 34vh 26vh at 50% 33%, rgba(255,214,175,0.126) 0%, rgba(255,170,120,0.046) 45%, transparent 72%)",
           }}
         />
 
@@ -372,15 +379,10 @@ export default function Hero() {
           <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#d4a843]/[0.06] to-transparent" />
         </div>
 
-        {/* giant ghost monogram watermark, barely-there depth layer */}
-        <motion.div
-          style={{ x: glowX }}
-          className="absolute inset-0 flex items-center justify-center pointer-events-none"
-        >
-          <span className="font-mass text-[46vw] leading-none text-transparent select-none [-webkit-text-stroke:1px_rgba(212,168,67,0.05)]">
-            AA
-          </span>
-        </motion.div>
+        {/* The giant "AA" monogram that used to sit behind the letters is gone:
+            the navbar already carries the monogram, the wordmark is the
+            identity, and behind the name it was the third watermark competing
+            with the birth-year numeral and the particles. */}
       </div>
 
       {/* Floating gold spark particles */}
@@ -499,14 +501,15 @@ export default function Hero() {
                 present. Where three.js is already running it is the extruded
                 molten-gold ink; everywhere else (phones, tablets, no-WebGL) it
                 is the SVG autograph, so the signature never disappears and a
-                phone never grows a second WebGL context for it. On a phone it
-                sits just under the wordmark's right shoulder, which is the only
-                place with room between the name and the title rail. */}
+                phone never grows a second WebGL context for it. It signs the
+                last letter rather than the whole word: the box sits at the
+                wordmark's lower-right corner, at roughly three-quarters of its
+                old size, and only the final N is under the nib. */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: showWebGL ? 3.6 : 3.1, duration: 0.5 }}
-              className="absolute bottom-0 right-[4%] sm:-bottom-2 sm:right-[5%] md:-bottom-12 md:right-[9%] lg:-bottom-14 lg:right-[12%] w-[104px] h-[66px] sm:w-[150px] sm:h-[95px] md:w-[260px] md:h-[145px] lg:w-[310px] lg:h-[170px] pointer-events-none [filter:drop-shadow(0_8px_16px_rgba(0,0,0,0.5))]"
+              className="absolute -bottom-2 right-[2%] sm:-bottom-2 sm:right-[2%] md:-bottom-3 md:right-[2%] lg:-bottom-4 lg:right-[3%] w-[78px] h-[50px] sm:w-[112px] sm:h-[72px] md:w-[190px] md:h-[106px] lg:w-[225px] lg:h-[126px] pointer-events-none [filter:drop-shadow(0_8px_16px_rgba(0,0,0,0.5))]"
               style={{ transform: "rotate(-6deg)" }}
             >
               {showWebGL ? (
@@ -544,14 +547,33 @@ export default function Hero() {
             )}
           </div>
 
-          {/* Scroll hint */}
+          {/* One way in. The hero used to end on "scroll to explore" — a cue
+              with no destination — while every clickable route lived below the
+              fold. These two are the only actions in the first five seconds:
+              the filmography is the primary door, the story is the quiet one.
+              The bottom mouse glyph still carries the scroll cue on tall
+              screens; on a short window the pair is enough. */}
           <div
-            className="aa-hero-rise mt-8"
-            style={{ "--aa-delay": "3500ms" } as CSSProperties}
+            className="aa-hero-rise mt-6 md:mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 md:gap-x-7"
+            style={{ "--aa-delay": "3620ms" } as CSSProperties}
           >
-            <p className="font-mono text-[10px] tracking-[0.4em] text-smoke/75 uppercase mb-3">
-              Scroll to explore
-            </p>
+            <Link
+              href="/filmography"
+              className="group inline-flex items-center gap-2 border-b border-gold/30 pb-1.5 font-mono text-[10px] tracking-[0.22em] uppercase text-gold/85 transition-colors duration-300 hover:border-gold/60 hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold/60"
+            >
+              Explore the filmography
+              <ArrowUpRight
+                size={12}
+                aria-hidden
+                className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </Link>
+            <Link
+              href="/about"
+              className="inline-flex items-center border-b border-ivory/15 pb-1.5 font-mono text-[10px] tracking-[0.22em] uppercase text-ivory/55 transition-colors duration-300 hover:border-ivory/35 hover:text-ivory/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold/60"
+            >
+              The story
+            </Link>
           </div>
         </div>
       </motion.div>

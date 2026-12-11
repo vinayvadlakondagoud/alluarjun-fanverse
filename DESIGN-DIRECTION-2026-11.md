@@ -181,6 +181,25 @@ and each letter's `left` / `width` percentages. If the camera or the lights move
 the live name and the baked one part company at the handover — re-bake in the
 same commit.
 
+### 2.4 The first five seconds
+
+The title sequence is the one screen a first-time visitor sees before deciding
+whether the site is worth a scroll. Five decisions were revisited after the
+homepage pass:
+
+| Problem | Decision |
+| --- | --- |
+| At 800 × 563 the centred stack put the wordmark across the mouth — the portrait was lit, but the face was hidden | On short desktop windows (`min-width: 768px` and `max-height: 700px`) the stage is capped to `clamp(130px, 26vh, 190px)` and the stack drops `0.72 ×` the stage. Both the baked letters and the WebGL name derive their size from that token, so the cap is one rule for both renderers. At 800 × 563 the name lands on the chest, under the beard; at 1440 × 900 nothing changes |
+| The signature read as a scribble across `ARJUN` | Sized to ~73 % of its old box and anchored at the wordmark's lower-right corner (`right: 2–3 %`). Only the last N is under the nib; the autograph hangs past the name, which is how a signature behaves |
+| No clickable destination above the fold — only "scroll to explore" | The stack now ends on two text links: **Explore the filmography** (gold, underlined) and **The story** (quiet). One primary door, one aside. The mouse glyph still carries the scroll cue on tall screens; on a short window the pair is enough |
+| Three overlays behind the name | The giant `AA` monogram is gone. The navbar already carries the monogram; the birth-year numeral and the particles make the depth without it |
+| Particles rose through the landing letters | Loop slowed from 6–14 s to 10–20.5 s with a shorter drift, so they read as dust in the projector beam rather than as activity |
+| The face was too dark on short windows | Key light raised 15 % (`0.11 → 0.126`, inner stop `0.04 → 0.046`); the warm rim on the shoulders stays |
+
+The hero remains the only centred chapter. The rule from §1 still holds: one
+container, one rhythm — but the hero is a title card, and a title card is
+allowed to be loud.
+
 ---
 
 ## 3. Typography
