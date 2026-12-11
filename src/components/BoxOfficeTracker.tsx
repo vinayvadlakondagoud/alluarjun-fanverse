@@ -162,6 +162,7 @@ export default function BoxOfficeTracker() {
 
                   <span className="font-mono text-[11px] md:text-xs text-gold/90 tabular-nums">
                     ₹{ww.toLocaleString("en-IN")}
+                    <span className="text-[9px] text-gold/45 ml-1">Cr</span>
                   </span>
                 </div>
               );
