@@ -178,7 +178,7 @@ function FeaturedVideo({ video, isInView }: { video: Video; isInView: boolean })
               <div key={i} className="w-2 h-2 border border-gold/15" />
             ))}
           </div>
-          <span className="font-mono text-[8px] tracking-[0.3em] text-gold/40 uppercase ml-auto">
+          <span className="font-mono text-[8px] tracking-[0.3em] text-gold/75 uppercase ml-auto">
             Featured
           </span>
         </div>
@@ -257,9 +257,9 @@ function FeaturedVideo({ video, isInView }: { video: Video; isInView: boolean })
             <YoutubeIcon size={14} />
             <span className="font-mono text-[9px] tracking-[0.2em] text-smoke/85 uppercase">YouTube</span>
             <span className="w-px h-3 bg-smoke/10" />
-            <span className="font-mono text-[9px] tracking-[0.15em] text-gold/50">{video.year}</span>
+            <span className="font-mono text-[9px] tracking-[0.15em] text-gold/75">{video.year}</span>
             <span className="w-px h-3 bg-smoke/10" />
-            <span className="font-mono text-[9px] tracking-[0.15em] text-gold/50">{video.badge}</span>
+            <span className="font-mono text-[9px] tracking-[0.15em] text-gold/75">{video.badge}</span>
           </div>
           <h3 className="font-heading text-xl md:text-2xl tracking-wide uppercase text-ivory leading-tight">
             {video.title}
@@ -426,7 +426,7 @@ export default function SocialFeed() {
           transition={{ duration: 0.8 }}
           className="text-center mb-14"
         >
-          <span className="font-mono text-[10px] tracking-[0.5em] text-gold/50 uppercase block mb-4">
+          <span className="font-mono text-[10px] tracking-[0.5em] text-gold/75 uppercase block mb-4">
             Watch
           </span>
           <h1 className="font-mass text-5xl md:text-7xl lg:text-8xl tracking-wide uppercase text-ivory text-embossed">

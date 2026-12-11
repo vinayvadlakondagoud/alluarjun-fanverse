@@ -120,7 +120,7 @@ export default function InterviewQuotes() {
           transition={{ duration: 0.7 }}
           className="text-center mb-12"
         >
-          <span className="font-mono text-[10px] tracking-[0.5em] text-gold/50 uppercase block mb-4">
+          <span className="font-mono text-[10px] tracking-[0.5em] text-gold/75 uppercase block mb-4">
             In His Own Words
           </span>
           <h1 className="font-mass text-4xl md:text-6xl tracking-wide uppercase text-ivory text-embossed">
@@ -172,7 +172,7 @@ export default function InterviewQuotes() {
                   key={`source-${current}`}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="font-mono text-[10px] tracking-[0.2em] text-gold/60 uppercase"
+                  className="font-mono text-[10px] tracking-[0.2em] text-gold/80 uppercase"
                 >
                   {q.source}
                 </motion.p>

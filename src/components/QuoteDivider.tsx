@@ -57,7 +57,7 @@ export default function QuoteDivider({ quote, author }: QuoteDividerProps) {
           </div>
 
           {author && (
-            <p className="mt-6 font-mono text-xs tracking-[0.3em] text-gold/40 uppercase">
+            <p className="mt-6 font-mono text-xs tracking-[0.3em] text-gold/75 uppercase">
               — {author}
             </p>
           )}

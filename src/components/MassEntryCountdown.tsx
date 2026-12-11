@@ -351,13 +351,13 @@ function CountdownRing({ days }: { days: number; hours: number; minutes: number;
       {/* Center content */}
       <div aria-live="polite" aria-atomic="true" className="absolute inset-0 flex flex-col items-center justify-center">
         <div className="text-center">
-          <span className="block font-mono text-[7px] tracking-[0.45em] text-gold/35 uppercase mb-1.5">
+          <span className="block font-mono text-[7px] tracking-[0.45em] text-gold/75 uppercase mb-1.5">
             T&#8202;&minus;&#8202;Minus
           </span>
           <span className="font-mass text-4xl md:text-[52px] text-gradient-gold glow-gold-text leading-none tracking-tight">
             {days}
           </span>
-          <span className="block font-mono text-[8px] tracking-[0.45em] text-gold/35 uppercase mt-1.5">
+          <span className="block font-mono text-[8px] tracking-[0.45em] text-gold/75 uppercase mt-1.5">
             Days
           </span>
         </div>
@@ -554,32 +554,31 @@ export default function MassEntryCountdown() {
             transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
             className="h-px max-w-[160px] mx-auto mb-6 bg-gradient-to-r from-transparent via-gold/30 to-transparent"
           />
-          <span className="font-mono text-[9px] tracking-[0.55em] text-gold/40 uppercase inline-flex items-center gap-4 mb-5">
-            <span className="w-6 h-px bg-gold/20" />
+          <span className="font-mono text-[10px] tracking-[0.5em] text-gold/80 uppercase inline-flex items-center gap-4 mb-5">
+            <span className="w-6 h-px bg-gold/30" />
             Next Mass Entry
-            <span className="w-6 h-px bg-gold/20" />
+            <span className="w-6 h-px bg-gold/30" />
           </span>
           <h2 className="font-mass text-[clamp(1.75rem,8vw,2.75rem)] sm:text-5xl md:text-7xl lg:text-8xl tracking-wide uppercase text-ivory leading-none text-balance">
             COUNTDOWN{" "}
             <span
-              className="text-gradient-fire glow-ember-text transition-all duration-700"
+              className="text-gold glow-gold-text transition-all duration-700"
               style={{
-                filter: isHovered ? "drop-shadow(0 0 24px rgba(255,90,60,0.6)) drop-shadow(0 0 60px rgba(255,60,30,0.3))" : "none",
-                WebkitTextStroke: isHovered ? "1px rgba(255,90,60,0.3)" : "0px transparent",
+                filter: isHovered ? "drop-shadow(0 0 24px rgba(212,168,67,0.45)) drop-shadow(0 0 60px rgba(212,168,67,0.22))" : "none",
               }}
             >
               ZONE
             </span>
           </h2>
-          <p className="mx-auto mt-4 max-w-[24rem] font-mono text-[9px] tracking-[0.24em] leading-relaxed text-smoke/85 uppercase sm:max-w-none">
-            The next mass entry is loading — stay ready
+          <p className="mx-auto mt-4 max-w-[48ch] font-body text-[15px] leading-relaxed text-ivory/70">
+            The next mass entry is loading. Stay ready.
           </p>
           <motion.p
-            className="mt-3 hidden font-mono text-[7px] tracking-[0.45em] uppercase text-[#ff9a44]/50 lg:block"
-            animate={{ opacity: [0.3, 0.8, 0.3] }}
+            className="mt-3 hidden font-mono text-[9px] tracking-[0.35em] uppercase text-gold/70 lg:block"
+            animate={{ opacity: [0.45, 0.85, 0.45] }}
             transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
           >
-            · hover to awaken the beast ·
+            Hover to awaken the beast
           </motion.p>
         </motion.div>
 
@@ -671,7 +670,7 @@ export default function MassEntryCountdown() {
                     animate={{ opacity: [0.3, 1, 0.3] }}
                     transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
                   />
-                  <span className="font-mono text-[10px] tracking-[0.45em] text-gold/45 uppercase">Launch Console</span>
+                  <span className="font-mono text-[10px] tracking-[0.45em] text-gold/75 uppercase">Launch Console</span>
                   <span className="hidden sm:inline font-mono text-[7px] tracking-[0.4em] text-smoke/15 uppercase ml-1">v2.0</span>
                 </div>
                 <div className="flex gap-2">

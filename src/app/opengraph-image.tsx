@@ -1,13 +1,20 @@
 import { ImageResponse } from "next/og";
 import { FILM_COUNT, AWARD_COUNT } from "@/lib/site";
+import { LAST_UPDATED_LABEL } from "@/data/boxOffice";
 
-export const alt = "Allu Arjun — The Icon Star | Fan Tribute";
+export const alt = "Allu Arjun — The Icon Star | Fan Archive";
 export const size = {
   width: 1200,
   height: 630,
 };
 export const contentType = "image/png";
 
+/**
+ * The share card follows the site's palette rule: a near-black ground, gold
+ * for the archive (wordmark, rules, counts), ivory for the reading line, and
+ * no fire gradient. It also carries a date, because a shared link is often a
+ * reader's first and only view of the archive.
+ */
 export default async function OpengraphImage() {
   return new ImageResponse(
     (
@@ -20,7 +27,7 @@ export default async function OpengraphImage() {
           alignItems: "center",
           justifyContent: "center",
           background:
-            "radial-gradient(ellipse 95% 75% at 50% 40%, #2a1f10 0%, #1c1409 32%, #100b08 62%, #060507 100%)",
+            "radial-gradient(ellipse 85% 70% at 50% 36%, #241a09 0%, #150f07 40%, #0a090c 72%, #050508 100%)",
           position: "relative",
         }}
       >
@@ -28,34 +35,34 @@ export default async function OpengraphImage() {
         <div
           style={{
             position: "absolute",
-            top: 40,
-            left: 200,
-            right: 200,
+            top: 48,
+            left: 160,
+            right: 160,
             height: 1,
             background:
-              "linear-gradient(90deg, transparent, rgba(212,168,67,0.6), transparent)",
+              "linear-gradient(90deg, transparent, rgba(212,168,67,0.65), transparent)",
           }}
         />
 
         <div
           style={{
-            fontSize: 24,
-            letterSpacing: 14,
-            color: "rgba(212,168,67,0.7)",
+            fontSize: 22,
+            letterSpacing: 12,
+            color: "rgba(212,168,67,0.9)",
             textTransform: "uppercase",
-            marginBottom: 28,
+            marginBottom: 30,
           }}
         >
-          A Fan Tribute To
+          A Fan Archive · Est. 2003
         </div>
 
         <div
           style={{
-            fontSize: 130,
+            fontSize: 132,
             fontWeight: 800,
-            letterSpacing: 6,
-            color: "#f5efe0",
-            textShadow: "0 0 60px rgba(212,168,67,0.45)",
+            letterSpacing: 4,
+            color: "#e8c874",
+            textShadow: "0 0 70px rgba(212,168,67,0.32)",
             display: "flex",
           }}
         >
@@ -64,45 +71,74 @@ export default async function OpengraphImage() {
 
         <div
           style={{
-            marginTop: 24,
-            fontSize: 34,
-            fontStyle: "italic",
-            color: "#d4a843",
+            marginTop: 22,
             display: "flex",
+            alignItems: "center",
+            gap: 20,
           }}
         >
-          The Icon Star
+          <div style={{ width: 64, height: 1, background: "rgba(212,168,67,0.5)" }} />
+          <div
+            style={{
+              fontSize: 31,
+              fontStyle: "italic",
+              color: "#f5f0e8",
+              display: "flex",
+            }}
+          >
+            The Icon Star
+          </div>
+          <div style={{ width: 64, height: 1, background: "rgba(212,168,67,0.5)" }} />
         </div>
 
         <div
           style={{
-            marginTop: 44,
+            marginTop: 42,
             display: "flex",
             alignItems: "center",
-            gap: 32,
+            gap: 30,
             fontSize: 20,
-            letterSpacing: 4,
-            color: "rgba(245,239,224,0.55)",
+            letterSpacing: 3,
+            color: "rgba(245,240,232,0.72)",
             textTransform: "uppercase",
           }}
         >
           <span>{FILM_COUNT} Films</span>
-          <div style={{ width: 1, height: 16, background: "rgba(212,168,67,0.35)" }} />
+          <div style={{ width: 1, height: 16, background: "rgba(212,168,67,0.4)" }} />
           <span>{AWARD_COUNT} Awards</span>
-          <div style={{ width: 1, height: 16, background: "rgba(212,168,67,0.35)" }} />
-          <span>National Award Winner</span>
+          <div style={{ width: 1, height: 16, background: "rgba(212,168,67,0.4)" }} />
+          <span>1 National Award</span>
         </div>
 
-        {/* bottom hairline */}
+        {/* bottom provenance rule + line */}
         <div
           style={{
             position: "absolute",
-            bottom: 40,
-            left: 200,
-            right: 200,
+            bottom: 46,
+            left: 160,
+            right: 160,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            fontSize: 17,
+            letterSpacing: 2,
+            color: "rgba(245,240,232,0.55)",
+            textTransform: "uppercase",
+          }}
+        >
+          <span>alluarjun-website.vercel.app</span>
+          <span>Last updated {LAST_UPDATED_LABEL}</span>
+        </div>
+
+        <div
+          style={{
+            position: "absolute",
+            bottom: 82,
+            left: 160,
+            right: 160,
             height: 1,
             background:
-              "linear-gradient(90deg, transparent, rgba(212,168,67,0.6), transparent)",
+              "linear-gradient(90deg, transparent, rgba(212,168,67,0.5), transparent)",
           }}
         />
       </div>

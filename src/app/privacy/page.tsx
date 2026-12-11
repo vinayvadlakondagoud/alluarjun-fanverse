@@ -69,7 +69,7 @@ export default function PrivacyPage() {
         <div className="relative mx-auto max-w-3xl px-6">
           <span className="mb-6 inline-flex items-center gap-3">
             <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold/40" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.5em] text-gold/60">
+            <span className="font-mono text-[10px] uppercase tracking-[0.5em] text-gold/80">
               The Fine Print
             </span>
             <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold/40" />
@@ -97,7 +97,7 @@ export default function PrivacyPage() {
             className="border-t border-charcoal/60 py-10 first:border-t-0 first:pt-0"
           >
             <div className="mb-4 flex items-baseline gap-4">
-              <span className="font-mono text-[10px] tabular-nums tracking-[0.2em] text-gold/40">
+              <span className="font-mono text-[10px] tabular-nums tracking-[0.2em] text-gold/75">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h2 className="font-heading text-base uppercase tracking-[0.2em] text-ivory/90 md:text-lg">

@@ -83,10 +83,10 @@ export default function Timeline() {
                       key={`${m.year}-${m.title}`}
                       className="group border-b border-ivory/[0.07] py-3 last:border-0"
                     >
-                      <span className="font-mono text-[10px] tracking-[0.2em] text-ivory/40">
+                      <span className="font-mono text-[10px] tracking-[0.2em] text-ivory/60">
                         {m.year}
                       </span>
-                      <p className="mt-1 font-heading text-[12px] md:text-[13px] tracking-wide uppercase leading-snug text-ivory/80 transition-colors duration-300 group-hover:text-gold">
+                      <p className="mt-1 font-heading text-[13px] md:text-[14px] tracking-wide uppercase leading-snug text-ivory/85 transition-colors duration-300 group-hover:text-gold">
                         {m.title}
                       </p>
                     </li>
@@ -97,7 +97,7 @@ export default function Timeline() {
           })}
         </div>
 
-        <p className="mt-6 font-mono text-[9px] tracking-[0.28em] uppercase text-ivory/35">
+        <p className="mt-6 font-mono text-[10px] tracking-[0.25em] uppercase text-ivory/60">
           {MILESTONE_COUNT} moments in the full chronology · four eras
         </p>
       </div>

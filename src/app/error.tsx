@@ -29,7 +29,7 @@ export default function ErrorBoundaryPage({
       <div className="relative z-10 text-center max-w-md">
         <div className="w-16 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent mx-auto mb-8" />
 
-        <span className="font-mono text-[10px] tracking-[0.5em] text-gold/50 uppercase block mb-4">
+        <span className="font-mono text-[10px] tracking-[0.5em] text-gold/75 uppercase block mb-4">
           Unexpected Error
         </span>
 

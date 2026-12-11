@@ -144,7 +144,7 @@ export default function MobileSidebar() {
               <span className="block truncate font-mass text-sm leading-none tracking-[0.15em] text-ivory/90">
                 ALLU ARJUN
               </span>
-              <span className="mt-1 block text-[7px] uppercase leading-none tracking-[0.34em] text-gold/50">
+              <span className="mt-1 block text-[8px] uppercase leading-none tracking-[0.34em] text-gold/80">
                 The Icon Star
               </span>
             </span>
@@ -225,7 +225,7 @@ export default function MobileSidebar() {
               );
             })}
           </div>
-          <p className="mt-3 text-center font-mono text-[8px] uppercase tracking-[0.3em] text-smoke/85">
+          <p className="mt-3 text-center font-mono text-[9px] uppercase tracking-[0.3em] text-ivory/60">
             Fan Tribute © 2026
           </p>
         </div>

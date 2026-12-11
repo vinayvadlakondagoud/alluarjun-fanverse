@@ -28,7 +28,7 @@ export default function ExploreCta({
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10">
         <div className="border-t border-gold/15 pt-6 pb-10 flex flex-wrap items-center justify-between gap-5">
           <div>
-            <p className="font-mono text-[9px] tracking-[0.32em] uppercase text-gold/60">
+            <p className="font-mono text-[9px] tracking-[0.32em] uppercase text-gold/80">
               The full archive
             </p>
             <p className="mt-1.5 font-body text-sm md:text-[15px] text-ivory/65 max-w-xl leading-relaxed">

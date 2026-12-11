@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { ArrowLeftIcon, HomeIcon } from "@/components/icons/UiIcons";
@@ -19,7 +19,7 @@ export default function NotFound() {
         {/* Gold accent line */}
         <div className="w-16 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent mx-auto mb-8" />
 
-        <span className="font-mono text-[10px] tracking-[0.5em] text-gold/50 uppercase block mb-4">
+        <span className="font-mono text-[10px] tracking-[0.5em] text-gold/75 uppercase block mb-4">
           Error
         </span>
 
@@ -27,7 +27,7 @@ export default function NotFound() {
           4<span className="text-gradient-gold glow-gold-text">0</span>4
         </h1>
 
-        <p className="font-display italic text-lg md:text-xl text-gold/60 mb-3">
+        <p className="font-display italic text-lg md:text-xl text-gold/80 mb-3">
           Page Not Found
         </p>
 

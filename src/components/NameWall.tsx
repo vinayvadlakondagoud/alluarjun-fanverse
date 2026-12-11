@@ -283,7 +283,7 @@ export default function NameWall() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.25, duration: 0.5 }}
-                  className="font-body text-[11px] md:text-sm text-smoke/80 mt-4 max-w-xl mx-auto leading-relaxed"
+                  className="font-body text-[13px] md:text-[15px] text-ivory/70 mt-4 max-w-[52ch] mx-auto leading-relaxed"
                 >
                   {active.detail}
                 </motion.p>
@@ -332,7 +332,7 @@ export default function NameWall() {
           className="mt-6 flex items-center justify-center gap-3"
         >
           <span className={`w-1.5 h-1.5 rounded-full ${paused ? "bg-smoke/20" : "bg-gold/50 animate-pulse"}`} />
-          <span className="font-mono text-[8px] tracking-[0.25em] text-smoke/85 uppercase">
+          <span className="font-mono text-[9px] tracking-[0.25em] text-ivory/60 uppercase">
             {paused ? "Paused — hover off to resume" : "Auto-cycling identities"}
           </span>
         </motion.div>

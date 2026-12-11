@@ -25,7 +25,7 @@ export default function FanArtPage() {
             <span className="inline-flex items-center gap-3 mb-6">
               <span className="w-10 h-px bg-gradient-to-r from-transparent to-gold/40" />
               <span className="font-mono text-[10px] tracking-[0.5em] text-gold/80 uppercase inline-flex items-center gap-2">
-                <Sparkles size={11} className="text-gold/50" />
+                <Sparkles size={11} className="text-gold/75" />
                 Community
               </span>
               <span className="w-10 h-px bg-gradient-to-l from-transparent to-gold/40" />

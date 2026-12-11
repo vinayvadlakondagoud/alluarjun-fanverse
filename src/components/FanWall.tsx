@@ -126,7 +126,7 @@ function FanCard({
 
             {/* City — country is not collected, so it is not displayed */}
             <div className="flex items-center gap-1.5 mb-2.5">
-              <MapPin size={9} className="text-gold/40 shrink-0" />
+              <MapPin size={9} className="text-gold/75 shrink-0" />
               <span className="font-mono text-[9px] text-smoke/85">
                 {tribute.city}
               </span>
@@ -139,7 +139,7 @@ function FanCard({
 
             {/* Language Badge */}
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[8px] tracking-wider text-gold/40 uppercase border border-gold/15 px-2 py-0.5 group-hover:border-gold/25 transition-colors duration-300">
+              <span className="font-mono text-[8px] tracking-wider text-gold/75 uppercase border border-gold/15 px-2 py-0.5 group-hover:border-gold/25 transition-colors duration-300">
                 {tribute.language}
               </span>
               <span className="text-gold/0 group-hover:text-gold/20 transition-all duration-500 text-[10px]">
@@ -268,8 +268,8 @@ export default function FanWall() {
         >
           <span className="inline-flex items-center gap-3 mb-4">
             <span className="w-8 h-px bg-gradient-to-r from-transparent to-gold/40" />
-            <span className="font-mono text-[10px] tracking-[0.5em] text-gold/60 uppercase inline-flex items-center gap-2">
-              <Heart size={11} className="text-gold/50" />
+            <span className="font-mono text-[10px] tracking-[0.5em] text-gold/80 uppercase inline-flex items-center gap-2">
+              <Heart size={11} className="text-gold/75" />
               Fan Wall
             </span>
             <span className="w-8 h-px bg-gradient-to-l from-transparent to-gold/40" />
@@ -291,7 +291,7 @@ export default function FanWall() {
             className="flex items-center justify-center gap-6 mb-12"
           >
             <div className="flex items-center gap-2 px-4 py-2 border border-gold/15 bg-charcoal/20">
-              <Globe size={12} className="text-gold/50" />
+              <Globe size={12} className="text-gold/75" />
               <span className="font-mono text-[10px] tracking-wider text-smoke/75">
                 <span className="text-gold font-bold">{stats.total}</span>{" "}
                 {stats.total === 1 ? "tribute" : "tributes"} saved in this browser
@@ -374,7 +374,7 @@ export default function FanWall() {
                       message.length > 250
                         ? "text-ember"
                         : message.length > 200
-                        ? "text-gold/60"
+                        ? "text-gold/80"
                         : "text-smoke/85"
                     }`}
                   >
@@ -514,7 +514,7 @@ export default function FanWall() {
             className="relative border border-gold/10 bg-charcoal/10 px-6 py-16 text-center"
           >
             <div className="w-10 h-10 mx-auto mb-5 border border-gold/25 flex items-center justify-center">
-              <Heart size={15} className="text-gold/50" />
+              <Heart size={15} className="text-gold/75" />
             </div>
             <p className="font-heading text-base tracking-[0.15em] text-ivory/80 uppercase">
               {tributes.length === 0 ? "The wall is empty" : "No matching tributes"}

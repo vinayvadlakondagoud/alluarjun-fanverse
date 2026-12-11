@@ -83,7 +83,7 @@ export default function Navbar() {
                 <span className="block truncate font-mass text-[11px] leading-none tracking-[0.15em] text-ivory/90 md:text-sm">
                   ALLU ARJUN
                 </span>
-                <span className="mt-1 block text-[7px] uppercase leading-none tracking-[0.34em] text-gold/50 md:text-[9px]">
+                <span className="mt-1 block text-[7px] uppercase leading-none tracking-[0.34em] text-gold/75 md:text-[9px]">
                   The Icon Star
                 </span>
               </span>

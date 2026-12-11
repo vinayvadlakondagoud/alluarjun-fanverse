@@ -186,7 +186,7 @@ function LiveTicker() {
           animate={{ opacity: [1, 0.25, 1], scale: [1, 0.8, 1] }}
           transition={{ duration: 1.3, repeat: Infinity }}
         />
-        <span className="font-mono text-[9px] tracking-[0.35em] uppercase text-ivory/80">Live</span>
+        <span className="font-mono text-[10px] tracking-[0.35em] uppercase text-gradient-fire">Live</span>
       </div>
       <div className="absolute right-0 top-0 bottom-0 w-16 z-[5] bg-gradient-to-l from-obsidian to-transparent" />
       <motion.div
@@ -199,8 +199,8 @@ function LiveTicker() {
             <span className="font-mass text-[10px] tracking-[0.15em] px-2 py-0.5" style={{ color: it.accent, border: `1px solid ${it.accent}44`, background: `${it.accent}0d` }}>
               {it.tag}
             </span>
-            <span className="font-mono text-[10px] text-smoke/85 tracking-wide">{it.text}</span>
-            <span className="text-gold/20">◆</span>
+            <span className="font-mono text-[11px] text-ivory/70 tracking-wide">{it.text}</span>
+            <span className="text-gold/40">◆</span>
           </span>
         ))}
       </motion.div>
@@ -345,7 +345,7 @@ export default function Upcoming() {
         kicker="What's Next"
         title={
           <>
-            UPCOMING <span className="text-ember">BLOCKBUSTERS</span>
+            UPCOMING <span className="text-gold">BLOCKBUSTERS</span>
           </>
         }
         lede="Five massive projects — the Icon Star's pipeline is stacked."
@@ -490,31 +490,31 @@ export default function Upcoming() {
                         <h3 className="font-mass text-2xl md:text-3xl tracking-wide uppercase text-ivory group-hover:text-gold transition-colors mb-2">
                           {p.title}
                         </h3>
-                        <p className="font-mono text-[9px] text-gold/30 tracking-[0.2em] uppercase mb-3">
+                        <p className="font-mono text-[10px] text-gold/80 tracking-[0.2em] uppercase mb-3">
                           {p.genre}
                         </p>
                       </>
                     )}
 
                     {p.posterImage && (
-                      <p className="font-mono text-[9px] text-gold/30 tracking-[0.2em] uppercase mb-3">
+                      <p className="font-mono text-[10px] text-gold/80 tracking-[0.2em] uppercase mb-3">
                         {p.genre}
                       </p>
                     )}
 
                     {/* Director + budget */}
-                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-smoke/85 font-mono mb-3">
-                      <span>Dir: <span className="text-ivory/60">{p.director}</span></span>
-                      {/* <span className="text-gold/40">{p.budget}</span> */}
+                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-smoke/90 font-mono mb-3">
+                      <span>Dir: <span className="text-ivory/75">{p.director}</span></span>
+                      {/* <span className="text-gold/75">{p.budget}</span> */}
                     </div>
 
                     {p.music && (
-                      <p className="text-[10px] text-gold/30 font-mono mb-3">
+                      <p className="text-[11px] text-ivory/65 font-mono mb-2">
                         Music: {p.music}
                       </p>
                     )}
 
-                    <p className="text-[10px] text-gold/40 font-mono mb-3">
+                    <p className="text-[11px] text-ivory/65 font-mono mb-3">
                       Cast: {p.cast}
                     </p>
 
@@ -549,7 +549,7 @@ export default function Upcoming() {
                     </AnimatePresence>
 
                     {/* Full note */}
-                    <p className="text-sm text-smoke/75 leading-relaxed font-body border-t border-charcoal pt-5 mt-4 mb-5">
+                    <p className="text-[15px] text-ivory/70 leading-relaxed font-body border-t border-charcoal pt-5 mt-4 mb-5">
                       {p.note}
                     </p>
 
@@ -557,7 +557,7 @@ export default function Upcoming() {
                     <div className="mt-auto">
                       <Link
                         href={`/movies/${p.slug}`}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 border border-gold/20 text-[10px] font-mono tracking-[0.2em] uppercase text-gold/60 hover:border-gold/40 hover:text-gold hover:bg-gold/5 transition-all duration-300 group/btn"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 border border-gold/20 text-[10px] font-mono tracking-[0.2em] uppercase text-gold/80 hover:border-gold/40 hover:text-gold hover:bg-gold/5 transition-all duration-300 group/btn"
                       >
                         Explore Full Details
                         <ArrowRight size={12} className="group-hover/btn:translate-x-1 transition-transform" />

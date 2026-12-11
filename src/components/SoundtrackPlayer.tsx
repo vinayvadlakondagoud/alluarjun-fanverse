@@ -514,7 +514,7 @@ export default function SoundtrackPlayer() {
                       <p className="font-mono text-xs text-smoke mt-1 truncate">
                         {track?.film} &mdash; {track?.year}
                       </p>
-                      <p className="font-mono text-[10px] text-gold/60 mt-1 uppercase tracking-wider">
+                      <p className="font-mono text-[10px] text-gold/80 mt-1 uppercase tracking-wider">
                         {track?.composer}
                       </p>
                     </div>

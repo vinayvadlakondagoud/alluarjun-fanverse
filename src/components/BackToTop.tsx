@@ -89,7 +89,7 @@ export default function BackToTop() {
 
         <ArrowUp
           size={16}
-          className="text-gold/55 group-hover:text-gold transition-colors"
+          className="text-gold/75 group-hover:text-gold transition-colors"
           aria-hidden
         />
       </button>

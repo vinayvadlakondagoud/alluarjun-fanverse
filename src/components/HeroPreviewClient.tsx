@@ -95,7 +95,7 @@ export default function HeroPreviewClient() {
         <p
           aria-hidden="true"
           lang="te"
-          className="mt-3 text-[4.4vw] leading-none text-gold/60 md:text-[1.6vw]"
+          className="mt-3 text-[4.4vw] leading-none text-gold/80 md:text-[1.6vw]"
         >
           అల్లు అర్జున్
         </p>
@@ -113,7 +113,7 @@ export default function HeroPreviewClient() {
           {HERO_LAYERS.map((layer) => (
             <div key={layer.name} className="flex items-baseline gap-2">
               <dt>{layer.name}</dt>
-              <dd className="text-gold/60">
+              <dd className="text-gold/80">
                 {layer.width.mobile}w · {Math.round(layer.bytes.mobile / 1024)} KB
               </dd>
             </div>

@@ -90,7 +90,7 @@ export default function Awards() {
 
             <div>
               <span className="font-mono text-[9px] tracking-[0.36em] uppercase text-gold/70 inline-flex items-center gap-2">
-                <BadgeCheck size={12} className="text-gold/60" />
+                <BadgeCheck size={12} className="text-gold/80" />
                 Highest honour · Government of India
               </span>
               <h3 className="mt-2 font-mass text-2xl md:text-4xl uppercase tracking-wide text-ivory leading-tight">
@@ -98,12 +98,12 @@ export default function Awards() {
               </h3>
               <div className="mt-3 space-y-1.5">
                 {NATIONAL_AWARD_WINS.map((w) => (
-                  <p key={w.title} className="font-body text-sm text-ivory/50 leading-relaxed">
-                    <span className="text-ivory/85">{w.title}</span>
+                  <p key={w.title} className="font-body text-[15px] text-ivory/70 leading-relaxed">
+                    <span className="text-ivory/90">{w.title}</span>
                     {" — "}
                     {w.detail}
                     {w.year && (
-                      <span className="font-mono text-[10px] text-gold/50 ml-2">({w.year})</span>
+                      <span className="font-mono text-[10px] text-gold/80 ml-2">({w.year})</span>
                     )}
                   </p>
                 ))}
@@ -112,7 +112,7 @@ export default function Awards() {
 
             <div className="md:border-l md:border-ivory/10 md:pl-8 text-center md:text-left">
               <p className="font-mass text-4xl md:text-5xl text-gold leading-none">01</p>
-              <p className="mt-2 font-mono text-[9px] tracking-[0.26em] uppercase text-ivory/40">
+              <p className="mt-2 font-mono text-[10px] tracking-[0.26em] uppercase text-ivory/60">
                 Best Actor
               </p>
             </div>
@@ -121,7 +121,7 @@ export default function Awards() {
 
         {/* ═══ The cabinet ═══ */}
         <div className="mt-10 md:mt-12">
-          <p className="font-mono text-[9px] tracking-[0.34em] uppercase text-ivory/35">
+          <p className="font-mono text-[10px] tracking-[0.34em] uppercase text-ivory/60">
             The cabinet
           </p>
 
@@ -136,19 +136,19 @@ export default function Awards() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <span className="shrink-0 w-8 h-8 flex items-center justify-center border border-gold/20 text-gold/65">
+                    <span className="shrink-0 w-8 h-8 flex items-center justify-center border border-gold/20 text-gold/80">
                       <AwardGlyph name={item.icon} size={14} />
                     </span>
                     <div>
                       <h3 className="font-heading text-sm md:text-[15px] tracking-wide uppercase text-ivory leading-tight">
                         {item.category}
                       </h3>
-                      <span className="font-mono text-[8px] tracking-[0.22em] uppercase text-ivory/35 mt-1 block">
+                      <span className="font-mono text-[9px] tracking-[0.22em] uppercase text-ivory/60 mt-1 block">
                         {item.tier}
                       </span>
                     </div>
                   </div>
-                  <span className="font-mass text-2xl text-gold/35 leading-none">
+                  <span className="font-mass text-2xl text-gold/70 leading-none">
                     {item.count}
                   </span>
                 </div>
@@ -160,12 +160,12 @@ export default function Awards() {
                         key={award.title + award.detail}
                         className="flex items-baseline gap-2 border-b border-ivory/[0.06] py-2 last:border-0"
                       >
-                        <Trophy size={9} className="text-gold/30 shrink-0" />
-                        <span className="text-[11px] text-ivory/65 font-body leading-relaxed">
+                        <Trophy size={9} className="text-gold/80 shrink-0" />
+                        <span className="text-[12px] text-ivory/80 font-body leading-relaxed">
                           {award.title}
-                          <span className="text-ivory/35"> — {award.detail}</span>
+                          <span className="text-ivory/60"> — {award.detail}</span>
                         </span>
-                        <span className="ml-auto font-mono text-[9px] text-gold/35 shrink-0">
+                        <span className="ml-auto font-mono text-[10px] text-gold/80 shrink-0">
                           {award.year}
                         </span>
                       </li>
@@ -182,10 +182,10 @@ export default function Awards() {
               className="border border-ivory/10 bg-charcoal/20 flex flex-col justify-center p-6"
             >
               <p className="font-mass text-3xl text-ivory leading-none">50+</p>
-              <p className="mt-2 font-mono text-[9px] tracking-[0.26em] uppercase text-ivory/40">
+              <p className="mt-2 font-mono text-[10px] tracking-[0.26em] uppercase text-gold/80">
                 Awards &amp; counting
               </p>
-              <p className="mt-3 font-display italic text-xs text-ivory/40 leading-relaxed max-w-[220px]">
+              <p className="mt-3 font-display italic text-[15px] text-ivory/70 leading-relaxed max-w-[32ch]">
                 &ldquo;Every trophy tells the story of a frame he refused to lose.&rdquo;
               </p>
             </motion.div>

@@ -438,12 +438,12 @@ export default function ARPosterExperience() {
                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-charcoal to-obsidian">
                       {cameraError ? (
                         <>
-                          <Camera className="h-16 w-16 text-gold/40 mb-4" />
+                          <Camera className="h-16 w-16 text-gold/75 mb-4" />
                           <p className="text-sm text-smoke text-center px-8 mb-2">
                             {cameraError}
                           </p>
                           <div className="mt-6 text-center">
-                            <p className="font-mono text-xs text-gold/60 tracking-wider mb-1">
+                            <p className="font-mono text-xs text-gold/80 tracking-wider mb-1">
                               YOUR ICON STAR MOMENT
                             </p>
                             <p className="font-body text-sm text-smoke/75">
@@ -459,14 +459,14 @@ export default function ARPosterExperience() {
                             className="relative mb-6"
                           >
                             <div className="w-32 h-40 border-2 border-dashed border-gold/30 rounded-xl flex items-center justify-center">
-                              <Camera className="h-10 w-10 text-gold/40" />
+                              <Camera className="h-10 w-10 text-gold/75" />
                             </div>
                             <motion.div
                               animate={{ opacity: [0.3, 0.8, 0.3] }}
                               transition={{ duration: 2, repeat: Infinity }}
                               className="absolute -top-2 -right-2"
                             >
-                              <Sparkles className="h-5 w-5 text-gold/50" />
+                              <Sparkles className="h-5 w-5 text-gold/75" />
                             </motion.div>
                           </motion.div>
                           <p className="font-mono text-xs text-smoke/85 tracking-wider uppercase mb-1">

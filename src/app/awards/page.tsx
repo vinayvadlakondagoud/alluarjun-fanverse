@@ -45,7 +45,7 @@ export default function AwardsPage() {
           >
             <span className="inline-flex items-center gap-3 mb-6">
               <span className="w-10 h-px bg-gradient-to-r from-transparent to-gold/40" />
-              <span className="font-mono text-[10px] tracking-[0.5em] text-gold/60 uppercase">
+              <span className="font-mono text-[10px] tracking-[0.5em] text-gold/80 uppercase">
                 Recognition
               </span>
               <span className="w-10 h-px bg-gradient-to-l from-transparent to-gold/40" />
@@ -128,8 +128,8 @@ export default function AwardsPage() {
                 </div>
 
                 <div className="text-center md:text-left flex-1">
-                  <span className="font-mono text-[9px] tracking-[0.4em] text-gold/60 uppercase inline-flex items-center gap-2 mb-3">
-                    <BadgeCheck size={12} className="text-gold/60" />
+                  <span className="font-mono text-[9px] tracking-[0.4em] text-gold/80 uppercase inline-flex items-center gap-2 mb-3">
+                    <BadgeCheck size={12} className="text-gold/80" />
                     The Pinnacle — Government of India
                   </span>
                   <h2 className="font-mass text-3xl md:text-5xl uppercase tracking-wide text-gradient-gold glow-gold-text leading-tight">
@@ -139,7 +139,7 @@ export default function AwardsPage() {
                     <span className="text-ivory font-medium">{NATIONAL_AWARD.category}</span>
                     {" — "}
                     <span className="text-ivory/80">{NATIONAL_AWARD.film}</span>
-                    <span className="font-mono text-[10px] text-gold/50 ml-2">({NATIONAL_AWARD.year})</span>
+                    <span className="font-mono text-[10px] text-gold/75 ml-2">({NATIONAL_AWARD.year})</span>
                   </p>
                   <p className="mt-2 font-body text-xs text-smoke/75 leading-relaxed max-w-md">
                     {NATIONAL_AWARD.detail}
@@ -213,7 +213,7 @@ export default function AwardsPage() {
                             </span>
                           </div>
                         </div>
-                        <span className="font-mass text-3xl text-gold/20 group-hover:text-gold/45 transition-colors leading-none">
+                        <span className="font-mass text-3xl text-gold/20 group-hover:text-gold/75 transition-colors leading-none">
                           {item.count}
                         </span>
                       </div>
@@ -238,7 +238,7 @@ export default function AwardsPage() {
                                 {" — "}{award.detail}
                               </span>
                             </span>
-                            <span className="ml-auto font-mono text-[9px] text-gold/35 shrink-0 tracking-wider">
+                            <span className="ml-auto font-mono text-[9px] text-gold/75 shrink-0 tracking-wider">
                               {award.year}
                             </span>
                           </li>
@@ -263,7 +263,7 @@ export default function AwardsPage() {
           >
             <Trophy
               size={22}
-              className="text-gold/40 group-hover:text-gold/80 transition-colors mb-4"
+              className="text-gold/75 group-hover:text-gold/80 transition-colors mb-4"
             />
             <p className="font-mass text-4xl text-gradient-gold glow-gold-text leading-none">
               50+
@@ -271,7 +271,7 @@ export default function AwardsPage() {
             <p className="font-mono text-[9px] tracking-[0.3em] text-smoke/85 uppercase mt-3">
               Awards &amp; counting
             </p>
-            <p className="font-display italic text-xs text-gold/45 mt-3 max-w-[200px]">
+            <p className="font-display italic text-xs text-gold/75 mt-3 max-w-[200px]">
               &ldquo;Every trophy tells the story of a frame he refused to
               lose.&rdquo;
             </p>

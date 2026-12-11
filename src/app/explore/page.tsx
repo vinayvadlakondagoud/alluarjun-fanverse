@@ -48,7 +48,7 @@ export default function ExplorePage() {
         <div className="relative mx-auto max-w-5xl px-6 text-center">
           <span className="mb-6 inline-flex items-center gap-3">
             <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold/40" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.5em] text-gold/60">
+            <span className="font-mono text-[10px] uppercase tracking-[0.5em] text-gold/80">
               Index
             </span>
             <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold/40" />
@@ -87,7 +87,7 @@ export default function ExplorePage() {
                 >
                   <span
                     aria-hidden
-                    className="mt-0.5 shrink-0 font-mono text-sm text-gold/40 transition-colors group-hover:text-gold/80"
+                    className="mt-0.5 shrink-0 font-mono text-sm text-gold/75 transition-colors group-hover:text-gold/80"
                   >
                     {link.icon}
                   </span>

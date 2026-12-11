@@ -123,7 +123,7 @@ interface Group {
 }
 
 const groups: Group[] = [
-  { title: "The Directors", sub: "Visionaries behind the camera", icon: <Clapperboard size={14} className="text-gold/50" />, depts: ["Director"] },
+  { title: "The Directors", sub: "Visionaries behind the camera", icon: <Clapperboard size={14} className="text-gold/75" />, depts: ["Director"] },
   { title: "The Composers", sub: "Architects of the chartbusters", icon: <Music2 size={14} className="text-emerald-accent/50" />, depts: ["Music"] },
   { title: "The Co-Stars", sub: "Leading ladies & scene partners", icon: <Users size={14} className="text-crimson/50" />, depts: ["Actress", "Actor"] },
   { title: "The Studios", sub: "Banners that backed the vision", icon: <Building2 size={14} className="text-gold-light/50" />, depts: ["Producer"] },
@@ -180,8 +180,8 @@ export default function CollaboratorsNetwork() {
         >
           <span className="inline-flex items-center gap-3 mb-4">
             <span className="w-8 h-px bg-gradient-to-r from-transparent to-gold/40" />
-            <span className="font-mono text-[10px] tracking-[0.5em] text-gold/60 uppercase inline-flex items-center gap-2">
-              <Users size={11} className="text-gold/50" />
+            <span className="font-mono text-[10px] tracking-[0.5em] text-gold/80 uppercase inline-flex items-center gap-2">
+              <Users size={11} className="text-gold/75" />
               The Creative Force
             </span>
             <span className="w-8 h-px bg-gradient-to-l from-transparent to-gold/40" />
@@ -216,7 +216,7 @@ export default function CollaboratorsNetwork() {
           className="mb-16"
         >
           <div className="flex items-center gap-3 mb-6">
-            <Star size={14} className="text-gold/60" />
+            <Star size={14} className="text-gold/80" />
             <h3 className="font-heading text-sm tracking-[0.25em] text-gold/70 uppercase">Defining Partnerships</h3>
             <span className="flex-1 h-px bg-gradient-to-r from-gold/30 to-transparent" />
           </div>
@@ -246,7 +246,7 @@ export default function CollaboratorsNetwork() {
                       {person.dept}
                     </span>
                   </div>
-                  <p className="font-mono text-[9px] tracking-[0.1em] text-gold/50 uppercase mb-3">
+                  <p className="font-mono text-[9px] tracking-[0.1em] text-gold/75 uppercase mb-3">
                     {person.films.length} {person.films.length === 1 ? "film" : "films"} together
                   </p>
                   {person.note && (
@@ -267,7 +267,7 @@ export default function CollaboratorsNetwork() {
             <div className="flex justify-center mt-4 sm:hidden">
               <button
                 onClick={() => setFeaturedExpanded(true)}
-                className="font-mono text-[9px] tracking-[0.2em] text-gold/60 uppercase border border-gold/20 px-4 py-1.5 hover:border-gold/40 hover:text-gold/80 transition-colors"
+                className="font-mono text-[9px] tracking-[0.2em] text-gold/80 uppercase border border-gold/20 px-4 py-1.5 hover:border-gold/40 hover:text-gold/80 transition-colors"
               >
                 Show All ({featured.length})
               </button>

@@ -72,7 +72,7 @@ export default function SectionNav() {
             aria-current={isActive ? "true" : undefined}
           >
             {/* Label tooltip — shown on hover and keyboard focus */}
-            <span className="absolute right-6 whitespace-nowrap font-mono text-[9px] tracking-[0.15em] text-gold/60 uppercase pointer-events-none opacity-0 translate-x-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0">
+            <span className="absolute right-6 whitespace-nowrap font-mono text-[9px] tracking-[0.15em] text-gold/80 uppercase pointer-events-none opacity-0 translate-x-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0">
               {label}
             </span>
 

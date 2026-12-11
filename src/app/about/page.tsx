@@ -211,7 +211,7 @@ export default function AboutPage() {
           >
             <span className="inline-flex items-center gap-3 mb-6">
               <span className="w-8 h-px bg-gradient-to-r from-transparent to-gold/40" />
-              <span className="font-mono text-[10px] tracking-[0.5em] text-gold/60 uppercase">
+              <span className="font-mono text-[10px] tracking-[0.5em] text-gold/80 uppercase">
                 Fan Tribute
               </span>
               <span className="w-8 h-px bg-gradient-to-l from-transparent to-gold/40" />
@@ -297,7 +297,7 @@ export default function AboutPage() {
                 <p className="font-heading text-[11px] md:text-xs tracking-[0.25em] uppercase text-ivory/85 mt-3">
                   {s.label}
                 </p>
-                <p className="font-mono text-[9px] tracking-[0.2em] text-gold/40 uppercase mt-1">
+                <p className="font-mono text-[9px] tracking-[0.2em] text-gold/75 uppercase mt-1">
                   {s.sub}
                 </p>
               </motion.div>
@@ -316,7 +316,7 @@ export default function AboutPage() {
         >
           <span className="inline-flex items-center gap-3 mb-4">
             <span className="w-8 h-px bg-gradient-to-r from-transparent to-gold/40" />
-            <span className="font-mono text-[10px] tracking-[0.5em] text-gold/60 uppercase">
+            <span className="font-mono text-[10px] tracking-[0.5em] text-gold/80 uppercase">
               The Dossier
             </span>
             <span className="w-8 h-px bg-gradient-to-l from-transparent to-gold/40" />
@@ -340,8 +340,8 @@ export default function AboutPage() {
                 className="group relative border border-ivory/[0.06] bg-charcoal/40 hover:bg-charcoal/60 transition-colors duration-500 p-5 md:p-6"
               >
                 <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-gold/0 via-gold/40 to-gold/0 opacity-40 group-hover:opacity-100 transition-opacity duration-500" />
-                <p className="font-mono text-[9px] tracking-[0.4em] text-gold/60 uppercase mb-4 flex items-center gap-2.5">
-                  <span className="text-crimson/60">{bg.code}</span>
+                <p className="font-mono text-[9px] tracking-[0.4em] text-gold/80 uppercase mb-4 flex items-center gap-2.5">
+                  <span className="text-ivory/75">{bg.code}</span>
                   {bg.group}
                   <span className="flex-1 h-px bg-gradient-to-r from-gold/20 to-transparent" />
                 </p>
@@ -353,7 +353,7 @@ export default function AboutPage() {
                         key={detail.label}
                         className="group/row flex items-start justify-between gap-3 py-2.5 border-b border-ivory/[0.05] last:border-b-0 hover:border-gold/20 transition-colors duration-300"
                       >
-                        <dt className="font-mono text-[9px] tracking-[0.18em] text-gold/50 uppercase group-hover/row:text-gold/85 transition-colors flex items-center gap-2 pt-0.5 shrink-0">
+                        <dt className="font-mono text-[9px] tracking-[0.18em] text-gold/75 uppercase group-hover/row:text-gold/85 transition-colors flex items-center gap-2 pt-0.5 shrink-0">
                           <Icon size={11} className="shrink-0 opacity-70" />
                           {detail.label}
                         </dt>
@@ -389,7 +389,7 @@ export default function AboutPage() {
               {" "}I wanted to be the first Allu Arjun.
             </span>
           </p>
-          <footer className="relative mt-3 font-mono text-[9px] tracking-[0.35em] text-gold/45 uppercase flex items-center gap-2">
+          <footer className="relative mt-3 font-mono text-[9px] tracking-[0.35em] text-gold/75 uppercase flex items-center gap-2">
             <Quote size={10} className="text-gold/30" />
             — The Icon Star
           </footer>
@@ -407,7 +407,7 @@ export default function AboutPage() {
           >
             <span className="inline-flex items-center gap-3 mb-4">
               <span className="w-8 h-px bg-gradient-to-r from-transparent to-gold/40" />
-              <span className="font-mono text-[10px] tracking-[0.5em] text-gold/60 uppercase">
+              <span className="font-mono text-[10px] tracking-[0.5em] text-gold/80 uppercase">
                 Honours &amp; Recognition
               </span>
               <span className="w-8 h-px bg-gradient-to-l from-transparent to-gold/40" />
@@ -438,13 +438,13 @@ export default function AboutPage() {
                   <span className={`inline-flex w-11 h-11 items-center justify-center border transition-all duration-500 mb-4 ${isCrimson ? "border-crimson/25 bg-crimson/5 text-crimson/70 group-hover:border-crimson/50 group-hover:text-crimson" : "border-gold/25 bg-gold/5 text-gold/70 group-hover:border-gold/50 group-hover:text-gold"}`}>
                     <Icon size={17} />
                   </span>
-                  <p className={`font-mono text-[8px] tracking-[0.3em] uppercase mb-1.5 ${isCrimson ? "text-crimson/50" : "text-gold/50"}`}>
+                  <p className={`font-mono text-[9px] tracking-[0.3em] uppercase mb-1.5 ${isCrimson ? "text-ivory/75" : "text-gold/80"}`}>
                     {ach.kicker}
                   </p>
-                  <h4 className="font-heading text-sm md:text-[15px] tracking-wide text-ivory uppercase group-hover:text-gold transition-colors">
+                  <h4 className="font-heading text-[15px] md:text-base tracking-wide text-ivory uppercase group-hover:text-gold transition-colors">
                     {ach.title}
                   </h4>
-                  <p className="font-body text-[11px] md:text-xs text-smoke/85 mt-2 leading-relaxed">
+                  <p className="font-body text-[15px] text-ivory/70 mt-2 leading-relaxed">
                     {ach.desc}
                   </p>
                 </motion.div>
@@ -481,10 +481,10 @@ export default function AboutPage() {
               href="/"
               className="shrink-0 group flex items-center gap-2 px-4 py-2.5 border border-gold/20 hover:border-gold/50 transition-all duration-300"
             >
-              <span className="font-mono text-[10px] tracking-[0.3em] text-gold/60 group-hover:text-gold uppercase transition-colors">
+              <span className="font-mono text-[10px] tracking-[0.3em] text-gold/80 group-hover:text-gold uppercase transition-colors">
                 Back to Home
               </span>
-              <ArrowLeft size={12} className="text-gold/60 group-hover:text-gold group-hover:-translate-x-1 transition-all duration-300" />
+              <ArrowLeft size={12} className="text-gold/80 group-hover:text-gold group-hover:-translate-x-1 transition-all duration-300" />
             </Link>
           </div>
         </motion.div>

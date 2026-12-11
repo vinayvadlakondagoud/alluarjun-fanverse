@@ -68,11 +68,11 @@ export default function ChapterKicker({
 }: ChapterKickerProps) {
   const accent = emphasis
     ? tone === "crimson"
-      ? "text-crimson/85"
+      ? "text-ivory/85"
       : "text-gold/85"
     : tone === "crimson"
-      ? "text-crimson/60"
-      : "text-gold/55";
+      ? "text-ivory/75"
+      : "text-gold/75";
   const bar = emphasis
     ? tone === "crimson"
       ? "bg-crimson/55"
@@ -80,7 +80,7 @@ export default function ChapterKicker({
     : tone === "crimson"
       ? "bg-crimson/40"
       : "bg-gold/30";
-  const titleTone = emphasis ? "text-ivory/65" : "text-ivory/35";
+  const titleTone = emphasis ? "text-ivory/80" : "text-ivory/60";
   const stroke =
     tone === "crimson"
       ? "[-webkit-text-stroke:1px_rgba(220,20,60,0.09)]"

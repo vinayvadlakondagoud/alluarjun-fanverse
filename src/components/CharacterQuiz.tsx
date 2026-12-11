@@ -282,7 +282,7 @@ function ProgressBar({ current, total }: { current: number; total: number }) {
         <span className="font-mono text-[10px] tracking-[0.3em] text-smoke/85 uppercase">
           Question {current} of {total}
         </span>
-        <span className="font-mono text-[10px] tracking-[0.2em] text-gold/60">
+        <span className="font-mono text-[10px] tracking-[0.2em] text-gold/80">
           {Math.round(pct)}%
         </span>
       </div>
@@ -593,7 +593,7 @@ export default function CharacterQuiz() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.4 }}
-              className="font-mono text-[9px] tracking-[0.5em] text-gold/50 uppercase mb-4 block"
+              className="font-mono text-[9px] tracking-[0.5em] text-gold/75 uppercase mb-4 block"
             >
               Personality Quiz
             </motion.span>
@@ -651,7 +651,7 @@ export default function CharacterQuiz() {
                 className="mt-16 w-full max-w-sm"
               >
                 <div className="flex items-center gap-2 justify-center mb-4">
-                  <History size={12} className="text-gold/40" />
+                  <History size={12} className="text-gold/75" />
                   <span className="font-mono text-[9px] tracking-[0.3em] text-smoke/85 uppercase">
                     Your Past Results
                   </span>
@@ -740,7 +740,7 @@ export default function CharacterQuiz() {
 
                       <div className="flex items-center gap-4">
                         {/* Option letter */}
-                        <span className="shrink-0 w-8 h-8 flex items-center justify-center border border-gold/15 group-hover:border-gold/40 text-gold/40 group-hover:text-gold font-mono text-[10px] tracking-wider transition-all duration-300">
+                        <span className="shrink-0 w-8 h-8 flex items-center justify-center border border-gold/15 group-hover:border-gold/40 text-gold/75 group-hover:text-gold font-mono text-[10px] tracking-wider transition-all duration-300">
                           {String.fromCharCode(65 + i)}
                         </span>
 
@@ -772,7 +772,7 @@ export default function CharacterQuiz() {
               transition={{ delay: 0.2, duration: 0.7 }}
               className="text-center mb-10"
             >
-              <span className="font-mono text-[9px] tracking-[0.5em] text-gold/50 uppercase mb-3 block">
+              <span className="font-mono text-[9px] tracking-[0.5em] text-gold/75 uppercase mb-3 block">
                 Your character is
               </span>
               <h1 className="font-mass text-5xl md:text-7xl lg:text-8xl tracking-wide uppercase text-embossed leading-none">
@@ -845,7 +845,7 @@ export default function CharacterQuiz() {
 
               {/* Why you got this */}
               <div className="p-6 bg-obsidian/40">
-                <p className="font-mono text-[9px] tracking-[0.3em] text-gold/40 uppercase mb-3">
+                <p className="font-mono text-[9px] tracking-[0.3em] text-gold/75 uppercase mb-3">
                   Why you got {character.name}
                 </p>
                 <p className="text-xs text-smoke/75 leading-relaxed">
@@ -870,7 +870,7 @@ export default function CharacterQuiz() {
               >
                 <Share2
                   size={14}
-                  className="text-gold/60 group-hover:text-gold transition-colors"
+                  className="text-gold/80 group-hover:text-gold transition-colors"
                 />
                 <span className="font-mono text-[10px] tracking-[0.2em] text-gold/70 group-hover:text-gold uppercase transition-colors">
                   Share Result
@@ -883,7 +883,7 @@ export default function CharacterQuiz() {
               >
                 <RotateCcw
                   size={14}
-                  className="text-smoke/85 group-hover:text-gold/60 transition-colors"
+                  className="text-smoke/85 group-hover:text-gold/80 transition-colors"
                 />
                 <span className="font-mono text-[10px] tracking-[0.2em] text-smoke/75 group-hover:text-smoke/70 uppercase transition-colors">
                   Try Again
@@ -900,7 +900,7 @@ export default function CharacterQuiz() {
                 className="mt-16 w-full max-w-md"
               >
                 <div className="flex items-center gap-2 justify-center mb-4">
-                  <History size={12} className="text-gold/40" />
+                  <History size={12} className="text-gold/75" />
                   <span className="font-mono text-[9px] tracking-[0.3em] text-smoke/85 uppercase">
                     Your Past Results
                   </span>

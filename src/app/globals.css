@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
 @theme inline {
+  /* ── Palette rule ──────────────────────────────────────────────────────
+     archive = gold · story = ivory · now = crimson, as an accent only.
+     Gold is the material of the archive (rules, figures, labels); ivory is
+     the reading colour; crimson marks the present tense (a live tag, a dot,
+     a hairline) and never carries body copy. Contrast is part of the rule:
+     gold text below 70 % opacity fails 4.5:1 on obsidian, so micro-labels
+     use gold/80 and body copy stays at ivory/70 or higher.
+     ───────────────────────────────────────────────────────────────────── */
   --color-obsidian: #050508;
   --color-onyx: #0c0c14;
   --color-charcoal: #161622;
@@ -72,6 +80,8 @@
   }
 
   .text-gradient-fire {
+    /* Retained for tags and underlines only. Headlines are gold or ivory —
+       a fire-filled display word pulled the eye away from the archive. */
     background: linear-gradient(135deg, var(--color-ember), var(--color-gold), var(--color-ember-deep));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -512,6 +522,44 @@
 
   .animate-glow-ring {
     animation: glow-ring 2.5s ease-in-out infinite;
+  }
+
+  /* ============ EDITORIAL TEXT ============ */
+  /* One label style for chapter rails, ledger headers and status chips.
+     Uppercase tracking is reserved for labels — strings of twelve words or
+     fewer. Anything longer sets in .aa-prose, in sentence case. */
+  .aa-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.4;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--color-gold) 80%, transparent);
+  }
+
+  /* Body copy: 15–16 px, sentence case, a measure that stops at ~65ch. */
+  .aa-prose {
+    max-width: 62ch;
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.7;
+    color: color-mix(in oklab, var(--color-ivory) 75%, transparent);
+  }
+
+  @media (min-width: 768px) {
+    .aa-prose {
+      font-size: 16px;
+    }
+  }
+
+  /* Provenance: sources, credits, last-updated. Small but never below the
+     contrast floor — these lines are the ones a sceptical reader checks. */
+  .aa-source {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+    color: color-mix(in oklab, var(--color-ivory) 60%, transparent);
   }
 }
 

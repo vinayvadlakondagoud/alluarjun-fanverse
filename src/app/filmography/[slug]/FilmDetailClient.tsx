@@ -135,7 +135,7 @@ export default function FilmDetailClient({ film }: { film: Film }) {
               animate={synopsisInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.3 }}
             >
-              <p className="font-mono text-xs tracking-widest text-gold/50 uppercase mb-4">
+              <p className="font-mono text-xs tracking-widest text-gold/75 uppercase mb-4">
                 Synopsis
               </p>
               <div className="h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent mb-8" />
@@ -160,7 +160,7 @@ export default function FilmDetailClient({ film }: { film: Film }) {
               {/* Box Office */}
               {film.boxOffice && (
                 <div className="text-center space-y-2">
-                  <TrendingUp className="h-6 w-6 text-gold/60 mx-auto" />
+                  <TrendingUp className="h-6 w-6 text-gold/80 mx-auto" />
                   <p className="font-mono text-xs text-smoke uppercase tracking-wider">
                     Box Office
                   </p>
@@ -171,7 +171,7 @@ export default function FilmDetailClient({ film }: { film: Film }) {
               {/* Rating */}
               {film.rating && (
                 <div className="text-center space-y-2">
-                  <Star className="h-6 w-6 text-gold/60 mx-auto fill-gold/60" />
+                  <Star className="h-6 w-6 text-gold/80 mx-auto fill-gold/60" />
                   <p className="font-mono text-xs text-smoke uppercase tracking-wider">
                     Rating
                   </p>
@@ -182,7 +182,7 @@ export default function FilmDetailClient({ film }: { film: Film }) {
               {/* Verdict */}
               {film.verdict && (
                 <div className="text-center space-y-2">
-                  <Award className="h-6 w-6 text-gold/60 mx-auto" />
+                  <Award className="h-6 w-6 text-gold/80 mx-auto" />
                   <p className="font-mono text-xs text-smoke uppercase tracking-wider">
                     Verdict
                   </p>
@@ -205,8 +205,8 @@ export default function FilmDetailClient({ film }: { film: Film }) {
         <section className="px-6 pb-16">
           <div className="mx-auto max-w-7xl">
             <div className="rounded-xl border border-gold/20 bg-gold/5 p-6 text-center">
-              <Users className="h-5 w-5 text-gold/50 mx-auto mb-2" />
-              <p className="font-mono text-xs text-gold/50 uppercase tracking-wider mb-1">
+              <Users className="h-5 w-5 text-gold/75 mx-auto mb-2" />
+              <p className="font-mono text-xs text-gold/75 uppercase tracking-wider mb-1">
                 Notable Achievement
               </p>
               <p className="text-ivory text-sm">{film.highlight}</p>
@@ -252,7 +252,7 @@ function MetaItem({
 }) {
   return (
     <div className="space-y-1">
-      <div className="flex items-center gap-2 text-gold/50">
+      <div className="flex items-center gap-2 text-gold/75">
         {icon}
         <span className="font-mono text-[10px] uppercase tracking-wider">{label}</span>
       </div>

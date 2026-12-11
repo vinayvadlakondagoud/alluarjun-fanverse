@@ -46,7 +46,7 @@ export default function EditorialHeader({
   width = "7xl",
   className,
 }: EditorialHeaderProps) {
-  const accent = tone === "crimson" ? "text-ember/85" : "text-gold/80";
+  const accent = tone === "crimson" ? "text-ember/90" : "text-gold/85";
   const rule = tone === "crimson" ? "bg-ember/40" : "bg-gold/35";
 
   return (
@@ -62,12 +62,12 @@ export default function EditorialHeader({
                   Chapter {chapter}
                 </span>
                 <span className={`hidden lg:block h-px w-10 ${rule}`} />
-                <span className="font-display italic text-[13px] md:text-sm text-ivory/55">
+                <span className="font-display italic text-[14px] md:text-[15px] text-ivory/70">
                   {kicker}
                 </span>
               </div>
               {meta && (
-                <p className="mt-3 font-mono text-[9px] tracking-[0.24em] uppercase text-ivory/35">
+                <p className="mt-3 font-mono text-[10px] tracking-[0.22em] uppercase text-ivory/60">
                   {meta}
                 </p>
               )}
@@ -78,7 +78,7 @@ export default function EditorialHeader({
                 {title}
               </h2>
               {lede && (
-                <p className="mt-4 max-w-2xl font-body text-[15px] md:text-base leading-relaxed text-ivory/65">
+                <p className="mt-4 max-w-[62ch] font-body text-[15px] md:text-base leading-relaxed text-ivory/75">
                   {lede}
                 </p>
               )}

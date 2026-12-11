@@ -4,6 +4,7 @@ import { SOCIAL_ICON_BY_PLATFORM } from "./icons/SocialIcons";
 import { FILM_COUNT, AWARD_COUNT } from "@/lib/site";
 import { SOCIAL_PROFILES } from "@/lib/social";
 import { PRIMARY_NAV, SECONDARY_NAV } from "@/lib/nav";
+import { LAST_UPDATED, LAST_UPDATED_LABEL } from "@/data/boxOffice";
 
 /**
  * The footer is static content. It used to be a client component because a
@@ -37,7 +38,7 @@ export default function Footer() {
                   </p>
                 </div>
               </div>
-              <p className="text-sm text-smoke/90 leading-relaxed mt-4 max-w-xs">
+              <p className="mt-4 max-w-[46ch] font-body text-[15px] leading-relaxed text-ivory/75">
                 A tribute to the cinematic journey of India&apos;s Icon Star — celebrating
                 two decades of excellence, {FILM_COUNT} films, {AWARD_COUNT} awards, and an
                 enduring legacy in Indian cinema.
@@ -83,11 +84,12 @@ export default function Footer() {
                   );
                 })}
               </div>
-              <p className="text-[10px] text-smoke/90 mt-4 font-mono leading-relaxed">
-                <span className="text-gold/80 uppercase tracking-wider text-[8px] block mb-1">Disclaimer</span>
-                This is an unofficial fan tribute. Not affiliated with Allu Arjun,
-                his management or any production house. All images and trademarks
-                belong to their respective owners.{" "}
+              <p className="mt-4 text-[11px] text-ivory/60 font-mono leading-relaxed">
+                <span className="text-gold/85 uppercase tracking-wider text-[9px] block mb-1">Disclaimer</span>
+                Unofficial fan tribute, not affiliated with Allu Arjun, his management
+                or any production house. Stills, posters, film titles and trademarks
+                remain the property of their respective studios and photographers and
+                appear here for commentary.{" "}
                 <Link
                   href="/privacy"
                   className="text-gold/85 underline decoration-gold/30 underline-offset-2 transition-colors hover:text-gold"
@@ -98,13 +100,30 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className="border-t border-charcoal pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-[11px] text-smoke/90 font-mono tracking-wide">
-              &copy; 2026 — Fan Tribute to Allu Arjun.
-            </p>
-            <p className="text-[11px] text-smoke/90 font-mono tracking-wide flex items-center gap-1.5">
-              Made with <HeartIcon size={10} className="text-gold/40" /> for the fans
-            </p>
+          <div className="border-t border-charcoal pt-8">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+              <p className="text-[11px] text-ivory/60 font-mono tracking-wide">
+                &copy; 2026 — Fan Tribute to Allu Arjun.
+              </p>
+              <p className="text-[11px] text-ivory/60 font-mono tracking-wide flex items-center gap-1.5">
+                Made with <HeartIcon size={10} className="text-gold/75" /> for the fans
+              </p>
+            </div>
+
+            {/* Provenance. A date that moves and a named source do more for a
+                fan archive's credibility than any amount of polish. */}
+            <div className="mt-6 border-t border-charcoal/70 pt-4 grid gap-1.5 md:grid-cols-2 md:gap-x-10">
+              <p className="aa-source">
+                <span className="text-gold/85 uppercase tracking-[0.18em]">Last updated</span>{" "}
+                <time dateTime={LAST_UPDATED}>{LAST_UPDATED_LABEL}</time> — box-office
+                figures are rounded worldwide theatrical gross, restated in 2026 rupees
+                from studio and trade reports.
+              </p>
+              <p className="aa-source md:text-right">
+                Stills and posters © their respective studios and photographers;
+                film titles and marks © their owners. Shown for commentary under fair use.
+              </p>
+            </div>
           </div>
         </div>
       </div>

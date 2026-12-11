@@ -258,8 +258,8 @@ export default function PhotoGallery() {
         >
           <span className="inline-flex items-center gap-3 mb-4">
             <span className="w-8 h-px bg-gradient-to-r from-transparent to-gold/40" />
-            <span className="font-mono text-[10px] tracking-[0.5em] text-gold/60 uppercase inline-flex items-center gap-2">
-              <Camera size={11} className="text-gold/50" />
+            <span className="font-mono text-[10px] tracking-[0.5em] text-gold/80 uppercase inline-flex items-center gap-2">
+              <Camera size={11} className="text-gold/75" />
               Visual Journey — The Exhibition
             </span>
             <span className="w-8 h-px bg-gradient-to-l from-transparent to-gold/40" />
@@ -275,11 +275,14 @@ export default function PhotoGallery() {
               </h2>
             }
           />
-          <p className="font-mono text-[10px] tracking-[0.45em] text-gold/50 uppercase mt-1">
+          <p className="font-mono text-[10px] tracking-[0.45em] text-gold/75 uppercase mt-1">
             The Icon Star — Collected Frames · 2021 — 2024
           </p>
-          <p className="text-smoke text-sm mt-4 max-w-xl mx-auto">
+          <p className="text-[15px] text-ivory/70 mt-4 max-w-[54ch] mx-auto leading-relaxed">
             A curated collection presented as a 3D exhibition — drag, swipe or auto-play to tour the frames, and select any card to view it in full.
+          </p>
+          <p className="aa-source mt-4 max-w-[62ch] mx-auto">
+            Stills remain the property of the respective studios and photographers; they are shown here for commentary. Captions are editorial, not official.
           </p>
           <div className="mt-5 mx-auto w-40 md:w-56 divider-3d" />
         </motion.div>
@@ -313,7 +316,7 @@ export default function PhotoGallery() {
                 }`}
               >
                 {cat}
-                <span className={`ml-2 text-[8px] ${active ? "text-gold/60" : "text-smoke/85"}`}>
+                <span className={`ml-2 text-[8px] ${active ? "text-gold/80" : "text-smoke/85"}`}>
                   {String(count).padStart(2, "0")}
                 </span>
                 {active && (
@@ -464,7 +467,7 @@ export default function PhotoGallery() {
                           <div className="absolute -inset-y-6 -left-1/2 w-1/3 rotate-[16deg] bg-gradient-to-r from-transparent via-ivory/[0.09] to-transparent opacity-0 group-hover:opacity-100 group-hover:translate-x-[420%] transition-all duration-[1100ms] ease-out pointer-events-none" />
 
                           {/* frame index — exhibit numbering */}
-                          <span className={`absolute top-3 left-3 font-mono text-[9px] tracking-[0.25em] transition-colors duration-500 ${isActive ? "text-gold/80" : "text-ivory/35 group-hover:text-gold/60"}`}>
+                          <span className={`absolute top-3 left-3 font-mono text-[9px] tracking-[0.25em] transition-colors duration-500 ${isActive ? "text-gold/80" : "text-ivory/35 group-hover:text-gold/80"}`}>
                             Nº {String(i + 1).padStart(2, "0")}
                           </span>
 
@@ -491,7 +494,7 @@ export default function PhotoGallery() {
             </motion.div>
 
             {/* drag / tilt hints */}
-            <div className="pointer-events-none absolute -top-2 right-0 hidden md:flex items-center gap-1.5 font-mono text-[8px] tracking-[0.25em] text-gold/40 uppercase">
+            <div className="pointer-events-none absolute -top-2 right-0 hidden md:flex items-center gap-1.5 font-mono text-[8px] tracking-[0.25em] text-gold/75 uppercase">
               <MousePointer2 size={10} />
               Tilt &amp; drag
             </div>
@@ -525,7 +528,7 @@ export default function PhotoGallery() {
           <div className="relative mt-7 mx-auto max-w-xl text-center">
             <div className="flex items-center justify-center gap-3">
               <span className="w-10 h-px bg-gradient-to-r from-transparent to-gold/30" />
-              <span className="font-mono text-[8px] tracking-[0.3em] text-gold/50 uppercase">
+              <span className="font-mono text-[8px] tracking-[0.3em] text-gold/75 uppercase">
                 Exhibit on display
               </span>
               <span className="w-10 h-px bg-gradient-to-l from-transparent to-gold/30" />
@@ -541,7 +544,7 @@ export default function PhotoGallery() {
                 <p className="mt-2 font-heading text-xl md:text-2xl tracking-[0.2em] text-ivory uppercase text-embossed">
                   {activeImage.caption}
                 </p>
-                <p className="font-mono text-[9px] tracking-[0.3em] text-gold/50 uppercase mt-1.5">
+                <p className="font-mono text-[9px] tracking-[0.3em] text-gold/75 uppercase mt-1.5">
                   {activeImage.category} · {activeImage.year} · {activeImage.plate}
                 </p>
               </motion.div>
@@ -613,7 +616,7 @@ export default function PhotoGallery() {
           >
             {/* top chrome bar */}
             <div className="absolute top-0 inset-x-0 z-[99991] flex items-center justify-between px-5 md:px-8 py-4 bg-gradient-to-b from-black/70 to-transparent">
-              <span className="font-mono text-[9px] tracking-[0.3em] text-gold/50 uppercase inline-flex items-center gap-2">
+              <span className="font-mono text-[9px] tracking-[0.3em] text-gold/75 uppercase inline-flex items-center gap-2">
                 <Camera size={11} />
                 {selectedImage.category} — {selectedImage.year}
               </span>
@@ -700,7 +703,7 @@ export default function PhotoGallery() {
                 <p className="font-heading text-lg md:text-xl tracking-[0.2em] text-ivory uppercase text-embossed">
                   {selectedImage.caption}
                 </p>
-                <p className="font-mono text-[9px] tracking-[0.3em] text-gold/45 uppercase mt-1.5">
+                <p className="font-mono text-[9px] tracking-[0.3em] text-gold/75 uppercase mt-1.5">
                   {selectedImage.plate}
                 </p>
                 <div className="mt-2.5 mx-auto w-16 h-px bg-gradient-to-r from-transparent via-gold/50 to-transparent" />

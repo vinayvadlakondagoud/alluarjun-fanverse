@@ -139,7 +139,7 @@ function CinematicPortrait({ inView }: { inView: boolean }) {
                 Allu Arjun
               </p>
               <div className="mt-3 flex items-center justify-between gap-4">
-                <p className="font-mono text-[8px] md:text-[9px] tracking-[0.3em] text-ivory/50 uppercase">
+                <p className="font-mono text-[9px] tracking-[0.3em] text-ivory/70 uppercase">
                   Actor · Dancer · Pan-Indian Phenomenon
                 </p>
                 <SignatureAA className="w-[62px] h-[30px] shrink-0 opacity-80 group-hover:opacity-100 transition-opacity duration-500" />
@@ -163,12 +163,12 @@ function CinematicPortrait({ inView }: { inView: boolean }) {
               transition={{ duration: 26, repeat: Infinity, ease: "linear" }}
             />
             <Trophy size={15} className="text-gold mb-1" />
-            <p className="font-mono text-[6.5px] md:text-[7px] tracking-[0.22em] text-gold/85 uppercase leading-[1.5]">
+            <p className="font-mono text-[8px] tracking-[0.22em] text-gold/85 uppercase leading-[1.5]">
               National
               <br />
               Film Award
             </p>
-            <p className="font-mono text-[6px] tracking-[0.2em] text-crimson/75 uppercase mt-0.5">
+            <p className="font-mono text-[7px] tracking-[0.2em] text-ivory/75 uppercase mt-0.5">
               Best Actor
             </p>
           </div>
@@ -269,7 +269,7 @@ export default function About() {
               <p className="mt-2 font-mono text-[10px] tracking-[0.22em] uppercase text-ivory/70">
                 {s.label}
               </p>
-              <p className="font-mono text-[9px] tracking-[0.18em] uppercase text-ivory/35 mt-0.5">
+              <p className="font-mono text-[10px] tracking-[0.18em] uppercase text-ivory/60 mt-0.5">
                 {s.sub}
               </p>
             </motion.div>
@@ -292,14 +292,14 @@ export default function About() {
             <div className="relative pl-6 md:pl-7">
               <div className="absolute left-0 top-1 bottom-1 w-[2px] bg-gradient-to-b from-gold/60 via-crimson/30 to-transparent" />
 
-              <p className="font-mono text-[9px] tracking-[0.45em] text-crimson/60 uppercase mb-2">
+              <p className="font-mono text-[10px] tracking-[0.4em] text-ivory/70 uppercase mb-2">
                 The Story
               </p>
               <h3 className="font-heading text-2xl md:text-3xl tracking-wide uppercase text-ivory leading-tight">
                 The Rise of an Icon
               </h3>
 
-              <p className="mt-5 font-body text-[15px] md:text-base text-ivory/80 leading-relaxed">
+              <p className="mt-5 max-w-[62ch] font-body text-[15px] md:text-base text-ivory/80 leading-relaxed">
                 From the son of legendary producer{" "}
                 <span className="text-gold">Allu Aravind</span> to Indian cinema&apos;s most
                 stylish superstar — Allu Arjun&apos;s journey is a masterclass in
@@ -307,15 +307,15 @@ export default function About() {
                 <span className="text-ivory">owns every frame</span>.
               </p>
 
-              <p className="mt-4 font-body text-sm md:text-[15px] text-ivory/55 leading-relaxed">
-                Born <span className="text-ivory/80">8 April 1982</span> in Chennai, he belongs
+              <p className="mt-4 max-w-[62ch] font-body text-[15px] md:text-base text-ivory/70 leading-relaxed">
+                Born <span className="text-ivory/90">8 April 1982</span> in Chennai, he belongs
                 to the Allu family of Telugu cinema — nephew of megastar{" "}
                 <span className="text-ivory/80">Chiranjeevi</span>, grandson of comedian{" "}
                 <span className="text-ivory/80">Allu Rama Lingaiah</span>, who appeared in over
                 1,000 films. Cinema isn&apos;t just his career; it&apos;s his inheritance.
               </p>
 
-              <p className="mt-4 font-body text-sm md:text-[15px] text-ivory/55 leading-relaxed">
+              <p className="mt-4 max-w-[62ch] font-body text-[15px] md:text-base text-ivory/70 leading-relaxed">
                 From his lead debut in <span className="text-gold">Gangotri</span> (2003)
                 through <span className="text-gold">Arya</span>,{" "}
                 <span className="text-gold">Vedam</span> and{" "}
@@ -344,7 +344,7 @@ export default function About() {
                   {" "}I wanted to be the first Allu Arjun.
                 </span>
               </p>
-              <footer className="relative mt-3 font-mono text-[9px] tracking-[0.35em] text-gold/50 uppercase">
+              <footer className="relative mt-3 font-mono text-[10px] tracking-[0.35em] text-gold/80 uppercase">
                 — The Icon Star
               </footer>
             </motion.blockquote>
@@ -359,7 +359,7 @@ export default function About() {
                   transition={{ delay: 0.55 + i * 0.15, duration: 0.5 }}
                   className="flex items-center gap-3"
                 >
-                  <span className="font-mono text-[10px] tracking-[0.28em] uppercase text-gold/70">
+                  <span className="font-mono text-[10px] tracking-[0.28em] uppercase text-gold/85">
                     {word}
                   </span>
                   {i < identityLines.length - 1 && (

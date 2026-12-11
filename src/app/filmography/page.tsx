@@ -54,8 +54,13 @@ export default function FilmographyPage() {
             FILMOGRAPHY
           </h1>
           <div className="mx-auto mt-6 h-px w-48 bg-gradient-to-r from-transparent via-gold/40 to-transparent" />
-          <p className="mt-6 text-lg text-smoke max-w-xl mx-auto">
-            {films.length} Films. Two Decades. One Legacy.
+          <p className="mt-6 text-[15px] text-ivory/70 max-w-[52ch] mx-auto leading-relaxed">
+            {films.length} films across two decades. Every title, role, director and
+            reported gross in one index.
+          </p>
+          <p className="aa-source mt-4 max-w-[60ch] mx-auto">
+            Film titles and marks © their respective studios. Box-office figures follow
+            the ledger on the homepage: rounded, inflation-adjusted, indicative.
           </p>
         </motion.div>
       </section>
@@ -194,7 +199,7 @@ function FilmCard({ film, index, inView }: { film: Film; index: number; inView: 
             {/* Box Office */}
             {film.boxOffice && (
               <div className="flex items-center gap-1.5 pt-1">
-                <TrendingUp className="h-3 w-3 text-gold/60" />
+                <TrendingUp className="h-3 w-3 text-gold/80" />
                 <span className="font-mono text-xs text-gold/70">{film.boxOffice}</span>
               </div>
             )}

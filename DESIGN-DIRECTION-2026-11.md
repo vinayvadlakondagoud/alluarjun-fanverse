@@ -217,18 +217,85 @@ tracking and colour instead. A Telugu wordmark is drawn as **SVG** rather than
 loaded as a third family — zero font bytes, perfect scaling, and no risk of a
 Telugu web font falling back to a tofu box on a device that lacks it.
 
+### 3.1 Body copy and labels
+
+Body text is **15 px on phones, 16 px from `md`**, sentence case, and stops at
+**62ch**. It is set in `.aa-prose` so the measure, colour and leading cannot be
+re-invented per section. Long paragraphs of tracked capitals were the single
+biggest tell that this was a fan page rather than an archive.
+
+Uppercase tracking is now a **label** style, not a headline style:
+
+| Element | Treatment |
+| --- | --- |
+| Chapter rails, ledger headers, status chips | `.aa-label` — 10 px mono, `0.22em`, gold at 80 % |
+| Display headings ("THE NUMBERS SPEAK") | Anton, uppercase — display type, allowed to be loud |
+| Body paragraphs, card notes, captions | `.aa-prose` — sentence case, 15–16 px, 62ch |
+| Provenance | `.aa-source` — 11 px mono, ivory at 60 %, sentence case |
+
+The rule of thumb: **if a string runs past twelve words, it is prose, not a
+label**, and it loses the caps and the tracking.
+
 ---
 
-## 4. Colour
+## 4. Colour and credibility
 
-Accent follows the filmography rather than a fixed brand gold: `gold` for the
-archive chapters, `ember` / `crimson` for the current-release and hero chapters.
+### 4.1 The palette rule
+
+Written down once and enforced everywhere:
+
+> **archive = gold · story = ivory · now = crimson, as an accent only.**
+
+- **Gold** is the material of the archive: figures, ledger rules, labels,
+  links into the filmography. A gold wordmark is the identity.
+- **Ivory** is the reading colour. Story paragraphs, decks and captions are
+  ivory; never crimson, never a gradient.
+- **Crimson** marks the present tense: a live badge, a dot, a hairline, the
+  "now" chapter's rail. It is **not a text colour** — `#dc143c` on `#050508`
+  measures 2.9:1 at full strength and can never pass body-text contrast.
+
 Section backgrounds stay `obsidian`; the only surfaces that lift are cards at
-`charcoal` with a 10 % gold border.
+`charcoal` with a 10 % gold border. The fire gradient survives in tags and
+underlines only; the `BLOCKBUSTERS` and `ZONE` headline fills are now gold,
+because a fire-filled display word pulled the eye away from the name.
 
-Contrast was swept globally: every `text-smoke/*` below 60 % was either raised or
-replaced. The `ExploreCta` note — 9 px at `smoke/35`, measured **1.64:1** — was
-the worst offender and now sits at `gold/75` (**5.4:1**).
+### 4.2 The contrast floor
+
+Measured on `#050508`:
+
+| Opacity | Gold text | Verdict |
+| --- | --- | --- |
+| 40 % | 2.24:1 | fail |
+| 50 % | 2.93:1 | fail |
+| 55 % | 3.33:1 | fail |
+| 60 % | 3.78:1 | fail |
+| **70 %** | **4.83:1** | **minimum for text** |
+| 80 % | 6.07:1 | labels |
+
+Every `text-gold/35–65` in `src/` was raised to `text-gold/75–80`; the worst
+offenders (a 6 px award caption, 8 px ledger years) also went up a size. Ivory
+`/40` and `/45` fail the same test and were raised to `/55–70` wherever they
+carried words rather than decoration. Crimson text was removed rather than
+brightened, per §4.1.
+
+### 4.3 Provenance
+
+A fan archive that cites its numbers reads as an archive; one that does not
+reads as a fan page. Three things are now on the page, not in a comment:
+
+1. **Last updated** — `LAST_UPDATED` / `LAST_UPDATED_LABEL` in
+   `src/data/boxOffice.ts`, printed in the footer and on the OG card.
+2. **A source line** — the box-office ledger names studio releases and trade
+   reports, states the method (rounded worldwide theatrical gross, restated in
+   2026 rupees) and says plainly that the figures are indicative.
+3. **Credits** — stills, posters and film titles are attributed to their
+   studios and photographers in the footer, on the gallery and on the
+   filmography index.
+
+One ledger, one total. `src/data/boxOffice.ts` feeds both the homepage table
+and the filmography stat row, so the two can no longer disagree; the old
+hard-coded `₹3,853 Cr` beside a `₹1,829 Cr` ledger is exactly the sort of
+contradiction this section exists to prevent.
 
 ---
 

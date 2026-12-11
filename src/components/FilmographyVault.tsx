@@ -16,6 +16,11 @@ import EditorialHeader from "./EditorialHeader";
 import StaggerGrid, { StaggerItem } from "./StaggerGrid";
 import { films } from "@/data/films";
 import type { Film, Genre } from "@/data/films";
+import { LEDGER_TOTAL, LEDGER_FILMS } from "@/data/boxOffice";
+
+const FIRST_YEAR = Math.min(...films.map((f) => f.year));
+const LAST_YEAR = Math.max(...films.map((f) => f.year));
+const CAREER_YEARS = LAST_YEAR - FIRST_YEAR;
 
 const genres: Genre[] = ["All", "Action", "Drama", "Romance", "Comedy", "Thriller"];
 
@@ -373,8 +378,8 @@ export default function FilmographyVault() {
             FILM<span className="text-gold">OGRAPHY</span>
           </>
         }
-        lede={`22 years — from Gangotri to the Pushpa franchise. ${films.length} films. Over ₹3,200 Cr total box office.`}
-        meta={`${films.length} films · 2003 — 2026`}
+        lede={`${CAREER_YEARS} years — from Gangotri to the Pushpa franchise. ${films.length} films, ${LEDGER_FILMS.length} with a reported worldwide gross.`}
+        meta={`${films.length} films · ${FIRST_YEAR} — ${LAST_YEAR}`}
         className="relative z-10"
       />
 
@@ -429,10 +434,10 @@ export default function FilmographyVault() {
         {/* Stats row */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.6, delay: 0.5 }} className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { label: "Total Films", value: "22", icon: Award },
+            { label: "Total Films", value: films.length.toString(), icon: Award },
             { label: "Blockbusters", value: films.filter((f) => f.verdict?.includes("Blockbuster")).length.toString(), icon: TrendingUp },
-            { label: "Total Box Office", value: "₹3,853+ Cr", icon: Star },
-            { label: "Career Span", value: "22 Years", icon: Award },
+            { label: "Tracked Box Office", value: `₹${LEDGER_TOTAL.toLocaleString("en-IN")} Cr`, icon: Star },
+            { label: "Career Span", value: `${CAREER_YEARS} Years`, icon: Award },
           ].map((stat) => {
             const Icon = stat.icon;
             return (

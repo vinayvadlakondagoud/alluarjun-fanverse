@@ -62,7 +62,7 @@ export default function FanExperience() {
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
         >
-          <span className="font-mono text-[10px] tracking-[0.4em] text-gold/60 uppercase block mb-3">
+          <span className="font-mono text-[10px] tracking-[0.4em] text-gold/80 uppercase block mb-3">
             Interactive
           </span>
           <h2 className="font-mass text-4xl sm:text-5xl md:text-6xl tracking-tight text-ivory">
@@ -114,7 +114,7 @@ export default function FanExperience() {
                     </p>
 
                     {/* CTA */}
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.2em] uppercase text-gold/50 group-hover:text-gold transition-colors duration-300">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.2em] uppercase text-gold/75 group-hover:text-gold transition-colors duration-300">
                       Explore
                       <span className="group-hover:translate-x-1 transition-transform duration-300">→</span>
                     </span>

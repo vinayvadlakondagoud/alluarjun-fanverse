@@ -11,12 +11,12 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC%204.0-red?style=for-the-badge)](https://creativecommons.org/licenses/by-nc/4.0/)
 
-An unofficial, non-commercial tribute to Allu Arjun — 21 films, 50+ awards, one National Award.
+An unofficial, non-commercial tribute to Allu Arjun — 22 films, 50+ awards, one National Award.
 Built as a **library behind a film**: a fifteen-second hero, then a quiet, indexed archive.
 
 **Live:** https://alluarjun-website.vercel.app
 
-![The homepage hero: extruded red ALLU ARJUN over the portrait plate, gold AA signature, "Pan India Star"](docs/preview.jpg)
+![The homepage hero: extruded gold ALLU ARJUN over the portrait plate, the AA autograph signing the last letter, and a gold-on-black archive index](docs/preview.jpg)
 
 </div>
 
@@ -43,10 +43,10 @@ says so on the page.
 | 02 | The Many Faces | `#name-wall` | Five screen identities, auto-cycling spotlight |
 | 03 | The Icon Star | `#about` | Career narrative, key-fact grid, NFA context |
 | 04 | Upcoming Blockbusters | `#upcoming` | Raaka, AA23, AA24, AA25, Pushpa 3 with production state |
-| 05 | The Vault | `#filmography` | 21 films, genre filters, detail modals |
+| 05 | The Vault | `#filmography` | 22 films, genre filters, detail modals |
 | 06 | The Numbers Speak | `#boxoffice` | Inflation-adjusted gross, animated counters, verdicts |
 | 07 | Trophy Wall | `#awards` | Award cube, stats grid, honour roll |
-| 08 | The Timeline | `#timeline` | 22 years across four career eras |
+| 08 | The Timeline | `#timeline` | Two decades across four career eras |
 | 09 | Countdown Zone | `#countdown` | Real GLB kaiju exhibit + release-window console |
 
 Every chapter ends with one door to the page that owns the full story — the homepage never
