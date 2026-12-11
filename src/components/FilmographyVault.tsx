@@ -12,9 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { Star, TrendingUp, Award } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import dynamic from "next/dynamic";
-const ThreeHeading = dynamic(() => import("./ThreeHeading"), { ssr: false });
-import ChapterKicker from "./ChapterKicker";
+import EditorialHeader from "./EditorialHeader";
 import StaggerGrid, { StaggerItem } from "./StaggerGrid";
 import { films } from "@/data/films";
 import type { Film, Genre } from "@/data/films";
@@ -360,36 +358,29 @@ export default function FilmographyVault() {
   const teaserFilms = filteredFilms.slice(0, 8);
 
   return (
-    <section ref={sectionRef} id="filmography" className="relative py-24 md:py-32 bg-obsidian bg-grain overflow-hidden" style={{ perspective: "1500px" }}>
-      <ChapterKicker chapter="05" title="The Vault" ghost={String(films.length)} />
+    <section ref={sectionRef} id="filmography" className="relative py-20 md:py-28 bg-obsidian bg-grain overflow-hidden" style={{ perspective: "1500px" }}>
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none overflow-hidden">
         <span className="font-mass text-[20vw] text-ivory/[0.02] whitespace-nowrap select-none">FILMOGRAPHY</span>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
-        <motion.div initial={{ opacity: 0, y: 40 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.8 }} className="text-center mb-12">
-          <span className="font-mono text-[10px] tracking-[0.5em] text-gold/50 uppercase block mb-4">Career</span>
-          <ThreeHeading
-            segments={[
-              { text: "FILM", tone: "ivory" },
-              { text: "OGRAPHY", tone: "gold" },
-            ]}
-            heightClass="h-[74px] md:h-[120px] lg:h-[150px]"
-            fallback={
-              <h2 className="font-mass text-5xl md:text-7xl lg:text-8xl tracking-wide uppercase text-ivory text-embossed">
-                FILM<span className="text-gradient-gold glow-gold-text">OGRAPHY</span>
-              </h2>
-            }
-          />
-          <p className="text-smoke text-sm mt-4 max-w-xl mx-auto">
-            22 years — from Gangotri to the Pushpa franchise. {films.length} films. Over ₹3,200 Cr total box office.
-          </p>
-        </motion.div>
+      <EditorialHeader
+        chapter="05"
+        kicker="The Vault"
+        title={
+          <>
+            FILM<span className="text-gold">OGRAPHY</span>
+          </>
+        }
+        lede={`22 years — from Gangotri to the Pushpa franchise. ${films.length} films. Over ₹3,200 Cr total box office.`}
+        meta={`${films.length} films · 2003 — 2026`}
+        className="relative z-10"
+      />
 
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 relative z-10 pt-10 md:pt-14">
         {/* GENRE FILTERS */}
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.6, delay: 0.3 }} className="flex justify-center gap-2 flex-wrap mb-10">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.6, delay: 0.3 }} className="flex justify-start gap-2 flex-wrap mb-8">
           {genres.map((genre) => (
             <button
               key={genre}

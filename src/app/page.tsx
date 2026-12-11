@@ -62,6 +62,7 @@ export default function Home() {
           href="/filmography"
           label="every identity"
           note="Each screen name lives inside a film — browse the full vault"
+          variant="primary"
         />
         <SectionDivider />
 

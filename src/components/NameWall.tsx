@@ -2,9 +2,7 @@
 
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
-import dynamic from "next/dynamic";
-const ThreeHeading = dynamic(() => import("./ThreeHeading"), { ssr: false });
-import ChapterKicker from "./ChapterKicker";
+import EditorialHeader from "./EditorialHeader";
 
 interface NameEntry {
   name: string;
@@ -190,7 +188,6 @@ export default function NameWall() {
       id="name-wall"
       className="relative py-16 md:py-24 bg-obsidian bg-grain overflow-hidden"
     >
-      <ChapterKicker chapter="02" title="The Many Faces" ghost="5" width="wide" />
       {/* ═══ Background — color-graded to the active identity ═══ */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold/15 to-transparent" />
@@ -212,41 +209,21 @@ export default function NameWall() {
         />
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 relative z-10">
-        {/* ═══ HEADER — WebGL 3D extruded typography ═══ */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7 }}
-          className="text-center mb-10 md:mb-14"
-        >
-          <span className="font-mono text-[9px] md:text-[10px] tracking-[0.5em] text-gold/40 uppercase block mb-3">
-            Identities
-          </span>
-          <ThreeHeading
-            segments={[
-              { text: "THE MANY ", tone: "ivory" },
-              { text: "FACES", tone: "gold" },
-            ]}
-            heightClass="h-[70px] md:h-[112px] lg:h-[136px]"
-            fallback={
-              <h2 className="font-mass text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-wide uppercase text-ivory text-embossed leading-[0.9]">
-                THE MANY <span className="text-gradient-gold glow-gold-text">FACES</span>
-              </h2>
-            }
-          />
-          <div className="mt-4 flex items-center justify-center gap-4">
-            <div className="w-10 h-px bg-gradient-to-r from-transparent to-gold/40" />
-            <p className="font-heading text-xs md:text-sm tracking-[0.3em] text-gold/50 uppercase">
-              Of Allu Arjun
-            </p>
-            <div className="w-10 h-px bg-gradient-to-l from-transparent to-gold/40" />
-          </div>
-          <p className="font-body text-xs md:text-sm text-smoke/80 mt-3">
-            Not just one identity. Every single one hits different.
-          </p>
-        </motion.div>
+      <EditorialHeader
+        chapter="02"
+        kicker="The Many Faces"
+        title={
+          <>
+            THE MANY <span className="text-gold">FACES</span>
+          </>
+        }
+        lede="Not just one identity. Every screen name is a different man, and every one of them hit differently."
+        meta="5 identities"
+        width="wide"
+        className="relative z-10"
+      />
 
+      <div className="max-w-[1400px] mx-auto px-6 lg:px-10 relative z-10 pt-10 md:pt-14">
         {/* ═══ SPOTLIGHT — the active identity, staged huge in 3D ═══ */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}

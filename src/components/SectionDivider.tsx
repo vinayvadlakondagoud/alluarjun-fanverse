@@ -8,7 +8,7 @@ export default function SectionDivider() {
   const isInView = useInView(ref, { once: true, margin: "-50px" });
 
   return (
-    <div ref={ref} className="relative py-6 flex items-center justify-center overflow-hidden">
+    <div ref={ref} className="relative py-5 flex items-center justify-center overflow-hidden">
       <motion.div
         initial={{ scaleX: 0 }}
         animate={isInView ? { scaleX: 1 } : {}}

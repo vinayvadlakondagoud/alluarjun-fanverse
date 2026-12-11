@@ -8,7 +8,7 @@ import { ChevronDown, CheckCircle2, Clock, AlertCircle, HelpCircle, ArrowRight, 
 import { getMovieBySlug } from "@/app/movies/data";
 import type { MovieData } from "@/app/movies/data";
 import { getBookMyShow, type BmsSnapshot } from "@/lib/bms";
-import ChapterKicker from "./ChapterKicker";
+import EditorialHeader from "./EditorialHeader";
 
 interface Project {
   title: string;
@@ -322,10 +322,9 @@ export default function Upcoming() {
     <section
       ref={sectionRef}
       id="upcoming"
-      className="relative py-24 md:py-32 bg-onyx bg-grain overflow-hidden"
+      className="relative py-20 md:py-28 bg-onyx bg-grain overflow-hidden"
       style={{ perspective: "1500px" }}
     >
-      <ChapterKicker chapter="04" title="What's Next" ghost="5" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/20 to-transparent" />
 
       <div className="absolute inset-0 pointer-events-none preserve-3d">
@@ -341,24 +340,21 @@ export default function Upcoming() {
         />
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-10 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <span className="font-mono text-[10px] tracking-[0.5em] text-gold/50 uppercase block mb-4">
-            What&apos;s Next
-          </span>
-          <h2 className="font-mass text-5xl md:text-7xl lg:text-8xl tracking-wide uppercase text-ivory text-embossed">
-            UPCOMING <span className="text-gradient-fire glow-ember-text">BLOCKBUSTERS</span>
-          </h2>
-          <p className="text-smoke text-sm mt-4 max-w-xl mx-auto">
-            Five massive projects — the Icon Star&apos;s pipeline is stacked.
-          </p>
-        </motion.div>
+      <EditorialHeader
+        chapter="04"
+        kicker="What's Next"
+        title={
+          <>
+            UPCOMING <span className="text-ember">BLOCKBUSTERS</span>
+          </>
+        }
+        lede="Five massive projects — the Icon Star's pipeline is stacked."
+        meta="5 projects in motion"
+        tone="crimson"
+        className="relative z-10"
+      />
 
+      <div className="max-w-7xl mx-auto px-6 lg:px-10 relative z-10 pt-10 md:pt-14">
         <motion.div
           initial={{ opacity: 0 }}
           animate={isInView ? { opacity: 1 } : {}}
