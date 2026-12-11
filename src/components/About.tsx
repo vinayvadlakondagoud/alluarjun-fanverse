@@ -261,7 +261,9 @@ export default function About() {
               transition={{ delay: 0.1 + i * 0.08, duration: 0.5 }}
               className={`px-1 py-5 md:px-5 md:py-6 border-ivory/10 ${
                 i > 0 ? "md:border-l" : ""
-              } ${i % 2 === 1 ? "border-l" : ""}`}
+              } ${i % 2 === 1 ? "border-l" : ""} ${
+                i > 1 ? "border-t md:border-t-0" : ""
+              }`}
             >
               <CountUp value={s.value} suffix={s.suffix} play={statsInView} delay={0.2 + i * 0.12} />
               <p className="mt-2 font-mono text-[10px] tracking-[0.22em] uppercase text-ivory/70">

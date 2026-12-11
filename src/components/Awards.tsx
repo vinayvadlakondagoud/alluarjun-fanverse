@@ -59,7 +59,9 @@ export default function Awards() {
               key={stat.label}
               className={`px-1 py-5 md:px-5 md:py-6 border-ivory/10 ${
                 i > 0 ? "md:border-l" : ""
-              } ${i % 2 === 1 ? "border-l" : ""}`}
+              } ${i % 2 === 1 ? "border-l" : ""} ${
+                i > 1 ? "border-t md:border-t-0" : ""
+              }`}
             >
               <p className="font-mass text-3xl md:text-4xl leading-none text-ivory tabular-nums">
                 {stat.value}
